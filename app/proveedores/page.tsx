@@ -46,7 +46,7 @@ export default function Proveedores() {
       </>}>
       <TablaDatos filas={datos.proveedores} columnas={columnas} clave={(p) => p.id} porPagina={0} rotulo="Proveedores" />
       <dialog ref={modal} className="modal" aria-label="Verificar un NIT real" onClick={(e) => { if (e.target === e.currentTarget) modal.current?.close(); }}>
-        <button type="button" className="modal-cerrar" aria-label="Cerrar" onClick={() => modal.current?.close()}>×</button>
+        <button type="button" className="modal-cerrar" aria-label="Cerrar" onClick={() => modal.current?.close()}><Icono nombre="cerrar" tam={18} /></button>
         <VerificarNit />
       </dialog>
     </Pagina>

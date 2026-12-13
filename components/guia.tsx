@@ -75,7 +75,7 @@ function GuiaCompleta({ clave, quien, alCerrar }: { clave: string; quien: QuienG
     <dialog ref={caja} className="guia-completa" aria-labelledby="guia-completa-titulo" onClose={alCerrar}>
       <header className="guia-completa-cabeza">
         <span className="guia-rotulo">Guía de esta vista</span>
-        <button type="button" className="modal-cerrar guia-completa-cerrar" aria-label="Cerrar la guía" onClick={() => caja.current?.close()}>×</button>
+        <button type="button" className="modal-cerrar guia-completa-cerrar" aria-label="Cerrar la guía" onClick={() => caja.current?.close()}><Icono nombre="cerrar" tam={18} /></button>
       </header>
       <div className="guia-completa-cuerpo">
         <div className="guia-completa-dibujo"><IlustracionVista tipo={v.ilustracion} /></div>

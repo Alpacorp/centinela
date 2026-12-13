@@ -75,7 +75,7 @@ function Registrar({ caja }: { caja: RefObject<HTMLDialogElement | null> }) {
         <p className="sec" style={{ margin: "4px 0 0" }}>
           Aquí se anota la plata que llega al fondo o que sale de él. Con cada movimiento Centinela recalcula sola el presupuesto y el tope de cada rubro: debajo ves el efecto en los topes antes de registrarlo.
         </p>
-        <button type="button" className="modal-cerrar cajon-cerrar" aria-label="Cerrar" onClick={() => caja.current?.close()}>×</button>
+        <button type="button" className="modal-cerrar cajon-cerrar" aria-label="Cerrar" onClick={() => caja.current?.close()}><Icono nombre="cerrar" tam={18} /></button>
       </header>
       <div className="cajon-cuerpo pila mov-registro" style={{ gap: 12 }}>
       <Filtros valor={tipo} onCambio={(v) => { setTipo(v); setPorConfirmar(false); }} opciones={[

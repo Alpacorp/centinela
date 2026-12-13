@@ -102,7 +102,7 @@ export default function Revisor() {
 
       {/* Confirmar en el celular: un modal con un carrusel, una entrega por pantalla, como se ve en terreno. */}
       <dialog ref={modal} className="modal modal-celular" aria-labelledby="celular-titulo" onClick={(e) => { if (e.target === e.currentTarget) modal.current?.close(); }}>
-        <button type="button" className="modal-cerrar" aria-label="Cerrar" onClick={() => modal.current?.close()}>×</button>
+        <button type="button" className="modal-cerrar" aria-label="Cerrar" onClick={() => modal.current?.close()}><Icono nombre="cerrar" tam={18} /></button>
         <h2 id="celular-titulo" className="solo-lector">Confirmar entregas en el celular</h2>
         <div className="celular" role="region" aria-roledescription="carrusel" aria-label="Entregas por confirmar">
           <div className="celular-pantalla">

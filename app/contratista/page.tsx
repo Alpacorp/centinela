@@ -71,7 +71,7 @@ export default function Contratista() {
     <Pagina miga="Mis facturas" titulo={`Mis facturas · ${nombreProveedor(PROVEEDOR)}`} sub={<>NIT <Copiable valor={nit} de="NIT" /> (ficticio). Cada factura dice en qué paso va y, si está frenada, por qué. El detalle trae la traza completa.</>} roles={["contratista"]}
       acciones={<button type="button" className="btn" onClick={() => { setCreada(null); modal.current?.showModal(); }}><Icono nombre="facturas" tam={16} />Cargar factura</button>}>
       <dialog ref={modal} className="modal" aria-labelledby="cargar-titulo" onClick={(e) => { if (e.target === e.currentTarget) modal.current?.close(); }}>
-      <button type="button" className="modal-cerrar" aria-label="Cerrar" onClick={() => modal.current?.close()}>×</button>
+      <button type="button" className="modal-cerrar" aria-label="Cerrar" onClick={() => modal.current?.close()}><Icono nombre="cerrar" tam={18} /></button>
       <section className="panel pila" style={{ gap: 12 }}>
         <div className="panel-cabeza">
           <h2 style={{ margin: 0 }} id="cargar-titulo">Cargar factura</h2>
