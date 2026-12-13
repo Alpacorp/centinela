@@ -10,6 +10,8 @@ import { diasEntre } from "@/lib/reglas/numeros";
 import { cuantosPendientes } from "@/lib/demo/resumen";
 import { Icono, Logo } from "./iconos";
 import { GuiaVista, abrirGuiaCompleta, reiniciarGuias } from "./guia";
+import { Desplegable } from "./desplegable";
+import { guiaDeRuta } from "@/lib/demo/guias";
 
 interface Enlace { href: string; texto: string; icono: string; hijos?: Enlace[]; tablero?: boolean }
 
@@ -19,15 +21,17 @@ const TABLERO_PUBLICO: Enlace = { href: "/publico", texto: "Tablero público", i
 const PRESUPUESTO: Enlace = { href: "/presupuesto", texto: "Presupuesto", icono: "presupuesto", tablero: true,
   hijos: [{ href: "/presupuesto/repartos", texto: "Reasignar entre rubros", icono: "repartir" }] };
 
+/** «Proveedores» con sus subsecciones: lo que se le asigna a cada uno y su inscripción (13 dic 2026). */
+const PROVEEDORES: Enlace = { href: "/proveedores", texto: "Proveedores", icono: "proveedores",
+  hijos: [{ href: "/asignaciones", texto: "Asignaciones", icono: "asignaciones" }, { href: "/inscripcion", texto: "Inscripciones", icono: "inscripcion" }] };
+
 const GOBIERNO = (pendientes: string): Enlace[] => [
   { href: pendientes, texto: "Pendientes", icono: "bandeja" },
   { href: "/control", texto: "Control del gasto", icono: "control", tablero: true },
   PRESUPUESTO,
   { href: "/movimientos", texto: "Movimientos", icono: "movimientos" },
-  { href: "/asignaciones", texto: "Asignaciones", icono: "asignaciones" },
   { href: "/facturas", texto: "Facturas", icono: "facturas" },
-  { href: "/proveedores", texto: "Proveedores", icono: "proveedores" },
-  { href: "/inscripcion", texto: "Inscripciones", icono: "inscripcion" },
+  PROVEEDORES,
 ];
 
 /** La emergencia que se está atendiendo. Va de primeras en el menú, con su simulación y su mapa. */
@@ -38,14 +42,53 @@ const DE_LA_EMERGENCIA: Enlace[] = [
 ];
 
 /** Distintivo de la emergencia activa: un punto que late y el nombre, con enlace al mapa. */
+// Otras emergencias del selector: ejemplos sin datos, para mostrar que la plataforma separa la información por emergencia.
+const OTRAS_EMERGENCIAS = [
+  { nombre: "Inundaciones de la temporada de lluvias", fecha: "ejemplo" },
+  { nombre: "Deslizamiento en la vía al mar", fecha: "ejemplo" },
+];
+
+/** En qué emergencia se está: un selector con la activa (simulación y mapa) y otras de ejemplo, sin datos. */
 export function DistintivoEmergencia({ claro }: { claro?: boolean }) {
   return (
-    <Link href="/mapa" className={`emergencia${claro ? " emergencia-clara" : ""}`} title={`Emergencia activa desde el ${EMERGENCIA.fecha}: ver el mapa`}>
+    <Desplegable clase={`emergencia${claro ? " emergencia-clara" : ""}`} titulo="Cambiar de emergencia o ver su simulación y su mapa" boton={<>
       <span className="pulso" aria-hidden="true" />
       <span className="emergencia-rotulo">Emergencia activa</span>
       <span className="emergencia-nombre">{EMERGENCIA.nombre}</span>
       <span className="emergencia-dia mono">día {EMERGENCIA.dia}</span>
-    </Link>
+      <Icono nombre="abajo" tam={14} />
+    </>}>
+      <p className="desplegable-rotulo">Emergencias</p>
+      <div className="desplegable-item desplegable-activa">
+        <span><strong>{EMERGENCIA.nombre}</strong><span className="sec">desde el {EMERGENCIA.fecha} · día {EMERGENCIA.dia} · activa</span></span>
+        <span className="desplegable-acciones">
+          <Link href="/simulacion">Simulación</Link>
+          <Link href="/mapa">Mapa</Link>
+        </span>
+      </div>
+      {OTRAS_EMERGENCIAS.map((e) => (
+        <div key={e.nombre} className="desplegable-item" aria-disabled="true">
+          <span><strong>{e.nombre}</strong><span className="sec">ejemplo · sin datos en la demo</span></span>
+        </div>
+      ))}
+    </Desplegable>
+  );
+}
+
+/** Menú «Demo» del encabezado: portada, guías y cambio de rol (antes al pie del menú lateral). */
+function MenuDemo({ dato, conUsuario, conTableros, alSalir }: { dato: ReactNode; conUsuario: boolean; conTableros: boolean; alSalir: () => void }) {
+  const ruta = usePathname();
+  return (
+    <Desplegable clase="btn btn-sec btn-chico" etiqueta="Opciones de la demo" alDerecha boton={<><Icono nombre="guia" tam={16} />Demo<Icono nombre="abajo" tam={14} /></>}>
+      <p className="desplegable-rotulo">Demo</p>
+      <div className="desplegable-dato">{dato}</div>
+      {!conUsuario && <Link className="desplegable-item" href="/">Portada</Link>}
+      {!conUsuario && <Link className="desplegable-item" href="/entrar">Entrar con un rol</Link>}
+      {!conTableros && <Link className="desplegable-item" href="/publico">Tablero público</Link>}
+      {guiaDeRuta(ruta) && <button type="button" className="desplegable-item" onClick={abrirGuiaCompleta}>Guía de esta vista</button>}
+      <button type="button" className="desplegable-item" onClick={reiniciarGuias}>Ver de nuevo las guías</button>
+      {conUsuario && <button type="button" className="desplegable-item" onClick={alSalir}>Cambiar de rol</button>}
+    </Desplegable>
   );
 }
 
@@ -60,8 +103,8 @@ const NAV: Record<Rol, Enlace[]> = {
     { href: "/facturas", texto: "Facturas", icono: "facturas" },
   ],
   operador: [PRESUPUESTO, { href: "/movimientos", texto: "Movimientos", icono: "movimientos" }],
-  contratista: [{ href: "/contratista", texto: "Mis facturas", icono: "facturas" }, { href: "/inscripcion", texto: "Inscripción", icono: "inscripcion" }],
-  revisor: [{ href: "/revisor", texto: "Mis entregas", icono: "entregas" }],
+  contratista: [{ href: "/inscripcion", texto: "Inscripción", icono: "inscripcion" }, { href: "/contratista", texto: "Mis facturas", icono: "facturas" }],
+  revisor: [{ href: "/revisor", texto: "Mis entregas", icono: "entregas", hijos: [{ href: "/revisor/historial", texto: "Historial", icono: "reloj" }] }],
   publico: [],
 };
 
@@ -167,6 +210,7 @@ export function Armazon({ children, sinMenu, completa }: { children: ReactNode; 
   const ruta = usePathname();
   const router = useRouter();
   const [plegado, setPlegado] = useState(false);
+  const [menuAbierto, setMenuAbierto] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => setPlegado(localStorage.getItem("centinela-menu") === "plegado"), 0);
     return () => clearTimeout(t);
@@ -228,6 +272,14 @@ export function Armazon({ children, sinMenu, completa }: { children: ReactNode; 
             <Icono nombre="plegar" tam={16} />
           </button>
         </div>
+        {/* En celular y tableta el menú se esconde tras un botón de hamburguesa y se despliega hacia abajo. */}
+        <button type="button" className="lateral-hamburguesa" aria-expanded={menuAbierto} aria-controls="menu-movil"
+          aria-label={menuAbierto ? "Cerrar el menú" : "Abrir el menú"} onClick={() => setMenuAbierto((v) => !v)}>
+          <Icono nombre={menuAbierto ? "cerrar" : "menu"} tam={22} />
+        </button>
+        <div id="menu-movil" className="lateral-menu" data-abierto={menuAbierto ? "" : undefined}
+          onClick={(e) => { if ((e.target as HTMLElement).closest("a, button")) setMenuAbierto(false); }}
+          onKeyDown={(e) => { if (e.key === "Escape") setMenuAbierto(false); }}>
         <nav className="lateral-nav lateral-emergencia" aria-label="La emergencia">
           <p className="lateral-grupo lateral-texto"><span className="pulso" aria-hidden="true" />Emergencia activa</p>
           {DE_LA_EMERGENCIA.map((x) => (
@@ -248,34 +300,6 @@ export function Armazon({ children, sinMenu, completa }: { children: ReactNode; 
             {enlaces(trabajo)}
           </nav>
         )}
-        <div className="lateral-pie">
-          <p className="lateral-grupo lateral-texto">Demo</p>
-          {!conUsuario && (
-            <Link href="/" className="lateral-item" title="Portada" aria-current={ruta === "/" ? "page" : undefined}>
-              <Icono nombre="bandeja" /><span className="lateral-texto">Portada</span>
-            </Link>
-          )}
-          {!conUsuario && (
-            <Link href="/entrar" className="lateral-item" title="Entrar con un rol" aria-current={activa("/entrar") ? "page" : undefined}>
-              <Icono nombre="salir" /><span className="lateral-texto">Entrar con un rol</span>
-            </Link>
-          )}
-          {!(conMenu && tableros.length > 0) && (
-            <Link href="/publico" className="lateral-item" title="Tablero público" aria-current={activa("/publico") ? "page" : undefined}>
-              <Icono nombre="publico" /><span className="lateral-texto">Tablero público</span>
-            </Link>
-          )}
-          <button type="button" className="lateral-item lateral-guia" title="Guía en pantalla completa, con un dibujo de cada vista" onClick={abrirGuiaCompleta}>
-            <Icono nombre="guia" /><span className="lateral-texto">Guía en pantalla completa</span>
-          </button>
-          <button type="button" className="lateral-item" title="Ver de nuevo la guía de cada vista" onClick={reiniciarGuias}>
-            <Icono nombre="guia" /><span className="lateral-texto">Ver de nuevo las guías</span>
-          </button>
-          {conUsuario && (
-            <button type="button" className="lateral-item" title="Cambiar de rol" onClick={() => { entrarComo(null); router.push("/entrar"); }}>
-              <Icono nombre="salir" /><span className="lateral-texto">Cambiar de rol</span>
-            </button>
-          )}
         </div>
       </aside>}
       <div className="cuerpo">
@@ -283,11 +307,11 @@ export function Armazon({ children, sinMenu, completa }: { children: ReactNode; 
           <div className="barra-izq">
             {!completa && <DistintivoEmergencia claro />}
             <span className="tope-dato">Corte <span className="mono">{CORTE_DEMO}</span></span>
-            <DondeSeGuarda corrida={listo ? corrida : null} />
+            {completa && <DondeSeGuarda corrida={listo ? corrida : null} />}
           </div>
           {completa
             ? <span className="usuario-rol">{ruta === "/publico" ? "Portal ciudadano · sin registro" : "Demostración · datos ficticios"}</span>
-            : <SelectorRol />}
+            : <div className="barra-der"><MenuDemo dato={<DondeSeGuarda corrida={listo ? corrida : null} />} conUsuario={conUsuario} conTableros={conMenu && tableros.length > 0} alSalir={() => { entrarComo(null); router.push("/entrar"); }} /><SelectorRol /></div>}
         </div>
         {aviso && <div className="aviso aviso-tope" role="status">{aviso}</div>}
         {children}
@@ -353,8 +377,12 @@ export function Migas({ actual }: { actual?: string }) {
   // Cuando el inicio del rol es un módulo con nombre propio («Mis entregas»), la miga lleva ese nombre.
   const migas = [{ href: inicio, texto: !enInicio || enInicio.texto === "Pendientes" ? "Inicio" : enInicio.texto }];
   const base = `/${ruta.split("/")[1] ?? ""}`;
-  const seccion = [...nav, ...OTRAS].find((e) => e.href === base);
-  if (seccion && seccion.href !== inicio) migas.push({ href: seccion.href, texto: seccion.texto });
+  // La sección de la ruta, y su sección padre si es una subsección del menú («Proveedores › Asignaciones»).
+  const todas = [...nav, ...OTRAS];
+  const seccion = todas.find((e) => e.href === base);
+  const padre = seccion ? undefined : todas.find((e) => e.hijos?.some((h) => h.href === base));
+  const cadena = seccion ? [seccion] : padre ? [padre, padre.hijos!.find((h) => h.href === base)!] : [];
+  for (const e of cadena) if (e.href !== inicio) migas.push({ href: e.href, texto: e.texto });
   if (ruta !== migas[migas.length - 1].href) migas.push({ href: ruta, texto: actual ?? decodeURIComponent(ruta.split("/").pop() ?? "") });
   return (
     <nav className="migas" aria-label="Ruta de navegación">

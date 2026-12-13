@@ -101,7 +101,13 @@ export default function Publico() {
           <Panel titulo="En qué se gasta" nota="cada rubro contra su tope" fuente="asignaciones aprobadas y entregas confirmadas" style={{ flex: "2 1 560px" }}>
             <RubrosGrafico filas={barras} />
           </Panel>
-          <Panel titulo="Cómo va cada factura" nota="cuántas hay en cada estado" style={{ flex: "1 1 300px" }}>
+          <Panel titulo="A quién se le asigna" nota="proveedores por monto asignado" fuente="asignaciones aprobadas" style={{ flex: "1 1 300px" }}>
+            <ProveedoresBarras items={proveedores} />
+          </Panel>
+        </div>
+
+        <div className="columnas">
+          <Panel titulo="Cómo va cada factura" nota="cuántas hay en cada estado" style={{ flex: "1 1 360px" }}>
             <PuntosFacturas facturas={puntos} />
             <p className="sec" style={{ fontSize: 12, margin: "12px 0 0" }}>
               {resueltas > 0 && <><span className="mono">{resueltas}</span> {resueltas === 1 ? "decisión publicada" : "decisiones publicadas"} con su explicación. </>}
@@ -112,12 +118,6 @@ export default function Publico() {
                 {urgentes.map((f) => <li key={f.id}>Vía urgente en {f.id}: «{f.flujo.viaUrgente!.justificacion}»</li>)}
               </ul>
             )}
-          </Panel>
-        </div>
-
-        <div className="columnas">
-          <Panel titulo="A quién se le asigna" nota="proveedores por monto asignado" fuente="asignaciones aprobadas" style={{ flex: "1 1 460px" }}>
-            <ProveedoresBarras items={proveedores} />
           </Panel>
           <Panel titulo="Facturas en el tiempo" nota="valor por día, según su estado" fuente="facturas cargadas en Centinela" style={{ flex: "1 1 420px" }}>
             <FacturasEnElTiempo facturas={fechadas} />

@@ -1,6 +1,6 @@
 "use client";
 import { Copiable } from "@/components/copiar";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { Cop, EtqRubro, Pagina, Sem } from "@/components/ui";
 import { etapaEnCurso, etapasFactura, leTocaFactura } from "@/lib/demo/etapas";
@@ -8,11 +8,14 @@ import { motivosFactura } from "@/lib/demo/explicar";
 import { Icono } from "@/components/iconos";
 import { useDemo } from "@/lib/demo/estado";
 import { HOY_DEMO, item, nombreProveedor, semilla } from "@/lib/demo/datos";
+import { useVinculo } from "@/lib/demo/vinculo";
+import { FaltaVincular } from "@/components/vinculacion";
 
 const PROVEEDOR = "P06"; // el contratista de la demo
 
 export default function Contratista() {
   const { datos, guardado, cargarFactura } = useDemo();
+  const { vinculo } = useVinculo();
   const mias = datos.facturas.filter((f) => f.proveedor === PROVEEDOR).reverse();
   const asignaciones = datos.asignaciones.filter((a) => a.proveedor === PROVEEDOR && a.revision.reservaCupo && a.decisionActual !== "Rechazada");
   const items = semilla.precios.filter((p) => asignaciones.some((a) => a.rubro === p.rubro));
@@ -25,6 +28,8 @@ export default function Contratista() {
   const [existe, setExiste] = useState(true);
   const [creada, setCreada] = useState<string | null>(null);
   const [errorCarga, setErrorCarga] = useState<string | null>(null);
+  // El formulario de carga va en un modal que abre «Cargar factura» (13 dic 2026, a pedido del equipo).
+  const modal = useRef<HTMLDialogElement>(null);
   const a = asignaciones.find((x) => x.id === asig);
   const nit = semilla.proveedores.find((p) => p.id === PROVEEDOR)!.nit;
   // Una factura con el mismo número o el mismo CUFE ya cargada: la regla la marca como repetida (docs/03).
@@ -44,14 +49,24 @@ export default function Contratista() {
     }, existe);
     setCreada("id" in r ? `${r.id} (${numeroLimpio})` : null);
     // Deja el formulario listo para otra factura: sin número ni CUFE no se puede cargar la misma por un segundo clic.
-    if ("id" in r) { setNumero(""); setCufe(""); }
+    if ("id" in r) { setNumero(""); setCufe(""); modal.current?.close(); }
     setErrorCarga("error" in r ? r.error : null);
   };
+  // Sin inscripción no hay facturas: el contratista primero vincula su usuario a su empresa (13 dic 2026).
+  if (vinculo === undefined) return null;
+  if (!vinculo) return (
+    <Pagina miga="Mis facturas" titulo="Mis facturas" sub="Primero inscribe tu empresa: sin registro no hay acceso." roles={["contratista"]}>
+      <FaltaVincular />
+    </Pagina>
+  );
   return (
-    <Pagina miga="Mis facturas" titulo={`Mis facturas · ${nombreProveedor(PROVEEDOR)}`} sub={<>NIT <Copiable valor={nit} de="NIT" /> (ficticio). Cada factura dice en qué paso va y, si está frenada, por qué. El detalle trae la traza completa.</>} roles={["contratista"]}>
+    <Pagina miga="Mis facturas" titulo={`Mis facturas · ${nombreProveedor(PROVEEDOR)}`} sub={<>NIT <Copiable valor={nit} de="NIT" /> (ficticio). Cada factura dice en qué paso va y, si está frenada, por qué. El detalle trae la traza completa.</>} roles={["contratista"]}
+      acciones={<button type="button" className="btn" onClick={() => { setCreada(null); modal.current?.showModal(); }}><Icono nombre="facturas" tam={16} />Cargar factura</button>}>
+      <dialog ref={modal} className="modal" aria-labelledby="cargar-titulo" onClick={(e) => { if (e.target === e.currentTarget) modal.current?.close(); }}>
+      <button type="button" className="modal-cerrar" aria-label="Cerrar" onClick={() => modal.current?.close()}>×</button>
       <section className="panel pila" style={{ gap: 12 }}>
         <div className="panel-cabeza">
-          <h2 style={{ margin: 0 }}>Cargar factura</h2>
+          <h2 style={{ margin: 0 }} id="cargar-titulo">Cargar factura</h2>
           <p className="sec" style={{ margin: 0, fontSize: 13 }}>En la aplicación se sube el XML o se escribe el CUFE y Centinela llena el resto desde la DIAN. En esta demo se escriben los datos.</p>
         </div>
         <div className="fila" style={{ flexWrap: "wrap", gap: 12 }}>
@@ -74,8 +89,9 @@ export default function Contratista() {
         )}
         {falta && <p className="sec" id="falta-carga" style={{ margin: 0, fontSize: 13 }}>{falta}</p>}
         {errorCarga && <div className="error" role="alert">{errorCarga}</div>}
-        {creada && <div className="aviso" role="status" style={{ color: "var(--verde)", background: "var(--verde-fondo)" }}>Cargada como {creada}. Abajo ves en qué paso va. El formulario quedó listo para otra factura.</div>}
       </section>
+      </dialog>
+      {creada && <div className="aviso" role="status" style={{ color: "var(--verde)", background: "var(--verde-fondo)" }}>Cargada como {creada}. Abajo ves en qué paso va. «Cargar factura» abre el formulario para otra.</div>}
       <h2 style={{ margin: "8px 0 0" }}>Mis facturas cargadas</h2>
       <p className="sec" style={{ margin: 0 }}>Un renglón por factura, con lo esencial. Abre el detalle para ver la traza completa: cada revisión, quién decidió y en qué estado está hoy.</p>
       <div className="tabla-caja"><div className="tabla-desliza" tabIndex={0} role="group" aria-label="Tabla: se desliza con las flechas si no cabe"><table className="tabla tabla-apilable" aria-label="Mis facturas cargadas">

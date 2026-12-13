@@ -10,6 +10,10 @@ import { ESTADOS, LibroEnElTiempo, SERIES_LIBRO, porciento } from "@/components/
 import { FECHA_SISMO, lineaDeTiempo, type Acumulado, type Suceso } from "@/lib/demo/simulacion";
 import { diasEntre } from "@/lib/reglas/numeros";
 import { GuiaVista } from "@/components/guia";
+import { MapaEmergencia } from "@/components/mapa-emergencia";
+import { useDemo } from "@/lib/demo/estado";
+import { SIGNO_MUNICIPIO, TONO_MUNICIPIO, resumenPorMunicipio } from "@/lib/demo/geo";
+import "../mapa/mapa.css";
 
 const CERO: Acumulado = { vigente: 0, comprometido: 0, bloqueadas: 0, pasaron: 0, enRevision: 0, retenidas: 0, retenido: 0, facturas: 0, facturado: 0 };
 const PASO_MS = 320;
@@ -67,6 +71,15 @@ export default function Simulacion() {
   }, [linea, i]);
   const otras = ac.facturas - ac.pasaron - ac.enRevision - ac.retenidas;
 
+  // El mapa sigue a la línea de tiempo: cada municipio se enciende con las asignaciones y facturas ya cargadas.
+  const { datos } = useDemo();
+  const vistos = useMemo(() => new Set(linea.slice(0, i).map((s) => s.clave)), [linea, i]);
+  const calculadas = resumenPorMunicipio({ asignaciones: datos.asignaciones.filter((a) => vistos.has(a.id)), facturas: datos.facturas.filter((f) => vistos.has(f.id)) });
+  const firma = calculadas.map((m) => `${m.divipola}:${m.estado}:${m.comprometido}:${m.facturas}`).join("|");
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- se recalcula solo cuando cambia lo que se ve en el mapa
+  const filasMapa = useMemo(() => calculadas, [firma]);
+  const conGasto = filasMapa.filter((m) => m.comprometido > 0 || m.facturas > 0);
+
   const indicadores: { id: string; rotulo: string; valor: number; nota: string; pct: number | null; color: string; clave?: boolean }[] = [
     { id: "vigente", rotulo: "Presupuesto", valor: ac.vigente, nota: "plata con respaldo verificado", pct: null, color: COLOR.vigente },
     { id: "comprometido", rotulo: "Asignado", valor: ac.comprometido, nota: "del presupuesto", pct: porciento(ac.comprometido, ac.vigente), color: COLOR.comprometido },
@@ -123,6 +136,32 @@ export default function Simulacion() {
           <Link className="btn btn-grande" href="/entrar">Ir a la navegación por roles<Icono nombre="flecha" tam={18} /></Link>
         </section>
       )}
+
+      <section className="panel pila sim-mapa" aria-labelledby="sim-mapa-titulo">
+        <div className="panel-cabeza">
+          <h2 id="sim-mapa-titulo" style={{ margin: 0 }}>Dónde va el gasto</h2>
+          <span className="sec" style={{ fontSize: 12 }}>cada municipio se enciende cuando le llega una asignación o una factura</span>
+        </div>
+        <div className="sim-mapa-dos">
+          <MapaEmergencia filas={filasMapa} filtro="reporte" seleccionado={null} />
+          <div className="tabla-caja"><div className="tabla-desliza" tabIndex={0} role="group" aria-label="Tabla del mapa: se desliza con las flechas si no cabe"><table className="tabla">
+            <caption className="solo-lector">Los mismos datos del mapa: municipios con gasto hasta este punto de la simulación</caption>
+            <thead><tr><th>Municipio</th><th className="num">Asignado</th><th className="num">Facturas</th><th>Estado</th></tr></thead>
+            <tbody>
+              {conGasto.map((m) => (
+                <tr key={m.divipola}>
+                  <td data-titulo="Municipio"><strong>{m.nombre}</strong><div className="sec celda-sub">{m.departamento}</div></td>
+                  <td data-titulo="Asignado" className="num"><Cop v={m.comprometido} /></td>
+                  <td data-titulo="Facturas" className="num mono">{m.facturas}</td>
+                  <td data-titulo="Estado"><span className={`sem sem-${TONO_MUNICIPIO[m.estado] === "rojo" ? "rojo" : TONO_MUNICIPIO[m.estado] === "ambar" ? "ambar" : TONO_MUNICIPIO[m.estado] === "verde" ? "verde" : "neutro"}`}><span aria-hidden="true">{SIGNO_MUNICIPIO[m.estado]} </span>{m.estado}</span></td>
+                </tr>
+              ))}
+              {conGasto.length === 0 && <tr><td colSpan={4} className="sec tabla-vacia">Todavía no hay gasto en ningún municipio.</td></tr>}
+            </tbody>
+          </table></div></div>
+        </div>
+        <p className="sec" style={{ margin: 0, fontSize: 12.5 }}><Link href="/mapa">Ver el mapa completo</Link>, con filtros y todos los municipios del Reporte 054.</p>
+      </section>
 
       <dl className="sim-indicadores" aria-label={fin ? "Cómo quedó el fondo" : "Lo que va hasta ahora"}>
         {indicadores.map((x) => (

@@ -34,7 +34,7 @@ const TONO: Record<string, Tono> = {
   // Asignación
   Aprobada: "verde", Bloqueada: "rojo",
   // Proveedor y factura
-  Verde: "verde", Amarillo: "ambar", Rojo: "rojo", Ámbar: "ambar",
+  Verde: "verde", Amarillo: "ambar", Rojo: "rojo", Ámbar: "ambar", "Sin alertas": "verde", "Riesgo alto": "rojo",
   // Rubro
   Abierto: "verde", "En alerta": "ambar", Bloqueado: "rojo", Sobrecomprometido: "rojo",
   // Verificación de un NIT
@@ -64,8 +64,12 @@ export function Sello({ palabra }: { palabra: string }) {
   return <span className={`sello sello-${tonoDe(palabra)}`}>{palabra}</span>;
 }
 
-/** El nivel «Amarillo» del proveedor (docs/03) se muestra como «Ámbar», la misma palabra del semáforo de las facturas. */
-export const palabraVisible = (palabra: string) => (palabra === "Amarillo" ? "Ámbar" : palabra);
+/**
+ * Los niveles del semáforo (Verde, Amarillo o Ámbar, Rojo en docs/03) se muestran con lo que significan, no con el
+ * color: «Sin alertas», «Por revisar» y «Riesgo alto» (13 dic 2026, a pedido del equipo). Los datos no cambian.
+ */
+export const PALABRA_NIVEL: Record<string, string> = { Verde: "Sin alertas", Amarillo: "Por revisar", "Ámbar": "Por revisar", Rojo: "Riesgo alto" };
+export const palabraVisible = (palabra: string) => PALABRA_NIVEL[palabra] ?? palabra;
 
 export function Sem({ palabra, puntaje }: { palabra: string; puntaje?: number }) {
   return (

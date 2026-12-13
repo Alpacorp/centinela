@@ -10,6 +10,7 @@ import { useDemo } from "@/lib/demo/estado";
 import { EJEMPLOS_INSCRIPCION, consultaDesdeFuentes, estadoInscripcion, evaluarInscripcion, type ConsultaNit } from "@/lib/demo/inscripcion";
 import { nombreDeUsuario } from "@/lib/demo/usuarios";
 import { useEntrar } from "@/components/entradas";
+import { Vinculacion } from "@/components/vinculacion";
 import { ROLES_INSCRIBEN } from "@/lib/demo/eventos";
 import { nombreProveedor } from "@/lib/demo/datos";
 import { diasEntre } from "@/lib/reglas/numeros";
@@ -95,8 +96,16 @@ export default function Inscripcion() {
   const paso = creado && !consulta ? 4 : !consulta ? 1 : confirmando || (ev?.cumpleRequisito && correoValido) ? 3 : 2;
   const evaluado = (id: string) => datos.proveedores.find((p) => p.id === id);
 
+  // El contratista tiene su propio flujo, aparte y antes de sus facturas: vincula su usuario a su empresa.
+  if (esEmpresa) return (
+    <Pagina titulo="Inscripción de tu empresa" miga="Inscripción"
+      sub="Primero inscribes tu empresa con su NIT y un correo; después ves tus asignaciones y facturas.">
+      <Vinculacion proveedor="P06" />
+    </Pagina>
+  );
+
   return (
-    <Pagina titulo={esEmpresa ? "Inscripción de tu empresa" : "Inscripción de proveedores"} miga="Inscripción"
+    <Pagina titulo="Inscripción de proveedores" miga="Inscripción"
       sub="Con el NIT y un correo, sin papeles: Centinela consulta las fuentes oficiales y le pone semáforo y límite."
       roles={["contratista", "coordinadora", "control_interno", "operador", "pagos"]}>
       <ol className="insc-pasos" aria-label="Cómo se inscribe una empresa">
@@ -186,7 +195,7 @@ export default function Inscripcion() {
                 </div>
               ) : (
                 <div className="confirmar" role="alertdialog" aria-label="Confirmar la inscripción">
-                  <p><strong>¿Inscribir a {consulta.nombre}?</strong> Queda con semáforo {palabraVisible(ev.semaforo).toLowerCase()} y un límite de <Cop v={ev.limite} />, a nombre de {usuario ? nombreDeUsuario(usuario.id, nombreProveedor) : ""}. La inscripción no se borra.</p>
+                  <p><strong>¿Inscribir a {consulta.nombre}?</strong> Queda como «{palabraVisible(ev.semaforo)}» y un límite de <Cop v={ev.limite} />, a nombre de {usuario ? nombreDeUsuario(usuario.id, nombreProveedor) : ""}. La inscripción no se borra.</p>
                   <div className="fila"><button className="btn" autoFocus onClick={inscribir}>Sí, inscribir</button><button className="btn btn-sec" onClick={() => setConfirmando(false)}>Volver</button></div>
                 </div>
               )}

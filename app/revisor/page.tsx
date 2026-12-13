@@ -1,81 +1,36 @@
 "use client";
 import { FIRMA_VACIA, FirmaPad } from "@/components/firma";
 import Link from "next/link";
-import { useState } from "react";
-import { Etiqueta, EtqRubro, Filtros, Pagina, Sem, useBusqueda } from "@/components/ui";
-import { TablaDatos, type Columna } from "@/components/tabla";
+import { useRef, useState } from "react";
+import { Etiqueta, Pagina } from "@/components/ui";
 import { Icono } from "@/components/iconos";
 import { useDemo, type FacturaDemo, type FirmasEntrega } from "@/lib/demo/estado";
 import { item, nombreProveedor } from "@/lib/demo/datos";
-import { estadoEntrega, fotosDeEjemplo, type EstadoEntrega } from "@/lib/demo/entregas";
 
-type Filtro = "Todas" | EstadoEntrega;
-const QUE_SIGNIFICA: Record<EstadoEntrega, string> = {
-  Completa: "Llegó todo lo esperado.",
-  "En seguimiento": "Llegó menos y control interno todavía revisa la factura.",
-  "Con novedad": "Llegó menos y la factura ya se decidió. La novedad queda en el historial.",
-};
 
 export default function Revisor() {
-  const { datos, guardado, usuario, confirmarEntrega, entregasDeEjemplo } = useDemo();
+  const { datos, usuario, confirmarEntrega, entregasDeEjemplo } = useDemo();
   const [errorEjemplo, setErrorEjemplo] = useState<string | null>(null);
   const pendientes = datos.facturas.filter((f) => !f.recibido && f.flujo.estado !== "Rechazada");
   const historial = datos.facturas.filter((f) => f.recibido).reverse();
-  const estado = (f: FacturaDemo) => estadoEntrega(f) ?? "Completa";
-  const cuenta = (e: EstadoEntrega) => historial.filter((f) => estado(f) === e).length;
   const [cant, setCant] = useState<Record<string, string>>({});
   const [obs, setObs] = useState<Record<string, string>>({});
   const [firmas, setFirmas] = useState<Record<string, FirmasEntrega>>({});
   const firmasDe = (id: string): FirmasEntrega => firmas[id] ?? { entrega: FIRMA_VACIA, recibe: FIRMA_VACIA };
   const [msg, setMsg] = useState<Record<string, string | null>>({});
   const [confirmada, setConfirmada] = useState<string | null>(null);
-  const [filtro, setFiltro] = useState<Filtro>("Todas");
-  const { coincide, campo } = useBusqueda();
 
-  const lista = historial.filter((f) => filtro === "Todas" || estado(f) === filtro)
-    .filter((f) => coincide(f.id, item(f.item)?.item, f.municipio, f.rubro, nombreProveedor(f.proveedor), estado(f)));
-  // Una entrega confirmada en esta demo no trae foto: aquí no hay cámara. Las de la hoja traen fotos de ejemplo.
-  const fotos = (f: FacturaDemo) => (guardado.entregas[f.id] ? [] : fotosDeEjemplo(f.rubro));
-  const recibida = (f: FacturaDemo) => f.cantidadRecibida ?? f.cantidad;
 
-  const confirmar = (f: FacturaDemo, q: string) => {
-    const e = confirmarEntrega(f.id, Number(q), obs[f.id] ?? "", firmasDe(f.id));
-    setMsg({ ...msg, [f.id]: e });
-    setConfirmada(e ? null : f.id);
-  };
-
-  const columnas: Columna<FacturaDemo>[] = [
-    { id: "factura", titulo: "Factura", ancho: 96, orden: (f) => f.id, celda: (f) => <Link href={`/revisor/${f.id}`} className="ficha">{f.id}</Link> },
-    { id: "entrega", titulo: "Entrega", movil: "titulo", orden: (f) => item(f.item)?.item ?? "", celda: (f) => <><strong>{item(f.item)?.item}</strong><div className="sec celda-sub celda-etq">{f.municipio} <EtqRubro rubro={f.rubro} /></div></> },
-    { id: "esperado", titulo: "Esperado", num: true, ancho: 110, orden: (f) => f.cantidad, celda: (f) => <span className="mono">{f.cantidad.toLocaleString("es-CO")}</span> },
-    { id: "recibido", titulo: "Recibido", num: true, ancho: 110, orden: (f) => recibida(f), celda: (f) => <span className="mono">{recibida(f).toLocaleString("es-CO")}</span> },
-    { id: "estado", titulo: "Estado", ancho: 160, orden: (f) => estado(f), celda: (f) => <Sem palabra={estado(f)} /> },
-    { id: "firmas", titulo: "Firmas", ancho: 110, ayuda: "El acta de cada entrega lleva tres firmas: la del revisor, la del representante del proveedor en el sitio y la de quien recibe por la comunidad.", celda: () => <span className="firmas-conteo"><Icono nombre="firma" tam={14} /><span className="mono">3 de 3</span></span> },
-    { id: "fotos", titulo: "Fotos", num: true, ancho: 80, orden: (f) => fotos(f).length, celda: (f) => <span className="mono">{fotos(f).length}</span> },
-    { id: "accion", titulo: "", ancho: 130, movil: "accion", celda: (f) => (
-      <Link href={`/revisor/${f.id}`} className="accion" aria-label={`Ver detalle de la entrega ${f.id}`}>Ver detalle<Icono nombre="flecha" tam={14} /></Link>
-    ) },
-  ];
-
-  return (
-    <Pagina titulo="Mis entregas" sub="Confirma lo que llegó y consulta lo que ya revisaste. Lo confirmado no se edita: queda como constancia." roles={["revisor"]}>
-      <section className="pila" aria-labelledby="por-confirmar" style={{ gap: 12 }}>
-        <div className="barra-lista">
-          <h2 id="por-confirmar" style={{ margin: 0 }}>Por confirmar <span className="conteo">{pendientes.length}</span></h2>
-          <div className="ejemplo-demo">
-            <span className="sec">Solo en la demo: simula que un contratista cargó tres facturas.</span>
-            <button className="btn btn-sec" onClick={() => setErrorEjemplo(entregasDeEjemplo())}>Traer 3 entregas de ejemplo</button>
-          </div>
-        </div>
-        {errorEjemplo && <div className="error" role="alert">{errorEjemplo}</div>}
-        {confirmada && <div className="aviso" role="status" style={{ color: "var(--verde)", background: "var(--verde-fondo)" }}>Entrega de {confirmada} confirmada. Ya está en tu historial, abajo.</div>}
-        {pendientes.length === 0 && <p className="panel" style={{ margin: 0 }}>No tienes entregas por confirmar.</p>}
-        <div className="entregas-pendientes">
-          {pendientes.map((f) => {
+  const modal = useRef<HTMLDialogElement>(null);
+  const [idx, setIdx] = useState(0);
+  const actual = pendientes[Math.min(idx, pendientes.length - 1)];
+  const ir = (j: number) => setIdx((j + pendientes.length) % pendientes.length);
+  const abrir = (i: number) => { setIdx(i); setConfirmada(null); modal.current?.showModal(); };
+  const tarjeta = (f: FacturaDemo) => {
             const q = cant[f.id] ?? String(f.cantidad);
             const falta = Number(q) < f.cantidad;
             return (
-              <section key={f.id} className="panel pila" style={{ gap: 8 }} aria-label={`Entrega de la factura ${f.id}`}>
+              <section key={f.id} className="celular-entrega pila" style={{ gap: 8 }} aria-label={`Entrega de la factura ${f.id}`}>
                 <div><strong>{item(f.item)?.item}</strong> · {f.municipio}</div>
                 <div className="sec" style={{ fontSize: 13 }}>{nombreProveedor(f.proveedor)} · factura <span className="mono">{f.id}</span> · esperado <span className="mono">{f.cantidad.toLocaleString("es-CO")}</span> {item(f.item)?.unidad}</div>
                 <label className="campo">Cantidad recibida<input className="mono" inputMode="numeric" value={q} onChange={(e) => setCant({ ...cant, [f.id]: e.target.value.replace(/\D/g, "") })} style={{ fontSize: 18 }} /></label>
@@ -96,9 +51,75 @@ export default function Revisor() {
                 {msg[f.id] && <div className="error" role="alert">{msg[f.id]}</div>}
               </section>
             );
-          })}
+  };
+
+  const confirmar = (f: FacturaDemo, q: string) => {
+    const e = confirmarEntrega(f.id, Number(q), obs[f.id] ?? "", firmasDe(f.id));
+    setMsg({ ...msg, [f.id]: e });
+    setConfirmada(e ? null : f.id);
+  };
+
+
+  return (
+    <Pagina titulo="Mis entregas" sub="Confirma lo que llegó. Lo confirmado no se edita: queda como constancia en tu historial." roles={["revisor"]}
+      acciones={<Link className="btn btn-sec" href="/revisor/historial">Historial de mis revisiones<span className="conteo">{historial.length}</span></Link>}>
+      <section className="pila" aria-labelledby="por-confirmar" style={{ gap: 12 }}>
+        <div className="barra-lista">
+          <h2 id="por-confirmar" style={{ margin: 0 }}>Por confirmar <span className="conteo">{pendientes.length}</span></h2>
+          <div className="ejemplo-demo">
+            <span className="sec">Solo en la demo: simula que un contratista cargó tres facturas.</span>
+            <button className="btn btn-sec" onClick={() => setErrorEjemplo(entregasDeEjemplo())}>Traer 3 entregas de ejemplo</button>
+          </div>
+          {pendientes.length > 0 && <button type="button" className="btn" onClick={() => abrir(0)}>Confirmar en el celular<Icono nombre="flecha" tam={16} /></button>}
         </div>
+        {errorEjemplo && <div className="error" role="alert">{errorEjemplo}</div>}
+        {confirmada && <div className="aviso" role="status" style={{ color: "var(--verde)", background: "var(--verde-fondo)" }}>Entrega de {confirmada} confirmada. Ya está en tu historial.</div>}
+        {pendientes.length === 0 && <p className="panel" style={{ margin: 0 }}>No tienes entregas por confirmar.</p>}
+        {pendientes.length > 0 && (
+          <div className="tabla-caja"><div className="tabla-desliza" tabIndex={0} role="group" aria-label="Tabla: se desliza con las flechas si no cabe"><table className="tabla tabla-apilable" aria-label="Entregas por confirmar">
+            <thead><tr><th>Factura</th><th>Entrega</th><th>Proveedor</th><th className="num">Esperado</th><th><span className="solo-lector">Confirmar</span></th></tr></thead>
+            <tbody>
+              {pendientes.map((f, i) => (
+                <tr key={f.id} className="fila-clic" onClick={() => abrir(i)}>
+                  <td className="celda-titulo"><span className="ficha">{f.id}</span></td>
+                  <td data-titulo="Entrega"><strong>{item(f.item)?.item}</strong><div className="sec celda-sub">{f.municipio}</div></td>
+                  <td data-titulo="Proveedor">{nombreProveedor(f.proveedor)}</td>
+                  <td className="num" data-titulo="Esperado"><span className="mono">{f.cantidad.toLocaleString("es-CO")}</span> {item(f.item)?.unidad}</td>
+                  <td className="celda-accion"><button type="button" className="accion" onClick={(e) => { e.stopPropagation(); abrir(i); }} aria-label={`Confirmar la entrega de ${f.id} en el celular`}>Confirmar<Icono nombre="flecha" tam={14} /></button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table></div></div>
+        )}
       </section>
+
+      {/* Confirmar en el celular: un modal con un carrusel, una entrega por pantalla, como se ve en terreno. */}
+      <dialog ref={modal} className="modal modal-celular" aria-labelledby="celular-titulo" onClick={(e) => { if (e.target === e.currentTarget) modal.current?.close(); }}>
+        <button type="button" className="modal-cerrar" aria-label="Cerrar" onClick={() => modal.current?.close()}>×</button>
+        <h2 id="celular-titulo" className="solo-lector">Confirmar entregas en el celular</h2>
+        <div className="celular" role="region" aria-roledescription="carrusel" aria-label="Entregas por confirmar">
+          <div className="celular-pantalla">
+            <div className="celular-estado mono" aria-hidden="true"><span>10:24</span><span>Centinela</span></div>
+            <div className="celular-cabeza">
+              <strong>Mis entregas</strong>
+              <span className="mono" aria-live="polite">{actual ? `${idx + 1} de ${pendientes.length}` : "Al día"}</span>
+            </div>
+            <div className="celular-cuerpo">
+              {confirmada && <div className="aviso" role="status" style={{ color: "var(--verde)", background: "var(--verde-fondo)" }}>Entrega de {confirmada} confirmada. Quedó en tu historial.</div>}
+              {actual ? tarjeta(actual) : <p className="sec" style={{ margin: 0 }}>No te quedan entregas por confirmar.</p>}
+            </div>
+          </div>
+        </div>
+        {pendientes.length > 1 && (
+          <div className="carrusel-nav">
+            <button type="button" className="btn btn-sec" onClick={() => ir(idx - 1)}><Icono nombre="atras" tam={16} />Anterior</button>
+            <ol className="carrusel-puntos" aria-label="Elegir entrega">
+              {pendientes.map((f, i) => <li key={f.id}><button type="button" aria-label={`Entrega ${i + 1}: ${f.id}`} aria-current={i === idx ? "step" : undefined} onClick={() => setIdx(i)} /></li>)}
+            </ol>
+            <button type="button" className="btn btn-sec" onClick={() => ir(idx + 1)}>Siguiente<Icono nombre="flecha" tam={16} /></button>
+          </div>
+        )}
+      </dialog>
 
       <section className="panel whatsapp" aria-labelledby="por-whatsapp">
         <div className="whatsapp-cabeza panel-cabeza">
@@ -118,26 +139,6 @@ export default function Revisor() {
         </p>
       </section>
 
-      <section className="pila" aria-labelledby="historial" style={{ gap: 12 }}>
-        <div>
-          <h2 id="historial" style={{ margin: 0 }}>Historial de mis revisiones</h2>
-          <p className="sec" style={{ margin: "4px 0 0" }}>Solo consulta. Abre el detalle para ver las firmas, las fotos, la observación y en qué va la factura.</p>
-        </div>
-        <div className="barra-lista">
-          <Filtros valor={filtro} onCambio={setFiltro} opciones={[
-            { id: "Todas", texto: "Todas", n: historial.length },
-            { id: "Completa", texto: "Completas", n: cuenta("Completa") },
-            { id: "En seguimiento", texto: "En seguimiento", n: cuenta("En seguimiento") },
-            { id: "Con novedad", texto: "Con novedad", n: cuenta("Con novedad") },
-          ]} />
-          {campo("Buscar por factura, entrega, municipio o proveedor")}
-        </div>
-        <ul className="clave clave-barras" aria-label="Qué significa cada estado">
-          {(Object.keys(QUE_SIGNIFICA) as EstadoEntrega[]).map((e) => <li key={e}><Sem palabra={e} />&nbsp;{QUE_SIGNIFICA[e]}</li>)}
-        </ul>
-
-        <TablaDatos filas={lista} columnas={columnas} clave={(f) => f.id} rotulo="Historial de mis revisiones" porPagina={8} vacio="Ninguna entrega coincide." />
-      </section>
     </Pagina>
   );
 }

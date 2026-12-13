@@ -97,7 +97,7 @@ export const GUIAS: Record<string, Guia> = {
   "/inscripcion": {
     ver: "cómo se inscribe una empresa con su NIT y el estado de cada inscripción. Requisito: la empresa ya debe estar registrada como proveedor en el SECOP",
     hacer: {
-      contratista: "consultar tu NIT, ver regla por regla qué dicen las fuentes y, si cumples el requisito, inscribir la empresa.",
+      contratista: "inscribir tu empresa antes de ver tus facturas: escribes el NIT y un correo, miras qué dicen el SECOP y el RUES y vinculas tu usuario a la empresa.",
       coordinadora: "registrar un proveedor nuevo con su NIT: Centinela lo valida en las fuentes y lo deja con su semáforo y su límite.",
       control_interno: "registrar un proveedor nuevo con su NIT y revisar el semáforo con que queda cada inscripción.",
       otro: "seguir las inscripciones y su semáforo. Registran el contratista, la coordinadora y control interno.",
@@ -108,8 +108,12 @@ export const GUIAS: Record<string, Guia> = {
     hacer: { contratista: "cargar una factura con su número y su CUFE, seguir su estado y, si queda retenida, ver qué soporte falta." },
   },
   "/revisor": {
-    ver: "las entregas que esperan tu confirmación en terreno y el historial de lo que ya confirmaste",
+    ver: "las entregas que esperan tu confirmación en terreno. «Confirmar en el celular» las abre una por pantalla, como en terreno",
     hacer: { revisor: "escribir la cantidad que llegó de verdad y firmar el acta con el representante del proveedor y quien recibe por la comunidad. Si llegó menos, deja la observación: la factura pasa a revisión." },
+  },
+  "/revisor/historial": {
+    ver: "lo que ya confirmaste: cada entrega con lo esperado, lo recibido, sus firmas y sus fotos",
+    hacer: { revisor: "buscar y filtrar tus revisiones y abrir el detalle de cada una. Lo confirmado no se edita: queda como constancia.", otro: SOLO_CONSULTA },
   },
   "/revisor/[id]": {
     ver: "una entrega que confirmaste: lo que llegó, las tres firmas del acta, las fotos y qué pasó después con la factura",
@@ -157,27 +161,30 @@ export const VISTAS: Record<string, { titulo: string; ilustracion: TipoIlustraci
   "/proveedores/[id]": { titulo: "Ficha de un proveedor", ilustracion: "detalle", ejemplo: "/proveedores/P06" },
   "/inscripcion": { titulo: "Inscripción de proveedores", ilustracion: "tabla" },
   "/contratista": { titulo: "Mis facturas", ilustracion: "bandeja" },
-  "/revisor": { titulo: "Mis entregas", ilustracion: "bandeja" },
+  "/revisor": { titulo: "Mis entregas", ilustracion: "celular" },
+  "/revisor/historial": { titulo: "Historial de mis revisiones", ilustracion: "tabla" },
   "/revisor/[id]": { titulo: "Confirmar una entrega", ilustracion: "celular", ejemplo: "/revisor/F34" },
   "/publico": { titulo: "Tablero público", ilustracion: "tablero" },
   "/entrar": { titulo: "Entrar con un rol", ilustracion: "roles" },
 };
 
-/** Recorrido de la guía en pantalla completa: las vistas de cada rol, en el orden del menú. */
-const DE_GOBIERNO = ["/simulacion", "/mapa", "/control", "/presupuesto", "/presupuesto/repartos", "/movimientos", "/asignaciones", "/facturas", "/facturas/[id]", "/proveedores", "/inscripcion", "/publico"];
-export const RECORRIDO: Record<QuienGuia, string[]> = {
-  coordinadora: ["/coordinadora", ...DE_GOBIERNO],
-  control_interno: ["/pendientes", ...DE_GOBIERNO],
-  pagos: ["/pagos", "/simulacion", "/mapa", "/control", "/presupuesto", "/presupuesto/repartos", "/movimientos", "/facturas", "/facturas/[id]", "/publico"],
-  operador: ["/simulacion", "/mapa", "/presupuesto", "/presupuesto/repartos", "/movimientos", "/publico"],
-  contratista: ["/contratista", "/facturas/[id]", "/inscripcion", "/simulacion", "/mapa", "/publico"],
-  revisor: ["/revisor", "/revisor/[id]", "/simulacion", "/mapa", "/publico"],
-  publico: ["/publico", "/simulacion", "/mapa", "/entrar"],
-  sin_rol: ["/", "/simulacion", "/mapa", "/publico", "/entrar"],
-  otro: ["/simulacion", "/mapa", "/publico"],
-};
 
 /** La clave de la guía para una ruta: los detalles comparten la suya («/facturas/F08» → «/facturas/[id]»). */
+/**
+ * Vistas que llevan guía: las que piden operaciones a mano o cuestan explicar (13 dic 2026, a pedido del equipo).
+ * Los tableros, las listas, los historiales y el mapa se leen solos y no la llevan.
+ */
+export const CON_GUIA = new Set([
+  "/presupuesto/repartos", "/movimientos", "/movimientos/[id]", "/asignaciones", "/asignaciones/[id]",
+  "/facturas/[id]", "/inscripcion", "/contratista", "/revisor", "/revisor/[id]",
+]);
+
+/** La guía de una ruta, si la vista la lleva. */
+export function guiaDeRuta(ruta: string): string | null {
+  const clave = claveGuia(ruta);
+  return clave && CON_GUIA.has(clave) ? clave : null;
+}
+
 export function claveGuia(ruta: string): string | null {
   const partes = ruta.split("/").filter(Boolean);
   if (partes.length === 0) return GUIAS["/"] ? "/" : null;

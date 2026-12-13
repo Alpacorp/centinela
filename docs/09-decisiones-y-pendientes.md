@@ -60,6 +60,9 @@ Este archivo registra lo que el equipo ya decidió y por qué, para no volver a 
 | 2026-12-12 | Montserrat reemplaza a Archivo para el texto; Spline Sans Mono sigue para cifras y códigos | Se probó en todas las vistas: se ve más amable y se lee bien en tablas. Los titulares bajaron de tamaño porque es más ancha |
 | 2026-12-12 | Letra más liviana: titulares en 650 y negrita del cuerpo en 600 | La letra negra y muy condensada se veía pesada en pantallas de trabajo |
 | 2026-12-13 | La simulación es una sola vista: indicadores y el gráfico de presupuesto, asignado y facturado; sale la pantalla de carga marino | Lo pidió Alejandro tras revisar el rediseño: menos texto y más gráficos fáciles de explicar |
+| 2026-12-13 | Los niveles del semáforo se muestran como «Riesgo alto», «Por revisar» y «Sin alertas», no como el color; los datos siguen con Rojo, Amarillo y Verde | Lo pidió Alejandro |
+| 2026-12-13 | Asignaciones e inscripciones van dentro de proveedores en el menú y las migas; menú de hamburguesa en tableta y celular | Lo pidió Alejandro |
+| 2026-12-13 | Contratista: la carga en un modal. Revisor: confirmar en un carrusel con forma de celular, y el historial en otra página | Lo pidió Alejandro |
 | 2026-12-13 | Antes de entrar con un rol, `/activar`: un solo botón para activar la simulación, sin migas ni menú (excepción a «toda vista menos la portada lleva migas», a pedido); al final de la simulación, «Ir a la navegación por roles» | Lo pidió Alejandro |
 | 2026-12-13 | El menú separa «Tableros» (control del gasto, presupuesto, tablero público) de «Trabajo» | Lo pidió Alejandro |
 | 2026-12-13 | El expediente explica cada alerta con sus puntos de riesgo, qué se encontró y qué falta | Lo pidió Alejandro: no se entendía el «+40» |
@@ -80,6 +83,12 @@ Este archivo registra lo que el equipo ya decidió y por qué, para no volver a 
 | 2026-12-13 | Inscripción de proveedores desde el NIT, en manos del contratista | El doc 03 §7 ya lo decía; faltaba la pantalla. Lo que una fuente no responde cuenta como alerta |
 | 2026-12-13 | La emergencia abre el menú: simulación del sismo y mapa, con un distintivo que late | El reto habla del sismo del 10 de agosto: debe verse de primeras en qué emergencia se está |
 | 2026-12-13 | Mapa de la emergencia, para todos los roles (antes estaba fuera del MVP) | Lo pidió Alejandro. Muestra la muestra simulada del Reporte 054 y el gasto por municipio |
+| 2026-12-13 | La guía se abre sola, en pantalla completa, y explica solo su vista; sin recorrido entre vistas | Lo pidió el equipo: un aviso por vista, sin navegar dentro de la guía |
+| 2026-12-13 | Solo llevan guía las vistas con operaciones a mano o difíciles de explicar | Lo pidió el equipo: los tableros, listas, historiales y el mapa se entienden solos |
+| 2026-12-13 | El contratista se inscribe primero (NIT y correo, fuentes, vínculo) y solo después ve sus facturas | Sigue los wireframes del equipo; licitaciones y órdenes quedan fuera del MVP |
+| 2026-12-13 | Selector de emergencias en el distintivo y mapa integrado en la simulación | La información va por emergencia; las otras emergencias son ejemplos sin datos |
+| 2026-12-13 | Opciones de la demo en el botón «Demo» del encabezado, no al pie del menú lateral | Lo pidió el equipo |
+| 2026-12-13 | El pago se registra en el expediente, con aviso visible; movimientos con registro lateral; repartos con todos los rubros | Lo pidió el equipo, para leer mejor las cifras al decidir |
 | 2026-12-12 | Gobierno en tres papeles: entidad que usa, operador neutral que firma y código abierto | Nadie tiene todo el poder. Resiste los cambios de gobierno |
 | 2026-12-11 | Nombre: Centinela (antes Lupa Previa) | Lo propuso Carlos. Se integraron su compra partida y su puntaje de 0 a 100 |
 | 2026-12-11 | La constancia de recibido es el evento 032 de la DIAN | Es el evento oficial «recibo del bien o prestación del servicio» (Resolución DIAN 227 de 2025) |

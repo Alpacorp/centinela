@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useTituloPestana } from "@/components/titulo-pestana";
 import { Cop, Etiqueta, Pagina, Panel, Sello, Sem, palabraVisible } from "@/components/ui";
 import { etiquetaAccion } from "@/lib/demo/etiquetas";
-import { useDemo, type AccionFactura } from "@/lib/demo/estado";
+import { INICIO_ROL, useDemo, type AccionFactura } from "@/lib/demo/estado";
 import { cargadaPor, nombreDeUsuario } from "@/lib/demo/usuarios";
 import { etapasFactura, leTocaFactura } from "@/lib/demo/etapas";
 import { Icono } from "@/components/iconos";
@@ -70,7 +70,7 @@ export default function Detalle() {
     acciones.push({ texto: "Liberar (firma 2 de 2)", accion: { tipo: "firmar_liberacion", justificacion: firma1.justificacion }, ok: "Liberada con dos firmas: pasa a Para pago.", efecto: "Es la segunda firma: la factura sale de Retenida y pasa a Para pago.", primaria: true });
   }
   if (rol === "pagos" && f.flujo.estado === "Para pago") {
-    acciones.push({ texto: "Registrar pago", accion: { tipo: "pagar" }, ok: "Pago registrado.", efecto: "Registra el giro: suma a lo pagado y cambia el tablero público.", primaria: true });
+    acciones.push({ texto: "Registrar pago", accion: { tipo: "pagar" }, ok: `Pago registrado: ${new Intl.NumberFormat("es-CO").format(f.evaluacion.valor)} pesos girados a ${nombreProveedor(f.proveedor)}; la factura quedó Pagada y el tablero público ya lo muestra.`, efecto: "Registra el giro: suma a lo pagado y cambia el tablero público.", primaria: true });
   }
   const pideNota = acciones.some((a) => a.accion.tipo !== "pagar" && !(a.accion.tipo === "firmar_liberacion" && rol === "pagos"));
 
@@ -85,7 +85,7 @@ export default function Detalle() {
     { texto: <>Precio frente a la referencia</>, resultado: ev.alertas.sobreprecio ? "Por encima" : "Dentro", tono: ev.alertas.sobreprecio ? "ambar" : undefined },
     { texto: "Cuadre: facturado ≤ asignado ≤ tope", resultado: ev.alertas.superaAsignado ? "Supera" : "Cuadra", tono: ev.alertas.superaAsignado ? "rojo" : undefined },
     { texto: "Entrega confirmada en terreno", resultado: !f.recibido ? "Sin constancia" : ev.alertas.entregaParcial ? "Parcial" : "Completa", tono: !f.recibido ? "ambar" : ev.alertas.entregaParcial ? "ambar" : undefined },
-    { texto: <>Puntaje <span className="mono">{ev.puntaje}</span> por reglas fijas</>, resultado: ev.semaforo, tono: ev.semaforo === "Rojo" ? "rojo" : ev.semaforo === "Ámbar" ? "ambar" : undefined },
+    { texto: <>Puntaje <span className="mono">{ev.puntaje}</span> por reglas fijas</>, resultado: palabraVisible(ev.semaforo), tono: ev.semaforo === "Rojo" ? "rojo" : ev.semaforo === "Ámbar" ? "ambar" : undefined },
     { texto: "Resultado del giro", resultado: f.flujo.estado, tono: f.flujo.estado === "Retenida" ? "rojo" : f.flujo.estado === "En revisión" ? "ambar" : undefined },
   ];
 
@@ -121,6 +121,12 @@ export default function Detalle() {
               : leToca ? "No tienes acciones en esta factura con tu rol." : "Ya no hay nada que decidir. El historial queda abajo."}
           </span>
           {motivos.length > 0 && est !== "Pagada" && est !== "Rechazada" && (
+            <span className="turno-escala">
+              Cada alerta suma puntos de riesgo, de 0 a <span className="mono">{parametros.puntaje_maximo}</span>. Esta factura suma <strong className="mono">{ev.puntaje}</strong>
+              {est === "Retenida" ? <>: desde <span className="mono">{parametros.puntaje_rojo}</span> se retiene y solo sale con dos firmas de personas distintas.</> : est === "En revisión" ? <>: queda en revisión hasta que control interno decida.</> : "."}
+            </span>
+          )}
+          {motivos.length > 0 && est !== "Pagada" && est !== "Rechazada" && (
             <div className="turno-porque">
               <span className="turno-rotulo">{est === "Para pago" ? "Tuvo estas alertas" : `Está ${est === "Retenida" ? "retenida" : "en revisión"} por ${motivos.length === 1 ? "esta alerta" : `estas ${motivos.length} alertas`}`}, de la que más pesa a la que menos</span>
               <ul className={`hallazgos hallazgos-${est === "Retenida" ? "rojo" : "ambar"}`}>
@@ -135,10 +141,6 @@ export default function Detalle() {
                   </li>
                 ))}
               </ul>
-              <span className="turno-rotulo">
-                Cada alerta suma puntos de riesgo, de 0 a <span className="mono">{parametros.puntaje_maximo}</span>. Esta factura suma <strong className="mono">{ev.puntaje}</strong>
-                {est === "Retenida" ? <>: desde <span className="mono">{parametros.puntaje_rojo}</span> se retiene y solo sale con dos firmas de personas distintas.</> : est === "En revisión" ? <>: queda en revisión hasta que control interno decida.</> : "."}
-              </span>
             </div>
           )}
         </div>
@@ -228,7 +230,13 @@ export default function Detalle() {
           </>
         )}
         {error && <div className="error" role="alert">{error}</div>}
-        {hecho && <div className="aviso" role="status" style={{ color: "var(--verde)", background: "var(--verde-fondo)" }}>{hecho}</div>}
+        {hecho && (
+          <div className="aviso-exito" role="status">
+            <span className="aviso-exito-icono" aria-hidden="true"><Icono nombre="listo" tam={22} /></span>
+            <div><strong>Listo</strong><span>{hecho}</span></div>
+            {usuario && <Link className="btn btn-sec btn-chico" href={INICIO_ROL[usuario.rol]}>Volver a lo pendiente</Link>}
+          </div>
+        )}
       </section>
 
       <section className="panel">

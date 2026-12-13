@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GUIAS, RECORRIDO, VISTAS, claveGuia, hacerEnGuia, llaveGuia } from "@/lib/demo/guias";
+import { CON_GUIA, GUIAS, VISTAS, claveGuia, guiaDeRuta, hacerEnGuia, llaveGuia } from "@/lib/demo/guias";
 
 describe("guía de cada vista", () => {
   it("los detalles usan la guía de su lista y la portada tiene la suya", () => {
@@ -8,6 +8,7 @@ describe("guía de cada vista", () => {
     expect(claveGuia("/")).toBe("/");
     expect(claveGuia("/no-existe")).toBeNull();
     expect(claveGuia("/presupuesto/repartos")).toBe("/presupuesto/repartos");
+    expect(claveGuia("/revisor/historial")).toBe("/revisor/historial");
   });
 
   it("cada rol ve lo suyo, y quien no tiene texto propio solo consulta", () => {
@@ -34,26 +35,21 @@ describe("guía de cada vista", () => {
 });
 
 describe("guía en pantalla completa", () => {
-  it("cada vista del recorrido de cada rol tiene guía, nombre y dibujo", () => {
-    for (const [quien, pasos] of Object.entries(RECORRIDO)) {
-      expect(pasos.length, quien).toBeGreaterThan(0);
-      for (const p of pasos) {
-        expect(GUIAS[p], `${quien} ${p}`).toBeDefined();
-        expect(VISTAS[p]?.titulo, `${quien} ${p}`).toBeTruthy();
-        expect(VISTAS[p]?.ilustracion, `${quien} ${p}`).toBeTruthy();
-      }
-    }
-  });
-  it("cada guía tiene su vista, y los detalles abren un ejemplo real", () => {
+  it("cada guía tiene su vista con nombre y dibujo, y los detalles abren un ejemplo real", () => {
     for (const k of Object.keys(GUIAS)) {
-      expect(VISTAS[k], k).toBeDefined();
+      expect(VISTAS[k]?.titulo, k).toBeTruthy();
+      expect(VISTAS[k]?.ilustracion, k).toBeTruthy();
       if (k.includes("[id]")) expect(VISTAS[k].ejemplo, k).toMatch(new RegExp("^" + k.replace("[id]", "[A-Z]\\d+") + "$"));
     }
   });
-  it("el recorrido de gobierno arranca en lo pendiente de hoy", () => {
-    expect(RECORRIDO.coordinadora[0]).toBe("/coordinadora");
-    expect(RECORRIDO.control_interno[0]).toBe("/pendientes");
-    expect(RECORRIDO.pagos[0]).toBe("/pagos");
-    expect(RECORRIDO.sin_rol[0]).toBe("/");
+});
+
+describe("qué vistas llevan guía", () => {
+  it("solo las que piden operaciones a mano o cuestan explicar", () => {
+    expect(guiaDeRuta("/facturas/F08")).toBe("/facturas/[id]");
+    expect(guiaDeRuta("/presupuesto/repartos")).toBe("/presupuesto/repartos");
+    expect(guiaDeRuta("/inscripcion")).toBe("/inscripcion");
+    for (const r of ["/", "/control", "/presupuesto", "/publico", "/mapa", "/facturas", "/revisor/historial", "/simulacion", "/no-existe"]) expect(guiaDeRuta(r), r).toBeNull();
+    for (const k of CON_GUIA) expect(GUIAS[k], k).toBeTruthy();
   });
 });

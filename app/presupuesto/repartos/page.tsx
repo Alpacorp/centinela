@@ -46,10 +46,11 @@ function Repartir() {
   const cambio = { fecha: HOY_DEMO, cede, recibe, puntosBp: bp };
   const motivo = revisarCambio(cambio, semilla.rubros, datos.cambios);
   const despues = [...datos.cambios, { ...cambio, id: "nuevo" }];
-  const efecto = [cede, recibe].filter((n, i, l) => l.indexOf(n) === i).map((n) => {
-    const r = fila(n)!;
+  // Todos los rubros, para comparar: los dos que cambian y los demás, que se quedan como están.
+  const efecto = filas.map((r) => {
+    const n = r.nombre;
     const t = motivo ? { porcentajeBp: r.porcentajeVigenteBp, tope: r.tope } : topeRubro(n, datos.movimientos, semilla.rubros, despues);
-    return { nombre: n, papel: n === cede ? "Cede" : "Recibe", antesBp: r.porcentajeVigenteBp, despuesBp: t.porcentajeBp, antes: r.tope, despues: t.tope, comprometido: r.comprometido, estadoAntes: r.estado, estadoDespues: estadoRubro(r.comprometido, t.tope, parametros) };
+    return { nombre: n, papel: n === cede ? "Cede" : n === recibe ? "Recibe" : null, antesBp: r.porcentajeVigenteBp, despuesBp: t.porcentajeBp, antes: r.tope, despues: t.tope, comprometido: r.comprometido, estadoAntes: r.estado, estadoDespues: estadoRubro(r.comprometido, t.tope, parametros) };
   });
   const dejaMal = efecto.find((e) => e.papel === "Cede" && (e.estadoDespues === "Sobrecomprometido" || e.estadoDespues === "Bloqueado") && e.estadoDespues !== e.estadoAntes);
 
@@ -67,7 +68,7 @@ function Repartir() {
         <h2 id="repartir" style={{ margin: 0 }}>Repartir el fondo entre rubros<Ayuda de="Repartir entre rubros"
           texto="El tope de un rubro no se escribe: es su porcentaje del fondo. Para subirlo se le pasan puntos de otro rubro. Aplica al instante con la firma de la coordinadora y una segunda persona lo revisa después." /></h2>
         <p className="sec" style={{ margin: "4px 0 0" }}>
-          Mueve el deslizador para pasar puntos del porcentaje de un rubro a otro. Abajo ves cómo quedan los dos topes antes de aplicar. Las asignaciones ya hechas no cambian.
+          Mueve el deslizador para pasar puntos del porcentaje de un rubro a otro. Abajo ves todos los rubros, con los dos que cambian resaltados, antes de aplicar. Las asignaciones ya hechas no cambian.
         </p>
       </div>
       <div className="fila" style={{ flexWrap: "wrap", gap: 12, alignItems: "flex-end" }}>
@@ -91,12 +92,12 @@ function Repartir() {
       </div>
 
       <div className="tabla-caja"><div className="tabla-desliza" tabIndex={0} role="group" aria-label="Tabla: se desliza con las flechas si no cabe"><table className="tabla tabla-compacta tabla-apilable">
-        <caption className="tabla-titulo">Cómo quedan los dos rubros <span className="sec">· los demás no cambian</span></caption>
+        <caption className="tabla-titulo">Cómo quedan todos los rubros <span className="sec">· solo cambian el que cede y el que recibe</span></caption>
         <thead><tr><th>Rubro</th><th className="num">Porcentaje</th><th className="num">Tope hoy</th><th className="num">Tope después</th><th className="num">Comprometido</th><th>Cómo queda</th></tr></thead>
         <tbody>
           {efecto.map((e) => (
-            <tr key={e.nombre} className={e.estadoDespues === "Sobrecomprometido" ? "fila-roja" : undefined}>
-              <td className="celda-titulo"><EtqRubro rubro={e.nombre} /> <Etiqueta tono={e.papel === "Cede" ? "tierra" : "oliva"}>{e.papel}</Etiqueta></td>
+            <tr key={e.nombre} className={e.estadoDespues === "Sobrecomprometido" ? "fila-roja" : e.papel ? "fila-cambia" : undefined}>
+              <td className="celda-titulo"><EtqRubro rubro={e.nombre} /> {e.papel ? <Etiqueta tono={e.papel === "Cede" ? "tierra" : "oliva"}>{e.papel}</Etiqueta> : <span className="sec">sin cambio</span>}</td>
               <td className="num" data-titulo="Porcentaje"><span className="mono">{(e.antesBp / 100).toLocaleString("es-CO")} % → <strong>{(e.despuesBp / 100).toLocaleString("es-CO")} %</strong></span></td>
               <td className="num" data-titulo="Tope hoy"><Cop v={e.antes} /></td>
               <td className="num" data-titulo="Tope después"><strong><Cop v={e.despues} /></strong></td>
@@ -107,7 +108,7 @@ function Repartir() {
         </tbody>
       </table></div></div>
 
-      <label className="campo" style={{ maxWidth: 640 }}>Justificación (obligatoria: queda pública en el historial)
+      <label className="campo" style={{ maxWidth: 640 }}>Justificación de este cambio (una sola para todo el reparto; queda pública en el historial)
         <textarea rows={2} value={justificacion} maxLength={400} placeholder="Por qué hace falta mover estos puntos" onChange={(e) => setJustificacion(e.target.value)} /></label>
 
       <div className={`veredicto ${motivo ? "veredicto-rojo" : dejaMal ? "veredicto-ambar" : "veredicto-verde"}`} role="status">

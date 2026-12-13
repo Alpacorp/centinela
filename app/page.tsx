@@ -45,7 +45,7 @@ export default function Portada() {
   const enRevision = datos.facturas.filter((f) => f.flujo.estado === "En revisión").length;
   const etapas: { icono: string; titulo: string; que: string; fuentes: string[]; cifra: string; detalle: string }[] = [
     { icono: "proveedores", titulo: "Proveedor", que: "Antes de comprometer un peso se valida a quién se le va a comprar.", fuentes: ["RUES", "SECOP", "Procuraduría", "SIGEP"],
-      cifra: String(datos.proveedores.length), detalle: `validados · ${datos.proveedores.filter((p) => p.semaforo === "Rojo").length} en rojo` },
+      cifra: String(datos.proveedores.length), detalle: `validados · ${datos.proveedores.filter((p) => p.semaforo === "Rojo").length} con riesgo alto` },
     { icono: "asignaciones", titulo: "Asignación", que: "Cada compromiso debe caber en el tope del rubro, en el límite del proveedor y en una fuente con saldo.", fuentes: ["Tope del rubro", "Reporte 054"],
       cifra: String(datos.asignaciones.length), detalle: `revisadas · ${datos.asignaciones.filter((a) => a.decisionActual === "Bloqueada").length} bloqueadas` },
     { icono: "dian", titulo: "Factura", que: "Se contrasta con la DIAN, con el precio de referencia y con lo ya cargado, para detectar repetidas y compras partidas.", fuentes: ["DIAN", "Precios de referencia"],
@@ -68,7 +68,7 @@ export default function Portada() {
   return (
     <div className="landing">
       <a className="saltar" href="#contenido">Saltar al contenido</a>
-      <GuiaVista flotante />
+      <GuiaVista />
       <header className="heroe">
         <Image className="heroe-foto" src="/portada/paisaje-cafetero.webp" alt="" fill priority sizes="100vw" />
         <span className="heroe-velo" aria-hidden="true" />
