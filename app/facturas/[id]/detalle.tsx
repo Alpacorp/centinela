@@ -122,13 +122,23 @@ export default function Detalle() {
           </span>
           {motivos.length > 0 && est !== "Pagada" && est !== "Rechazada" && (
             <div className="turno-porque">
-              <span className="turno-rotulo">{est === "Para pago" ? "Tuvo estas alertas" : `Está ${est === "Retenida" ? "retenida" : "en revisión"} porque`}</span>
-              <ul>
+              <span className="turno-rotulo">{est === "Para pago" ? "Tuvo estas alertas" : `Está ${est === "Retenida" ? "retenida" : "en revisión"} por ${motivos.length === 1 ? "esta alerta" : `estas ${motivos.length} alertas`}`}, de la que más pesa a la que menos</span>
+              <ul className={`hallazgos hallazgos-${est === "Retenida" ? "rojo" : "ambar"}`}>
                 {motivos.slice().sort((a, b) => b.puntos - a.puntos).map((m) => (
-                  <li key={m.alerta}><strong>{m.nombre}</strong>{m.puntos > 0 && <span className="mono"> +{m.puntos}</span>} · {m.dato}</li>
+                  <li key={m.alerta}>
+                    <div className="hallazgo-cabeza">
+                      <strong>{m.nombre}</strong>
+                      {m.puntos > 0 && <span className="hallazgo-puntos"><span className="mono">+{m.puntos}</span> puntos de riesgo</span>}
+                    </div>
+                    <p className="hallazgo-dato"><span className="hallazgo-rotulo">Qué se encontró</span>{m.dato}</p>
+                    <p className="hallazgo-falta"><span className="hallazgo-rotulo">Qué falta</span>{m.falta}</p>
+                  </li>
                 ))}
               </ul>
-              <span className="turno-rotulo">Suma <span className="mono">{ev.puntaje}</span> puntos{ev.semaforo === "Rojo" ? <>: desde <span className="mono">{parametros.puntaje_rojo}</span> la factura se retiene y solo sale con dos firmas</> : null}.</span>
+              <span className="turno-rotulo">
+                Cada alerta suma puntos de riesgo, de 0 a <span className="mono">{parametros.puntaje_maximo}</span>. Esta factura suma <strong className="mono">{ev.puntaje}</strong>
+                {est === "Retenida" ? <>: desde <span className="mono">{parametros.puntaje_rojo}</span> se retiene y solo sale con dos firmas de personas distintas.</> : est === "En revisión" ? <>: queda en revisión hasta que control interno decida.</> : "."}
+              </span>
             </div>
           )}
         </div>

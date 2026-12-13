@@ -1,6 +1,7 @@
 "use client";
 // Simulación de la emergencia: la semilla de la hoja en orden de fecha, con el resultado que dio el motor.
 // Una sola vista: avance, indicadores, el gráfico de presupuesto, asignado y facturado, y los últimos renglones.
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Armazon, Cop, Migas, EtqTipo, Sem } from "@/components/ui";
 import { tipoSuceso } from "@/lib/demo/etiquetas";
@@ -87,6 +88,7 @@ export default function Simulacion() {
           {!fin && <button className="btn btn-sec" onClick={() => setCorriendo((c) => !c)}>{corriendo ? "Pausar" : "Seguir"}</button>}
           {!fin && <button className="btn btn-sec" onClick={() => { setCorriendo(false); setI(n); }}>Saltar al final</button>}
           {fin && <button className="btn btn-sec" onClick={() => { setI(1); setCorriendo(true); }}>Repetir</button>}
+          {fin && <Link className="btn" href="/entrar">Ir a la navegación por roles<Icono nombre="flecha" tam={16} /></Link>}
         </div>
       </div>
       <GuiaVista />
@@ -108,10 +110,19 @@ export default function Simulacion() {
               {actual.resultado && <Sem palabra={actual.resultado} />}
             </>
           ) : (
-            <span className="sim-ahora-que">{fin ? <>Se cargaron los {n} registros, del sismo al corte. <strong>Entra con un rol, arriba a la derecha,</strong> para decidir sobre lo retenido.</> : "El libro está en blanco."}</span>
+            <span className="sim-ahora-que">{fin ? <>Se cargaron los {n} registros, del sismo al corte. Ahora entra con un rol para decidir sobre lo retenido.</> : "El libro está en blanco."}</span>
           )}
         </div>
       </section>
+      {fin && (
+        <section className="sim-cta" aria-labelledby="sim-cta-titulo">
+          <div>
+            <h2 id="sim-cta-titulo">El fondo quedó al día. Ahora decide sobre lo retenido.</h2>
+            <p>Entra como coordinadora, control interno, pagos, contratista o revisor: cada rol abre en lo que tiene pendiente hoy.</p>
+          </div>
+          <Link className="btn btn-grande" href="/entrar">Ir a la navegación por roles<Icono nombre="flecha" tam={18} /></Link>
+        </section>
+      )}
 
       <dl className="sim-indicadores" aria-label={fin ? "Cómo quedó el fondo" : "Lo que va hasta ahora"}>
         {indicadores.map((x) => (

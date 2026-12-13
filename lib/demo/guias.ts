@@ -133,6 +133,50 @@ export const GUIAS: Record<string, Guia> = {
   },
 };
 
+/** Tipo de dibujo de cada vista en la guía en pantalla completa (components/ilustraciones.tsx). */
+export type TipoIlustracion = "portada" | "simulacion" | "mapa" | "bandeja" | "tablero" | "reparto" | "tabla" | "detalle" | "roles" | "celular";
+
+/** Nombre y dibujo de cada vista con guía. «ejemplo» es la ruta que abre «Ir a esta vista» en un detalle. */
+export const VISTAS: Record<string, { titulo: string; ilustracion: TipoIlustracion; ejemplo?: string }> = {
+  "/": { titulo: "Portada", ilustracion: "portada" },
+  "/simulacion": { titulo: "Simulación del sismo", ilustracion: "simulacion" },
+  "/mapa": { titulo: "Mapa de la emergencia", ilustracion: "mapa" },
+  "/coordinadora": { titulo: "Lo que tienes pendiente hoy", ilustracion: "bandeja" },
+  "/pendientes": { titulo: "Lo que tienes pendiente hoy", ilustracion: "bandeja" },
+  "/pagos": { titulo: "Lo que tienes pendiente hoy", ilustracion: "bandeja" },
+  "/control": { titulo: "Control del gasto", ilustracion: "tablero" },
+  "/presupuesto": { titulo: "Presupuesto", ilustracion: "tablero" },
+  "/presupuesto/repartos": { titulo: "Reasignar entre rubros", ilustracion: "reparto" },
+  "/movimientos": { titulo: "Movimientos del fondo", ilustracion: "tabla" },
+  "/movimientos/[id]": { titulo: "Detalle de un movimiento", ilustracion: "detalle", ejemplo: "/movimientos/M05" },
+  "/asignaciones": { titulo: "Asignaciones", ilustracion: "tabla" },
+  "/asignaciones/[id]": { titulo: "Detalle de una asignación", ilustracion: "detalle", ejemplo: "/asignaciones/A19" },
+  "/facturas": { titulo: "Facturas", ilustracion: "tabla" },
+  "/facturas/[id]": { titulo: "Expediente de una factura", ilustracion: "detalle", ejemplo: "/facturas/F32" },
+  "/proveedores": { titulo: "Proveedores", ilustracion: "tabla" },
+  "/proveedores/[id]": { titulo: "Ficha de un proveedor", ilustracion: "detalle", ejemplo: "/proveedores/P06" },
+  "/inscripcion": { titulo: "Inscripción de proveedores", ilustracion: "tabla" },
+  "/contratista": { titulo: "Mis facturas", ilustracion: "bandeja" },
+  "/revisor": { titulo: "Mis entregas", ilustracion: "bandeja" },
+  "/revisor/[id]": { titulo: "Confirmar una entrega", ilustracion: "celular", ejemplo: "/revisor/F34" },
+  "/publico": { titulo: "Tablero público", ilustracion: "tablero" },
+  "/entrar": { titulo: "Entrar con un rol", ilustracion: "roles" },
+};
+
+/** Recorrido de la guía en pantalla completa: las vistas de cada rol, en el orden del menú. */
+const DE_GOBIERNO = ["/simulacion", "/mapa", "/control", "/presupuesto", "/presupuesto/repartos", "/movimientos", "/asignaciones", "/facturas", "/facturas/[id]", "/proveedores", "/inscripcion", "/publico"];
+export const RECORRIDO: Record<QuienGuia, string[]> = {
+  coordinadora: ["/coordinadora", ...DE_GOBIERNO],
+  control_interno: ["/pendientes", ...DE_GOBIERNO],
+  pagos: ["/pagos", "/simulacion", "/mapa", "/control", "/presupuesto", "/presupuesto/repartos", "/movimientos", "/facturas", "/facturas/[id]", "/publico"],
+  operador: ["/simulacion", "/mapa", "/presupuesto", "/presupuesto/repartos", "/movimientos", "/publico"],
+  contratista: ["/contratista", "/facturas/[id]", "/inscripcion", "/simulacion", "/mapa", "/publico"],
+  revisor: ["/revisor", "/revisor/[id]", "/simulacion", "/mapa", "/publico"],
+  publico: ["/publico", "/simulacion", "/mapa", "/entrar"],
+  sin_rol: ["/", "/simulacion", "/mapa", "/publico", "/entrar"],
+  otro: ["/simulacion", "/mapa", "/publico"],
+};
+
 /** La clave de la guía para una ruta: los detalles comparten la suya («/facturas/F08» → «/facturas/[id]»). */
 export function claveGuia(ruta: string): string | null {
   const partes = ruta.split("/").filter(Boolean);

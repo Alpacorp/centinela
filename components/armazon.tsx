@@ -9,17 +9,19 @@ import { CORTE_DEMO, HOY_DEMO, parametros } from "@/lib/demo/datos";
 import { diasEntre } from "@/lib/reglas/numeros";
 import { cuantosPendientes } from "@/lib/demo/resumen";
 import { Icono, Logo } from "./iconos";
-import { GuiaVista, reiniciarGuias } from "./guia";
+import { GuiaVista, abrirGuiaCompleta, reiniciarGuias } from "./guia";
 
-interface Enlace { href: string; texto: string; icono: string; hijos?: Enlace[] }
+interface Enlace { href: string; texto: string; icono: string; hijos?: Enlace[]; tablero?: boolean }
+
+const TABLERO_PUBLICO: Enlace = { href: "/publico", texto: "Tablero público", icono: "publico", tablero: true };
 
 /** «Presupuesto» con su subsección «Reasignar entre rubros» (el deslizador y el historial de repartos). */
-const PRESUPUESTO: Enlace = { href: "/presupuesto", texto: "Presupuesto", icono: "presupuesto",
+const PRESUPUESTO: Enlace = { href: "/presupuesto", texto: "Presupuesto", icono: "presupuesto", tablero: true,
   hijos: [{ href: "/presupuesto/repartos", texto: "Reasignar entre rubros", icono: "repartir" }] };
 
 const GOBIERNO = (pendientes: string): Enlace[] => [
   { href: pendientes, texto: "Pendientes", icono: "bandeja" },
-  { href: "/control", texto: "Control del gasto", icono: "control" },
+  { href: "/control", texto: "Control del gasto", icono: "control", tablero: true },
   PRESUPUESTO,
   { href: "/movimientos", texto: "Movimientos", icono: "movimientos" },
   { href: "/asignaciones", texto: "Asignaciones", icono: "asignaciones" },
@@ -52,7 +54,7 @@ const NAV: Record<Rol, Enlace[]> = {
   control_interno: GOBIERNO("/pendientes"),
   pagos: [
     { href: "/pagos", texto: "Pendientes", icono: "bandeja" },
-    { href: "/control", texto: "Control del gasto", icono: "control" },
+    { href: "/control", texto: "Control del gasto", icono: "control", tablero: true },
     PRESUPUESTO,
     { href: "/movimientos", texto: "Movimientos", icono: "movimientos" },
     { href: "/facturas", texto: "Facturas", icono: "facturas" },
@@ -176,6 +178,27 @@ export function Armazon({ children, sinMenu, completa }: { children: ReactNode; 
   const n = cuantosPendientes(usuario?.rol, datos, guardado, usuario?.id);
   const inicio = usuario ? INICIO_ROL[usuario.rol] : "/";
   const activa = (href: string) => ruta === href || ruta.startsWith(href + "/");
+  // Los tableros (cifras e indicadores para consultar) van juntos; el trabajo del día, aparte.
+  const tableros = nav.some((x) => x.tablero) ? [...nav.filter((x) => x.tablero), TABLERO_PUBLICO] : [];
+  const trabajo = nav.filter((x) => !x.tablero);
+  const enlaces = (lista: Enlace[]) => (
+    lista.map((x) => (
+              <Fragment key={x.href}>
+                <Link href={x.href} className="lateral-item" title={x.texto}
+                  aria-current={activa(x.href) && !x.hijos?.some((h) => activa(h.href)) ? "page" : undefined}>
+                  <Icono nombre={x.icono} />
+                  <span className="lateral-texto">{x.texto}</span>
+                  {x.href === inicio && n !== null && n > 0 && <span className="conteo conteo-fuerte">{n}</span>}
+                </Link>
+                {x.hijos?.map((h) => (
+                  <Link key={h.href} href={h.href} className="lateral-item lateral-sub" title={h.texto} aria-current={activa(h.href) ? "page" : undefined}>
+                    <Icono nombre={h.icono} tam={16} />
+                    <span className="lateral-texto">{h.texto}</span>
+                  </Link>
+                ))}
+              </Fragment>
+            ))
+  );
   return (
     <div className="app" data-plegado={plegado && !completa ? "" : undefined} data-completa={completa ? "" : undefined}>
       <a className="saltar" href="#contenido">Saltar al contenido</a>
@@ -213,25 +236,16 @@ export function Armazon({ children, sinMenu, completa }: { children: ReactNode; 
             </Link>
           ))}
         </nav>
-        {conMenu && (
+        {conMenu && tableros.length > 0 && (
+          <nav className="lateral-nav" aria-label="Tableros">
+            <p className="lateral-grupo lateral-texto">Tableros</p>
+            {enlaces(tableros)}
+          </nav>
+        )}
+        {conMenu && trabajo.length > 0 && (
           <nav className="lateral-nav" aria-label="Principal">
             <p className="lateral-grupo lateral-texto">Trabajo</p>
-            {nav.map((x) => (
-              <Fragment key={x.href}>
-                <Link href={x.href} className="lateral-item" title={x.texto}
-                  aria-current={activa(x.href) && !x.hijos?.some((h) => activa(h.href)) ? "page" : undefined}>
-                  <Icono nombre={x.icono} />
-                  <span className="lateral-texto">{x.texto}</span>
-                  {x.href === inicio && n !== null && n > 0 && <span className="conteo conteo-fuerte">{n}</span>}
-                </Link>
-                {x.hijos?.map((h) => (
-                  <Link key={h.href} href={h.href} className="lateral-item lateral-sub" title={h.texto} aria-current={activa(h.href) ? "page" : undefined}>
-                    <Icono nombre={h.icono} tam={16} />
-                    <span className="lateral-texto">{h.texto}</span>
-                  </Link>
-                ))}
-              </Fragment>
-            ))}
+            {enlaces(trabajo)}
           </nav>
         )}
         <div className="lateral-pie">
@@ -246,9 +260,14 @@ export function Armazon({ children, sinMenu, completa }: { children: ReactNode; 
               <Icono nombre="salir" /><span className="lateral-texto">Entrar con un rol</span>
             </Link>
           )}
-          <Link href="/publico" className="lateral-item" title="Tablero público" aria-current={activa("/publico") ? "page" : undefined}>
-            <Icono nombre="publico" /><span className="lateral-texto">Tablero público</span>
-          </Link>
+          {!(conMenu && tableros.length > 0) && (
+            <Link href="/publico" className="lateral-item" title="Tablero público" aria-current={activa("/publico") ? "page" : undefined}>
+              <Icono nombre="publico" /><span className="lateral-texto">Tablero público</span>
+            </Link>
+          )}
+          <button type="button" className="lateral-item lateral-guia" title="Guía en pantalla completa, con un dibujo de cada vista" onClick={abrirGuiaCompleta}>
+            <Icono nombre="guia" /><span className="lateral-texto">Guía en pantalla completa</span>
+          </button>
           <button type="button" className="lateral-item" title="Ver de nuevo la guía de cada vista" onClick={reiniciarGuias}>
             <Icono nombre="guia" /><span className="lateral-texto">Ver de nuevo las guías</span>
           </button>

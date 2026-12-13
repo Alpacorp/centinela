@@ -11,7 +11,23 @@ export interface Motivo {
   puntos: number;
   dato: string;
   fuente: string;
+  /** Qué falta para resolverla o qué revisar antes de decidir. */
+  falta: string;
 }
+
+/** Qué falta, por alerta: lo que quien decide debe tener a la vista antes de aprobar, pedir soporte o rechazar. */
+export const QUE_FALTA: Record<AlertaFactura, string> = {
+  repetida: "Confirmar si es la misma compra que ya se cargó. Si lo es, se rechaza: no se paga dos veces.",
+  sobreprecio: "Un soporte que explique el precio: cotizaciones o condiciones de la emergencia que lo justifiquen.",
+  proveedorRojo: "Revisar las alertas del proveedor en su ficha antes de liberar el pago.",
+  superaAsignado: "Una asignación que cubra la diferencia, o rechazar lo que pasa de lo asignado.",
+  sinConstancia: "La constancia de recibido: el evento 032 en la DIAN o la confirmación del revisor en terreno.",
+  compraPartida: "Una justificación de por qué se facturó por partes, cada una justo debajo del monto que pide aprobación.",
+  actividadNoCorresponde: "Un soporte de que el proveedor puede vender ese ítem: su actividad en el RUES no corresponde.",
+  entregaParcial: "La entrega de lo que falta o una nota crédito por lo que no llegó.",
+  duplicadaEntreActores: "Confirmar con la otra entidad que no se está atendiendo dos veces la misma necesidad.",
+  noExisteDian: "Una factura válida en la DIAN: sin un CUFE que exista no se puede pagar.",
+};
 
 export function motivosFactura(f: FacturaDemo, d: Calculo): Motivo[] {
   const ev = f.evaluacion;
@@ -20,7 +36,7 @@ export function motivosFactura(f: FacturaDemo, d: Calculo): Motivo[] {
   const ref = item(f.item);
   const out: Motivo[] = [];
   const add = (alerta: AlertaFactura, dato: string, fuente: string) =>
-    out.push({ alerta, nombre: NOMBRES_ALERTA_FACTURA[alerta], puntos: ev.puntos[alerta] ?? 0, dato, fuente });
+    out.push({ alerta, nombre: NOMBRES_ALERTA_FACTURA[alerta], puntos: ev.puntos[alerta] ?? 0, dato, fuente, falta: QUE_FALTA[alerta] });
 
   if (ev.alertas.repetida) {
     const o = previas.find((p) => p.cufe === f.cufe || (p.nit === f.nit && (p.numero === f.numero || (p.evaluacion.valor === ev.valor && p.fecha === f.fecha))));

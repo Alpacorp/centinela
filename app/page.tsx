@@ -82,7 +82,7 @@ export default function Portada() {
             <DistintivoEmergencia />
             <Link href="/simulacion">Simulación</Link>
             <Link href="/publico">Tablero público</Link>
-            <Link href="/entrar" className="heroe-entrar">Entrar con un rol</Link>
+            <Link href="/activar" className="heroe-entrar">Entrar con un rol</Link>
           </span>
         </nav>
         <p className="heroe-dato heroe-dato-1">Fondo de la emergencia<br />Sismo del {fechaLarga(parametros.fecha_emergencia)}</p>
@@ -92,7 +92,7 @@ export default function Portada() {
         <h1 className="heroe-titulo">Cada peso<br />tiene un<br />propósito</h1>
         <div className="heroe-acciones">
           <Link className="btn btn-grande heroe-btn" href="/simulacion"><Icono nombre="simulacion" />Ver la emergencia en 20 segundos</Link>
-          <Link className="btn btn-grande heroe-btn-sec" href="/entrar">Entrar con un rol</Link>
+          <Link className="btn btn-grande heroe-btn-sec" href="/activar">Entrar con un rol</Link>
         </div>
       </header>
 
