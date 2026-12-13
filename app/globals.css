@@ -581,6 +581,15 @@ button.accion { min-height: 24px; }
 .celular::before { content: ""; position: absolute; left: -4px; top: 150px; width: 4px; height: 64px; border-radius: 4px 0 0 4px; background: #2C4263; box-shadow: 0 84px 0 #2C4263; }
 .celular::after { content: ""; position: absolute; right: -4px; top: 190px; width: 4px; height: 96px; border-radius: 0 4px 4px 0; background: #2C4263; }
 .celular-pantalla { position: relative; display: flex; flex-direction: column; height: min(760px, calc(100vh - 150px)); border-radius: 42px; background: var(--fondo); overflow: hidden; }
+/* En un celular de verdad no se dibuja otro celular: el modal es la pantalla completa, sin marco, isla ni reloj. */
+@media (max-width: 620px) {
+  .modal.modal-celular { inset: 0; width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; }
+  .modal-celular .modal-cerrar { top: 10px; right: 12px; box-shadow: none; background: #EEF0F4; }
+  .modal-celular .celular { width: 100%; height: 100%; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  .modal-celular .celular::before, .modal-celular .celular::after, .modal-celular .celular-pantalla::before, .modal-celular .celular-pantalla::after, .modal-celular .celular-estado { display: none; }
+  .modal-celular .celular-pantalla { height: 100%; border-radius: 0; }
+  .modal-celular .celular-cabeza { padding: 16px 60px 12px 16px; }
+}
 .celular-pantalla::before { content: ""; position: absolute; top: 10px; left: 50%; z-index: 1; width: 110px; height: 30px; margin-left: -55px; border-radius: 15px; background: var(--marino); }
 .celular-pantalla::after { content: ""; position: absolute; bottom: 8px; left: 50%; width: 130px; height: 5px; margin-left: -65px; border-radius: 3px; background: var(--tinta); opacity: 0.55; }
 .celular-estado { display: flex; justify-content: space-between; padding: 16px 30px 8px; font-size: 12.5px; font-weight: 600; color: var(--tinta); }
@@ -1058,6 +1067,17 @@ a.aliado:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; 
 }
 .turno-rotulo { display: block; font-size: 12.5px; color: var(--secundario); }
 .etapas li strong { display: inline-flex; align-items: center; }
+@media (max-width: 620px) {
+  .etapas { flex-direction: column; overflow: visible; padding: 14px 16px 4px; }
+  .etapas li { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 12px; align-items: start; min-width: 0; padding-bottom: 14px; text-align: left; }
+  .etapas .punto { grid-row: 1 / span 2; }
+  .etapas li strong, .etapas li > span:not(.punto) { grid-column: 2; }
+  .etapas li strong { min-height: 28px; }
+  /* La línea baja del punto al siguiente y toma el color de la etapa a la que llega. */
+  .etapas li::before, .etapas li[data-estado]::before { display: block; top: 28px; bottom: 0; left: 13px; right: auto; width: 2px; height: auto; background: #E9ECF1; }
+  .etapas li:last-child::before { display: none; }
+  .etapas li:has(+ li:is([data-estado="hecha"], [data-estado="actual"], [data-estado="alerta"], [data-estado="frenada"]))::before { background: var(--verde); }
+}
 .efectos { margin: 0; display: grid; gap: 6px; font-size: 13px; }
 .efectos div { display: grid; grid-template-columns: minmax(150px, 220px) 1fr; gap: 12px; }
 .efectos dt { font-weight: 600; }
@@ -1252,7 +1272,8 @@ a.aliado:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; 
   .tabla-apilable thead { display: none; }
   .tabla-apilable tbody tr { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-bottom: 1px solid var(--linea-suave); }
   .tabla-apilable tbody tr:last-child { border-bottom: 0; }
-  .tabla-apilable td { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 0; border: 0; white-space: normal; text-align: right; }
+  .tabla-apilable td { display: flex; flex-wrap: nowrap; justify-content: flex-end; align-items: baseline; gap: 6px; padding: 0; border: 0; white-space: normal; text-align: right; }
+  .tabla-apilable td[data-titulo]::before { margin-right: auto; padding-right: 6px; }
   .tabla-apilable td[data-titulo]::before { content: attr(data-titulo); flex-shrink: 0; font-family: var(--font-texto), sans-serif; font-variant-numeric: normal; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--tenue); text-align: left; }
   .tabla-apilable td.celda-titulo { order: -1; display: block; text-align: left; font-size: 15px; margin-bottom: 2px; }
   .tabla-apilable td.celda-titulo::before, .tabla-apilable td.celda-accion::before { display: none; }
@@ -1263,6 +1284,12 @@ a.aliado:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; 
   .tabla-apilable tbody tr:has(.sem-ambar) > td, .tabla-apilable tbody tr:has(.sem-rojo) > td { background: transparent; }
   .tabla-apilable tbody tr:has(.sem-ambar) { background: var(--fila-ambar); }
   .tabla-apilable tbody tr:has(.sem-rojo) { background: var(--fila-roja); }
+  /* Una fila resaltada se pinta entera como ficha, no celda por celda (salían franjas). */
+  .tabla-apilable tbody tr.fila-cambia > td { background: transparent; }
+  .tabla-apilable tbody tr.fila-cambia { background: var(--tinte-azul); }
+  .tabla-apilable tfoot tr { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 14px; background: var(--banda); }
+  .tabla-apilable tfoot td { padding: 0; border: 0; background: none; white-space: normal; }
+  .tabla-apilable tfoot td:first-child { text-align: left; font-weight: 400; color: var(--secundario); }
   .tabla-apilable .soportes { justify-content: flex-end; }
 }
 

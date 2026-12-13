@@ -71,7 +71,7 @@ export function VerificarNit() {
                 ["recienCreado", v.fechaMatricula ? `Matrícula del ${v.fechaMatricula}` : "Sin fecha de matrícula", "RUES"],
                 ["sinRenovar", v.ultimoAnoRenovado ? `Renovada en ${v.ultimoAnoRenovado}` : "Sin año de renovación", "RUES"],
                 ["sinTrayectoria", v.contratosPrevios === null ? "Sin respuesta" : `${v.contratosPrevios} contratos públicos`, "SECOP"],
-                ["sancionado", v.sanciones === null ? "Sin respuesta" : `${v.sanciones} sanciones`, "SECOP"],
+                ["sancionado", v.sanciones === null ? "Sin respuesta" : v.sanciones === 1 ? "1 sanción" : `${v.sanciones} sanciones`, "SECOP"],
               ] as const).map(([a, dato, fuente]) => (
                 <tr key={a}>
                   <td className="celda-titulo"><strong>{NOMBRES_ALERTA_PROVEEDOR[a]}</strong></td><td data-titulo="Dato">{dato}</td><td className="sec" data-titulo="Fuente">{fuente}</td>

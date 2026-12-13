@@ -22,7 +22,7 @@ export default function Ficha() {
     ["recienCreado", `Matriculado el ${p.fechaMatricula}: ${dias < 0 ? `${-dias} días después` : `${dias} días antes`} de la emergencia (alerta si son menos de ${par.dias_recien_creado})`, "RUES"],
     ["sinRenovar", `Último año renovado: ${p.ultimoAnoRenovado}`, "RUES"],
     ["sinTrayectoria", `${p.contratosPrevios} contratos públicos previos`, "SECOP, perfil"],
-    ["sancionado", `${p.sanciones} sanciones registradas`, "SECOP, sanciones, y Procuraduría"],
+    ["sancionado", p.sanciones === 1 ? "1 sanción registrada" : `${p.sanciones} sanciones registradas`, "SECOP, sanciones, y Procuraduría"],
     ["conflictoInteres", p.representanteServidor ? "El representante legal es servidor público" : "El representante no aparece como servidor público", "SIGEP"],
     ["tamanoAtipico", `Comprometido COP ${pesos(e.comprometido)} frente a ingresos declarados COP ${pesos(p.ingresos)}`, "RUES, información financiera"],
     ["sinRutOBeneficiarios", `RUT ${p.rutActivo ? "activo" : "inactivo"} · beneficiarios finales ${p.beneficiariosFinales ? "registrados" : "sin registrar"}`, "DIAN y RUB (simulado)"],
@@ -41,11 +41,11 @@ export default function Ficha() {
           <Link href="/proveedores#verificar-nit">Verificar un NIT real</Link> en RUES y SECOP.
         </div>
       </section>
-      <div className="tabla-caja"><div className="tabla-desliza" tabIndex={0} role="group" aria-label="Tabla: se desliza con las flechas si no cabe"><table className="tabla">
+      <div className="tabla-caja"><div className="tabla-desliza" tabIndex={0} role="group" aria-label="Tabla: se desliza con las flechas si no cabe"><table className="tabla tabla-apilable">
         <thead><tr><th>Revisión</th><th>Resultado</th><th>Dato</th><th>Fuente</th></tr></thead>
         <tbody>
           {filas.map(([k, dato, fuente]) => (
-            <tr key={k}><td>{NOMBRES_ALERTA_PROVEEDOR[k]}</td><td><span className={`sem ${e.alertas[k] ? "sem-rojo" : "sem-verde"}`}>{e.alertas[k] ? "Revisar" : "Bien"}</span></td><td>{dato}</td><td className="sec">{fuente}</td></tr>
+            <tr key={k}><td className="celda-titulo"><strong>{NOMBRES_ALERTA_PROVEEDOR[k]}</strong></td><td data-titulo="Resultado"><span className={`sem ${e.alertas[k] ? "sem-rojo" : "sem-verde"}`}>{e.alertas[k] ? "Revisar" : "Sin alerta"}</span></td><td data-titulo="Dato">{dato}</td><td className="sec" data-titulo="Fuente">{fuente}</td></tr>
           ))}
         </tbody>
       </table></div></div>

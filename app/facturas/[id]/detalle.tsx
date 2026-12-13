@@ -2,7 +2,7 @@
 import { Copiable } from "@/components/copiar";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTituloPestana } from "@/components/titulo-pestana";
 import { Cop, Etiqueta, Pagina, Panel, Sello, Sem, palabraVisible } from "@/components/ui";
 import { etiquetaAccion } from "@/lib/demo/etiquetas";
@@ -25,6 +25,7 @@ export default function Detalle() {
   const { id } = useParams<{ id: string }>();
   const { datos, usuario, guardado, facturaAccion } = useDemo();
   const [nota, setNota] = useState("");
+  const campoNota = useRef<HTMLTextAreaElement>(null);
   const [porConfirmar, setPorConfirmar] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [hecho, setHecho] = useState<string | null>(null);
@@ -90,6 +91,12 @@ export default function Detalle() {
     });
   }
   const pideNota = acciones.some((a) => a.accion.tipo !== "pagar");
+  // Las reglas rechazan estas acciones sin nota (doc 03, §6): se avisa antes de confirmar, no después.
+  const CON_NOTA = new Set(["aprobar", "soporte", "rechazar", "firmar_liberacion", "via_urgente"]);
+  const faltaNota = (texto: string) => {
+    const a = acciones.find((x) => x.texto === texto);
+    return !!a && CON_NOTA.has(a.accion.tipo) && !nota.trim();
+  };
 
   const prov = datos.proveedores.find((x) => x.id === f.proveedor);
   const principal = motivos.slice().sort((a, b) => b.puntos - a.puntos)[0];
@@ -180,11 +187,11 @@ export default function Detalle() {
             <div><dt>Firmas para liberar</dt><dd>{firmasQueFaltan} · no quien cargó</dd></div>
           </dl>
           {motivos.length > 0 && (
-            <div className="tabla-caja"><div className="tabla-desliza" tabIndex={0} role="group" aria-label="Tabla: se desliza con las flechas si no cabe"><table className="tabla" style={{ border: 0, marginTop: 10 }}>
+            <div className="tabla-caja"><div className="tabla-desliza" tabIndex={0} role="group" aria-label="Tabla: se desliza con las flechas si no cabe"><table className="tabla tabla-apilable" style={{ border: 0, marginTop: 10 }}>
               <thead><tr><th>Regla</th><th>Dato</th><th>Fuente</th><th className="num">Puntos</th></tr></thead>
               <tbody>
                 {motivos.map((m) => (
-                  <tr key={m.alerta}><td><strong>{m.nombre}</strong></td><td>{m.dato}</td><td className="sec">{m.fuente}</td><td className="num mono">+{m.puntos}</td></tr>
+                  <tr key={m.alerta}><td className="celda-titulo"><strong>{m.nombre}</strong></td><td data-titulo="Dato">{m.dato}</td><td className="sec" data-titulo="Fuente">{m.fuente}</td><td className="num mono" data-titulo="Puntos">+{m.puntos}</td></tr>
                 ))}
               </tbody>
               <tfoot><tr><td colSpan={3}>Puntaje (máximo 100). Verde con 0, ámbar de 1 a {parametros.puntaje_rojo - 1}, rojo desde {parametros.puntaje_rojo}.</td><td className="num mono">{ev.puntaje}</td></tr></tfoot>
@@ -232,19 +239,20 @@ export default function Detalle() {
           <>
             {pideNota && (
               <label className="campo">Nota o justificación (queda registrada; la de la vía urgente se publica)
-                <textarea rows={2} value={nota} onChange={(e) => setNota(e.target.value)} />
+                <textarea ref={campoNota} rows={2} value={nota} onChange={(e) => setNota(e.target.value)} aria-describedby={porConfirmar && faltaNota(porConfirmar) ? "falta-nota" : undefined} />
               </label>
             )}
             <div className="fila" style={{ gap: 8, flexWrap: "wrap" }}>
               {acciones.map((a) => (
-                <button key={a.texto} className={`btn ${a.primaria ? "" : "btn-sec"}`} aria-expanded={porConfirmar === a.texto} onClick={() => { setPorConfirmar(a.texto); setHecho(null); setError(null); }}>{a.texto}</button>
+                <button key={a.texto} className={`btn ${a.primaria ? "" : "btn-sec"}`} aria-expanded={porConfirmar === a.texto} onClick={() => { setPorConfirmar(a.texto); setHecho(null); setError(null); if (faltaNota(a.texto)) setTimeout(() => campoNota.current?.focus(), 0); }}>{a.texto}</button>
               ))}
             </div>
             {acciones.filter((a) => a.texto === porConfirmar).map((a) => (
               <div key={a.texto} className="confirmar" role="group" aria-labelledby="confirmar-titulo">
                 <p id="confirmar-titulo"><strong>Vas a: {a.texto}.</strong> {a.efecto} Queda en el historial con tu nombre y no se puede deshacer.</p>
+                {faltaNota(a.texto) && <p id="falta-nota" className="aviso-error" style={{ margin: 0 }}>Antes de confirmar, escribe la nota: queda registrada con tu decisión.</p>}
                 <div className="fila" style={{ gap: 8, flexWrap: "wrap" }}>
-                  <button className="btn" autoFocus onClick={() => hacer(a.accion, a.ok)}>Sí, confirmar</button>
+                  <button className="btn" autoFocus={!faltaNota(a.texto)} disabled={faltaNota(a.texto)} aria-describedby={faltaNota(a.texto) ? "falta-nota" : undefined} onClick={() => hacer(a.accion, a.ok)}>Sí, confirmar</button>
                   <button className="btn btn-sec" onClick={() => setPorConfirmar(null)}>Cancelar</button>
                 </div>
               </div>
