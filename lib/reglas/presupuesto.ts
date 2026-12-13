@@ -1,5 +1,5 @@
 // Presupuesto, rubros, fuentes y cuadre (doc 03, sección 1 y paso 5 de la sección 3).
-import { aplicarBp, BP } from "./numeros";
+import { aplicarBp, BP, esEnteroPositivo, pesos } from "./numeros";
 import type { CambioPorcentaje, EstadoRubro, Movimiento, Parametros, Rubro } from "./tipos";
 
 /** Lo que el movimiento suma o resta al presupuesto. Sin respaldo verificado no cuenta. */
@@ -169,4 +169,46 @@ export function resumenAportes(movs: Movimiento[], reservas: Reserva[]) {
     asignado: reservas.filter((r) => r.fuente === m.id).reduce((s, r) => s + r.monto, 0),
     saldo: m.tipo === "Entrada" ? saldoFuente(m.id, undefined, movs, reservas) : null,
   }));
+}
+
+// ---------- Registrar movimientos y repartir entre rubros (doc 03, sección 1) ----------
+
+/** Lo que todavía se puede retirar de un aporte: lo que cuenta menos las salidas que ya se descontaron de él. */
+export function disponibleParaRetirar(aporte: string, movs: Movimiento[]): number {
+  const m = movs.find((x) => x.id === aporte && x.tipo === "Entrada");
+  if (!m) return 0;
+  return cuentaEnPresupuesto(m) - movs.filter((x) => x.tipo === "Salida" && x.descuentaDe === aporte).reduce((s, x) => s + x.monto, 0);
+}
+
+/** Revisa un movimiento antes de registrarlo. Devuelve el motivo si no se puede, o null si se puede. */
+export function revisarMovimiento(m: Omit<Movimiento, "id">, movs: Movimiento[], rubros: Rubro[]): string | null {
+  if (!esEnteroPositivo(m.monto)) return "Monto inválido: debe ser un número entero de pesos mayor que cero";
+  if (m.tipo === "Entrada") {
+    if (!m.actor.trim()) return "Falta decir quién hace el movimiento";
+    if (m.descuentaDe !== null) return "Una entrada no se descuenta de otro aporte";
+    if (m.destino !== null && !rubros.some((r) => r.nombre === m.destino)) return `Rubro desconocido: ${m.destino}`;
+    return null;
+  }
+  // En una salida primero se mira el aporte: sin él no se sabe a quién se le devuelve.
+  const aporte = movs.find((x) => x.id === m.descuentaDe && x.tipo === "Entrada");
+  if (!aporte) return "Una salida dice de qué aporte se descuenta";
+  if (!m.actor.trim()) return "Falta decir quién hace el movimiento";
+  if (aporte.fecha > m.fecha) return `El aporte ${aporte.id} todavía no había llegado en esa fecha`;
+  if (!aporte.respaldoVerificado) return `El aporte ${aporte.id} no tiene respaldo verificado: no ha sumado al fondo`;
+  if (!m.respaldoVerificado) return "Una salida se registra con su soporte";
+  if (m.destino !== aporte.destino) return `La salida sale del mismo destino que su aporte (${aporte.destino ?? "libre"})`;
+  const disponible = disponibleParaRetirar(aporte.id, movs);
+  if (m.monto > disponible) return `No alcanza: al aporte ${aporte.id} le quedan COP ${pesos(disponible)} por retirar`;
+  return null;
+}
+
+/** Revisa un cambio de porcentaje entre dos rubros. Como pasa puntos de uno a otro, la suma sigue en 100 %. */
+export function revisarCambio(c: Omit<CambioPorcentaje, "id">, rubros: Rubro[], cambios: CambioPorcentaje[]): string | null {
+  if (!rubros.some((r) => r.nombre === c.cede)) return `Rubro desconocido: ${c.cede}`;
+  if (!rubros.some((r) => r.nombre === c.recibe)) return `Rubro desconocido: ${c.recibe}`;
+  if (c.cede === c.recibe) return "El rubro que cede y el que recibe deben ser distintos";
+  if (!esEnteroPositivo(c.puntosBp)) return "Los puntos que pasan deben ser más que cero";
+  const tiene = porcentajeVigenteBp(c.cede, rubros, cambios, c.fecha);
+  if (c.puntosBp > tiene) return `${c.cede} solo tiene ${(tiene / 100).toLocaleString("es-CO", { maximumFractionDigits: 2 })} % para ceder`;
+  return null;
 }

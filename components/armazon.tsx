@@ -5,7 +5,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import type { Rol } from "@/lib/reglas";
 import { INICIO_ROL, NOMBRE_ROL, USUARIOS, useDemo } from "@/lib/demo/estado";
-import { CORTE_DEMO } from "@/lib/demo/datos";
+import { CORTE_DEMO, HOY_DEMO, parametros } from "@/lib/demo/datos";
+import { diasEntre } from "@/lib/reglas/numeros";
 import { cuantosPendientes } from "@/lib/demo/resumen";
 import { Icono, Logo } from "./iconos";
 
@@ -15,10 +16,31 @@ const GOBIERNO = (pendientes: string): Enlace[] => [
   { href: pendientes, texto: "Pendientes", icono: "bandeja" },
   { href: "/control", texto: "Control del gasto", icono: "control" },
   { href: "/presupuesto", texto: "Presupuesto", icono: "presupuesto" },
+  { href: "/movimientos", texto: "Movimientos", icono: "movimientos" },
   { href: "/asignaciones", texto: "Asignaciones", icono: "asignaciones" },
   { href: "/facturas", texto: "Facturas", icono: "facturas" },
   { href: "/proveedores", texto: "Proveedores", icono: "proveedores" },
+  { href: "/inscripcion", texto: "Inscripciones", icono: "inscripcion" },
 ];
+
+/** La emergencia que se está atendiendo. Va de primeras en el menú, con su simulación y su mapa. */
+export const EMERGENCIA = { nombre: "Sismo del Eje Cafetero", fecha: parametros.fecha_emergencia, dia: diasEntre(HOY_DEMO, parametros.fecha_emergencia) };
+const DE_LA_EMERGENCIA: Enlace[] = [
+  { href: "/simulacion", texto: "Simulación del sismo", icono: "simulacion" },
+  { href: "/mapa", texto: "Mapa de la emergencia", icono: "mapa" },
+];
+
+/** Distintivo de la emergencia activa: un punto que late y el nombre, con enlace al mapa. */
+export function DistintivoEmergencia({ claro }: { claro?: boolean }) {
+  return (
+    <Link href="/mapa" className={`emergencia${claro ? " emergencia-clara" : ""}`} title={`Emergencia activa desde el ${EMERGENCIA.fecha}: ver el mapa`}>
+      <span className="pulso" aria-hidden="true" />
+      <span className="emergencia-rotulo">Emergencia activa</span>
+      <span className="emergencia-nombre">{EMERGENCIA.nombre}</span>
+      <span className="emergencia-dia mono">día {EMERGENCIA.dia}</span>
+    </Link>
+  );
+}
 
 const NAV: Record<Rol, Enlace[]> = {
   coordinadora: GOBIERNO("/coordinadora"),
@@ -27,10 +49,11 @@ const NAV: Record<Rol, Enlace[]> = {
     { href: "/pagos", texto: "Pendientes", icono: "bandeja" },
     { href: "/control", texto: "Control del gasto", icono: "control" },
     { href: "/presupuesto", texto: "Presupuesto", icono: "presupuesto" },
+    { href: "/movimientos", texto: "Movimientos", icono: "movimientos" },
     { href: "/facturas", texto: "Facturas", icono: "facturas" },
   ],
-  operador: [{ href: "/presupuesto", texto: "Presupuesto", icono: "presupuesto" }],
-  contratista: [{ href: "/contratista", texto: "Mis facturas", icono: "facturas" }],
+  operador: [{ href: "/presupuesto", texto: "Presupuesto", icono: "presupuesto" }, { href: "/movimientos", texto: "Movimientos", icono: "movimientos" }],
+  contratista: [{ href: "/contratista", texto: "Mis facturas", icono: "facturas" }, { href: "/inscripcion", texto: "Inscripción", icono: "inscripcion" }],
   revisor: [{ href: "/revisor", texto: "Mis entregas", icono: "entregas" }],
   publico: [],
 };
@@ -76,8 +99,10 @@ export function Armazon({ children, sinMenu, completa }: { children: ReactNode; 
             <span className="marca">CENTINELA</span>
           </Link>
           <nav className="franja-nav" aria-label="Principal">
+            <DistintivoEmergencia />
             <Link href="/">Portada</Link>
             <Link href="/simulacion">Simulación</Link>
+            <Link href="/mapa">Mapa</Link>
             {conUsuario ? <Link href={inicio} className="franja-btn">Volver a mi trabajo</Link> : <Link href="/entrar" className="franja-btn">Entrar con un rol</Link>}
           </nav>
         </header>
@@ -93,6 +118,14 @@ export function Armazon({ children, sinMenu, completa }: { children: ReactNode; 
           </button>
         </div>
         <span className="filo" aria-hidden="true" />
+        <nav className="lateral-nav lateral-emergencia" aria-label="La emergencia">
+          <p className="lateral-grupo lateral-texto"><span className="pulso" aria-hidden="true" />Emergencia activa</p>
+          {DE_LA_EMERGENCIA.map((x) => (
+            <Link key={x.href} href={x.href} className="lateral-item" title={x.texto} aria-current={activa(x.href) ? "page" : undefined}>
+              <Icono nombre={x.icono} /><span className="lateral-texto">{x.texto}</span>
+            </Link>
+          ))}
+        </nav>
         {conMenu && (
           <nav className="lateral-nav" aria-label="Principal">
             <p className="lateral-grupo lateral-texto">Trabajo</p>
@@ -120,9 +153,6 @@ export function Armazon({ children, sinMenu, completa }: { children: ReactNode; 
           <Link href="/publico" className="lateral-item" title="Tablero público" aria-current={activa("/publico") ? "page" : undefined}>
             <Icono nombre="publico" /><span className="lateral-texto">Tablero público</span>
           </Link>
-          <Link href="/simulacion" className="lateral-item" title="Simulación de la emergencia" aria-current={activa("/simulacion") ? "page" : undefined}>
-            <Icono nombre="simulacion" /><span className="lateral-texto">Simulación</span>
-          </Link>
           {conUsuario && (
             <button type="button" className="lateral-item" title="Cambiar de rol" onClick={() => { entrarComo(null); router.push("/entrar"); }}>
               <Icono nombre="salir" /><span className="lateral-texto">Cambiar de rol</span>
@@ -133,7 +163,7 @@ export function Armazon({ children, sinMenu, completa }: { children: ReactNode; 
       <div className="cuerpo">
         <div className="barra">
           <div className="barra-izq">
-            <span className="barra-caso">Sismo del Eje Cafetero</span>
+            {!completa && <DistintivoEmergencia claro />}
             <span className="tope-dato">Corte <span className="mono">{CORTE_DEMO}</span></span>
             <DondeSeGuarda corrida={listo ? corrida : null} />
           </div>
@@ -212,15 +242,62 @@ function Recorrido({ rol }: { rol: Rol }) {
   );
 }
 
-export function Pagina({ titulo, sub, roles, acciones, children }: {
-  titulo: ReactNode; sub?: ReactNode; roles?: Rol[]; acciones?: ReactNode; folio?: string; children: ReactNode;
+/**
+ * Toda la fila abre su detalle: un clic en cualquier parte del renglón equivale a pulsar su enlace de detalle.
+ * El enlace sigue ahí para el teclado y el lector de pantalla; esto solo agranda el blanco para el cursor y el dedo.
+ * No actúa si se pulsó un control, si se está seleccionando texto o si se quiere abrir en otra pestaña.
+ */
+function abrirFila(e: React.MouseEvent<HTMLElement>) {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const t = e.target as HTMLElement;
+  if (t.closest("a, button, input, select, textarea, label, summary")) return;
+  const fila = t.closest("tbody tr");
+  if (!fila || window.getSelection()?.toString()) return;
+  fila.querySelector<HTMLElement>("a.accion, button.accion, a.ficha")?.click();
+}
+
+const OTRAS: Enlace[] = [
+  { href: "/publico", texto: "Tablero público", icono: "publico" },
+  { href: "/simulacion", texto: "Simulación", icono: "simulacion" },
+  { href: "/mapa", texto: "Mapa de la emergencia", icono: "mapa" },
+];
+
+/** Migas de pan: Inicio del rol › módulo › página. Salen solas de la ruta y del menú del rol (WCAG 2.4.8). */
+export function Migas({ actual }: { actual?: string }) {
+  const { usuario } = useDemo();
+  const ruta = usePathname();
+  const nav = usuario ? NAV[usuario.rol] : [];
+  const inicio = usuario && usuario.rol !== "publico" ? INICIO_ROL[usuario.rol] : "/";
+  const enInicio = nav.find((e) => e.href === inicio);
+  // Cuando el inicio del rol es un módulo con nombre propio («Mis entregas»), la miga lleva ese nombre.
+  const migas = [{ href: inicio, texto: !enInicio || enInicio.texto === "Pendientes" ? "Inicio" : enInicio.texto }];
+  const base = `/${ruta.split("/")[1] ?? ""}`;
+  const seccion = [...nav, ...OTRAS].find((e) => e.href === base);
+  if (seccion && seccion.href !== inicio) migas.push({ href: seccion.href, texto: seccion.texto });
+  if (ruta !== migas[migas.length - 1].href) migas.push({ href: ruta, texto: actual ?? decodeURIComponent(ruta.split("/").pop() ?? "") });
+  return (
+    <nav className="migas" aria-label="Ruta de navegación">
+      <ol>
+        {migas.map((m, i) => (
+          <li key={m.href}>
+            {i === migas.length - 1 ? <span aria-current="page">{m.texto}</span> : <Link href={m.href}>{m.texto}</Link>}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+export function Pagina({ titulo, sub, roles, acciones, miga, children }: {
+  titulo: ReactNode; sub?: ReactNode; roles?: Rol[]; acciones?: ReactNode; folio?: string; miga?: string; children: ReactNode;
 }) {
   const { usuario, listo } = useDemo();
   const ruta = usePathname();
   const permitido = !roles || (usuario && roles.includes(usuario.rol));
   return (
     <Armazon>
-      <main className="contenido pila" id="contenido">
+      <main className="contenido pila" id="contenido" onClick={abrirFila}>
+        <Migas actual={miga ?? (typeof titulo === "string" ? titulo : undefined)} />
         <div className="cabeza">
           <div>
             <h1>{titulo}</h1>

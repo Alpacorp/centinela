@@ -1,12 +1,17 @@
 "use client";
+import { Copiable } from "@/components/copiar";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import { Cop, Pagina, Panel, Sello, Sem } from "@/components/ui";
+import { useTituloPestana } from "@/components/titulo-pestana";
+import { Cop, Etiqueta, Pagina, Panel, Sello, Sem } from "@/components/ui";
+import { etiquetaAccion } from "@/lib/demo/etiquetas";
 import { useDemo, type AccionFactura } from "@/lib/demo/estado";
-import { nombreDeUsuario } from "@/lib/demo/usuarios";
+import { cargadaPor, nombreDeUsuario } from "@/lib/demo/usuarios";
+import { etapasFactura, leTocaFactura } from "@/lib/demo/etapas";
 import { Icono } from "@/components/iconos";
 import { motivosFactura } from "@/lib/demo/explicar";
+import { Ayuda } from "@/components/ayuda";
 import { item, nombreProveedor, parametros } from "@/lib/demo/datos";
 import { marcaViaUrgente, venceViaUrgente } from "@/lib/reglas";
 
@@ -16,10 +21,16 @@ export default function Detalle() {
   const { id } = useParams<{ id: string }>();
   const { datos, usuario, guardado, facturaAccion } = useDemo();
   const [nota, setNota] = useState("");
+  const [porConfirmar, setPorConfirmar] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [hecho, setHecho] = useState<string | null>(null);
+  useTituloPestana(`Expediente ${id} · Centinela`);
   const f = datos.facturas.find((x) => x.id === id);
   if (!f) return <Pagina titulo="Factura no encontrada"><Link href="/facturas">Volver a facturas</Link></Pagina>;
+  // Un contratista solo ve las facturas de su empresa.
+  if (usuario?.rol === "contratista" && usuario.id !== cargadaPor(f.proveedor)) {
+    return <Pagina titulo="Esta factura no es de tu empresa"><p>Solo puedes consultar las facturas que cargó tu empresa.</p><Link href="/contratista">Volver a mis facturas</Link></Pagina>;
+  }
 
   const ev = f.evaluacion;
   const ref = item(f.item);
@@ -33,6 +44,7 @@ export default function Detalle() {
     const e = facturaAccion(f.id, a);
     setError(e);
     setHecho(e ? null : ok);
+    setPorConfirmar(null);
     if (!e) setNota("");
   };
 
@@ -68,7 +80,7 @@ export default function Detalle() {
   const pasos: { texto: React.ReactNode; resultado: string; tono?: "rojo" | "ambar" }[] = [
     { texto: <>Factura cargada por {nombreUsuario(f.flujo.cargadaPor)}</>, resultado: "Hecho" },
     { texto: <>CUFE en la DIAN <span className="sec">(simulado)</span></>, resultado: ev.alertas.noExisteDian ? "No existe" : "Existe", tono: ev.alertas.noExisteDian ? "rojo" : undefined },
-    { texto: <>Emisor <span className="mono">{f.nit}</span> = proveedor asignado</>, resultado: "Coincide" },
+    { texto: <>Emisor <Copiable valor={f.nit} de="NIT" /> = proveedor asignado</>, resultado: "Coincide" },
     { texto: "Proveedor en RUES, SECOP, Procuraduría y SIGEP", resultado: prov?.semaforo ?? "—", tono: prov?.semaforo === "Rojo" ? "rojo" : prov?.semaforo === "Amarillo" ? "ambar" : undefined },
     { texto: <>Precio frente a la referencia</>, resultado: ev.alertas.sobreprecio ? "Por encima" : "Dentro", tono: ev.alertas.sobreprecio ? "ambar" : undefined },
     { texto: "Cuadre: facturado ≤ asignado ≤ tope", resultado: ev.alertas.superaAsignado ? "Supera" : "Cuadra", tono: ev.alertas.superaAsignado ? "rojo" : undefined },
@@ -79,31 +91,23 @@ export default function Detalle() {
 
   // Etapas de la factura, de la carga al pago, y a quién le toca ahora.
   const est = f.flujo.estado;
-  const decidida = est === "Para pago" || est === "Pagada";
-  type EstadoEtapa = "hecha" | "actual" | "alerta" | "frenada" | "pendiente";
-  const etapas: { nombre: string; detalle: string; estado: EstadoEtapa }[] = [
-    { nombre: "Cargada", detalle: f.fecha, estado: "hecha" },
-    { nombre: "DIAN", detalle: ev.alertas.noExisteDian ? "No existe" : "Existe", estado: ev.alertas.noExisteDian ? "frenada" : "hecha" },
-    { nombre: "Reglas", detalle: `Puntaje ${ev.puntaje}`, estado: ev.semaforo === "Rojo" ? "frenada" : ev.semaforo === "Ámbar" ? "alerta" : "hecha" },
-    { nombre: "Entrega", detalle: !f.recibido ? "Sin constancia" : ev.alertas.entregaParcial ? "Parcial" : "Completa", estado: !f.recibido || ev.alertas.entregaParcial ? "alerta" : "hecha" },
-    { nombre: "Decisión", detalle: est === "Rechazada" ? "Rechazada" : decidida ? (ev.puntaje === 0 ? "Pasó sola" : "Liberada") : est === "Retenida" ? (firma1 ? "1 de 2 firmas" : "0 de 2 firmas") : "En revisión",
-      estado: est === "Rechazada" ? "frenada" : decidida ? "hecha" : "actual" },
-    { nombre: "Pago", detalle: est === "Pagada" ? "Pagada" : est === "Para pago" ? "Por pagar" : "—", estado: est === "Pagada" ? "hecha" : est === "Para pago" ? "actual" : "pendiente" },
-  ];
-  const leToca = est === "Retenida" ? (firma1 ? "Pagos, con la segunda firma" : "control interno, con la primera firma")
-    : est === "En revisión" ? "control interno" : est === "Para pago" ? "Pagos, para registrar el giro" : null;
+  const etapas = etapasFactura(f, Boolean(firma1));
+  const leToca = leTocaFactura(f, Boolean(firma1));
+  const volver = rol === "pagos" ? { href: "/pagos", texto: "pendientes" } : rol === "control_interno" ? { href: "/pendientes", texto: "pendientes" }
+    : rol === "contratista" ? { href: "/contratista", texto: "mis facturas" } : rol === "revisor" ? { href: "/revisor", texto: "mis entregas" } : { href: "/facturas", texto: "facturas" };
 
   return (
-    <Pagina folio={`folio ${f.id}`}
-      titulo={<>Expediente {f.id} <Sem palabra={ev.semaforo} puntaje={ev.puntaje} /></>}
-      sub={<>{nombreProveedor(f.proveedor)} · <span className="mono">{f.numero}</span> · {f.fecha} · {f.rubro} · {f.municipio} · {f.entidad}</>}
-      acciones={<Link className="btn btn-sec" href={rol === "pagos" ? "/pagos" : rol === "control_interno" ? "/pendientes" : "/facturas"}><Icono nombre="atras" tam={16} />Volver a {rol === "pagos" || rol === "control_interno" ? "pendientes" : "facturas"}</Link>}
+    <Pagina folio={`folio ${f.id}`} miga={`Expediente ${f.id}`}
+      titulo={<>Expediente {f.id} <Sem palabra={ev.semaforo} puntaje={ev.puntaje} /><Ayuda de="Riesgo de la factura"
+        texto={`Puntos que suman las alertas de la revisión automática, de 0 a ${parametros.puntaje_maximo}. Desde ${parametros.puntaje_rojo} puntos queda en rojo y se retiene hasta tener dos firmas.`} /></>}
+      sub={<>{nombreProveedor(f.proveedor)} · <Copiable valor={f.numero} de="número de factura" /> · {f.fecha} · {f.rubro} · {f.municipio} · {f.entidad}</>}
+      acciones={<Link className="btn btn-sec" href={volver.href}><Icono nombre="atras" tam={16} />Volver a {volver.texto}</Link>}
     >
-      <ol className="etapas" aria-label="Etapas de la factura">
+      <ol className="etapas" aria-label="Etapas de la factura" tabIndex={0}>
         {etapas.map((e, i) => (
           <li key={e.nombre} data-estado={e.estado} aria-current={e.estado === "actual" ? "step" : undefined}>
             <span className="punto">{e.estado === "hecha" ? <Icono nombre="listo" tam={14} /> : i + 1}</span>
-            <strong>{e.nombre}</strong>
+            <strong>{e.nombre}<Ayuda de={e.nombre} texto={e.ayuda} /></strong>
             <span>{e.detalle}</span>
           </li>
         ))}
@@ -116,6 +120,17 @@ export default function Detalle() {
             {acciones.length > 0 ? "Revisa el hallazgo y decide abajo. Tu decisión queda en el historial con tu nombre."
               : leToca ? "No tienes acciones en esta factura con tu rol." : "Ya no hay nada que decidir. El historial queda abajo."}
           </span>
+          {motivos.length > 0 && est !== "Pagada" && est !== "Rechazada" && (
+            <div className="turno-porque">
+              <span className="turno-rotulo">{est === "Para pago" ? "Tuvo estas alertas" : `Está ${est === "Retenida" ? "retenida" : "en revisión"} porque`}</span>
+              <ul>
+                {motivos.slice().sort((a, b) => b.puntos - a.puntos).map((m) => (
+                  <li key={m.alerta}><strong>{m.nombre}</strong>{m.puntos > 0 && <span className="mono"> +{m.puntos}</span>} · {m.dato}</li>
+                ))}
+              </ul>
+              <span className="turno-rotulo">Suma <span className="mono">{ev.puntaje}</span> puntos{ev.semaforo === "Rojo" ? <>: desde <span className="mono">{parametros.puntaje_rojo}</span> la factura se retiene y solo sale con dos firmas</> : null}.</span>
+            </div>
+          )}
         </div>
       </div>
       <div className="columnas">
@@ -127,11 +142,11 @@ export default function Detalle() {
             <div><dt>Facturado</dt><dd><span className="mono">{f.cantidad.toLocaleString("es-CO")}</span> × <Cop v={f.precioUnitario} /> = <Cop v={ev.valor} /></dd></div>
             <div><dt>Referencia ({ref?.item})</dt><dd><Cop v={ref?.precio ?? 0} /> por {ref?.unidad}</dd></div>
             <div><dt>Recibido en terreno</dt><dd>{f.recibido ? <><span className="mono">{f.cantidadRecibida}</span> de <span className="mono">{f.cantidad}</span></> : "Sin constancia"}</dd></div>
-            <div><dt>CUFE</dt><dd className="mono" style={{ fontSize: 12, wordBreak: "break-all" }}>{f.cufe}</dd></div>
+            <div><dt>CUFE</dt><dd style={{ fontSize: 12, wordBreak: "break-all" }}><Copiable valor={f.cufe} de="CUFE" /></dd></div>
             <div><dt>Firmas para liberar</dt><dd>{firmasQueFaltan} · no quien cargó</dd></div>
           </dl>
           {motivos.length > 0 && (
-            <div className="tabla-caja"><div className="tabla-desliza"><table className="tabla" style={{ border: 0, marginTop: 10 }}>
+            <div className="tabla-caja"><div className="tabla-desliza" tabIndex={0} role="group" aria-label="Tabla: se desliza con las flechas si no cabe"><table className="tabla" style={{ border: 0, marginTop: 10 }}>
               <thead><tr><th>Regla</th><th>Dato</th><th>Fuente</th><th className="num">Puntos</th></tr></thead>
               <tbody>
                 {motivos.map((m) => (
@@ -181,9 +196,18 @@ export default function Detalle() {
             )}
             <div className="fila" style={{ gap: 8, flexWrap: "wrap" }}>
               {acciones.map((a) => (
-                <button key={a.texto} className={`btn ${a.primaria ? "" : "btn-sec"}`} onClick={() => hacer(a.accion, a.ok)}>{a.texto}</button>
+                <button key={a.texto} className={`btn ${a.primaria ? "" : "btn-sec"}`} aria-expanded={porConfirmar === a.texto} onClick={() => { setPorConfirmar(a.texto); setHecho(null); setError(null); }}>{a.texto}</button>
               ))}
             </div>
+            {acciones.filter((a) => a.texto === porConfirmar).map((a) => (
+              <div key={a.texto} className="confirmar" role="group" aria-labelledby="confirmar-titulo">
+                <p id="confirmar-titulo"><strong>Vas a: {a.texto}.</strong> {a.efecto} Queda en el historial con tu nombre y no se puede deshacer.</p>
+                <div className="fila" style={{ gap: 8, flexWrap: "wrap" }}>
+                  <button className="btn" autoFocus onClick={() => hacer(a.accion, a.ok)}>Sí, confirmar</button>
+                  <button className="btn btn-sec" onClick={() => setPorConfirmar(null)}>Cancelar</button>
+                </div>
+              </div>
+            ))}
             <dl className="efectos" aria-label="Qué hace cada opción">
               {acciones.map((a) => <div key={a.texto}><dt>{a.texto}</dt><dd>{a.efecto}</dd></div>)}
             </dl>
@@ -196,11 +220,11 @@ export default function Detalle() {
       <section className="panel">
         <h2>Historial</h2>
         {historial.length === 0 ? <p className="sec" style={{ margin: 0 }}>Cargada por {nombreUsuario(f.flujo.cargadaPor)}. Sin decisiones todavía.</p> : (
-          <div className="tabla-caja"><div className="tabla-desliza"><table className="tabla" style={{ border: 0 }}>
+          <div className="tabla-caja"><div className="tabla-desliza" tabIndex={0} role="group" aria-label="Tabla: se desliza con las flechas si no cabe"><table className="tabla" style={{ border: 0 }}>
             <thead><tr><th>Cuándo</th><th>Quién</th><th>Acción</th><th>Nota</th></tr></thead>
             <tbody>
               {historial.map((d, i) => (
-                <tr key={i}><td className="mono">{d.cuando.slice(0, 19).replace("T", " ")}</td><td>{nombreUsuario(d.quien)}</td><td>{d.accion}</td><td>{d.nota}</td></tr>
+                <tr key={i}><td className="mono">{d.cuando.slice(0, 19).replace("T", " ")}</td><td>{nombreUsuario(d.quien)}</td><td><Etiqueta tono={etiquetaAccion(d.accion).tono}>{etiquetaAccion(d.accion).texto}</Etiqueta></td><td>{d.nota}</td></tr>
               ))}
             </tbody>
           </table></div></div>

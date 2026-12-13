@@ -75,6 +75,8 @@ Bajo la barra de avance va un aviso que dice qué está pasando: «Reconstruyend
 
 «El libro en el tiempo» lo muestra en un gráfico que se va dibujando con la simulación: tres líneas sobre todo el periodo (fondo vigente, comprometido y retenido antes de pagarse, en millones al cierre de cada día) y, debajo, un punto por registro en el color de su resultado (pasó, en revisión, retenida o bloqueada), con la palabra y el conteo en la leyenda. Al pasar el cursor por un día o un punto se ven sus cifras. Debajo quedan los últimos cinco renglones del libro en tabla; en celular pasan a fichas.
 
+**Pantalla de carga completa** (13 de diciembre de 2026). Mientras se reconstruye el libro, una pantalla marino cubre todo y explica qué pasa por detrás: qué se repasa (los 61 registros, en orden de fecha, con las mismas reglas de la operación), los tres pasos con lo que Centinela comprueba en cada uno y cuántos lleva, el registro que se está revisando con su resultado, y las cifras que van (fondo, comprometido, bloqueadas, facturas, pasaron solas, en revisión y retenido). Se puede pausar, saltar al final o cerrar para ver el libro mientras carga (también con Escape); «Qué está pasando» la vuelve a abrir. Al terminar resume lo que pasó y ofrece «Ver el resultado». Es un diálogo: el foco queda dentro. Con movimiento reducido no aparece, porque la simulación salta de una vez al final. El indicador de carga es la única animación que se sale de los 150 ms.
+
 ### Inicio de cada rol: «Lo que tienes pendiente hoy»
 
 Es una lista ordenada por riesgo: primero lo rojo, luego lo ámbar. Cada fila muestra:
@@ -93,9 +95,31 @@ Tablero interno para coordinadora, control interno y pagos, con la estructura de
 
 ### Armazón de plataforma
 
-Todas las pantallas comparten el mismo armazón, sin encabezado superior (salvo el tablero público, que va a pantalla completa con su franja). El menú lateral marino, de alto completo y con esquinas redondeadas, lleva arriba la marca con el filo tricolor. Debajo, el grupo «Trabajo» es del rol: «Pendientes» va primero, con su conteo. Luego, en el grupo «Demo», quedan el tablero público, la simulación y «Cambiar de rol». Se puede plegar a solo íconos, y en pantallas medianas pasa a una franja marino horizontal. Sobre el contenido va una barra clara con el caso, la fecha de corte, la corrida, dónde se guardan las decisiones y la persona con su rol. Cada página abre con su título, una línea de contexto y las acciones a la derecha.
+Todas las pantallas comparten el mismo armazón, sin encabezado superior (salvo el tablero público, que va a pantalla completa con su franja). El menú lateral marino, de alto completo y con esquinas redondeadas, lleva arriba la marca con el filo tricolor. Debajo, el grupo «Emergencia activa», con la simulación del sismo y el mapa, abre el menú de todos los roles (13 de diciembre de 2026: el reto habla del sismo). Sigue el grupo «Trabajo», del rol: «Pendientes» va primero, con su conteo. Abajo, en el grupo «Demo», quedan el tablero público y «Cambiar de rol» (o, sin rol, la portada y «Entrar con un rol»). Se puede plegar a solo íconos, y en pantallas medianas pasa a una franja marino horizontal. Sobre el contenido va una barra clara con el distintivo «Emergencia activa» (enlaza al mapa), la fecha de corte, la corrida, dónde se guardan las decisiones y la persona con su rol. Cada página abre con su título, una línea de contexto y las acciones a la derecha.
 
 Las secciones van en tarjetas blancas con título, y son lo único con borde. La cifra protagonista va en una tarjeta marino de altura moderada: importa, pero no domina la pantalla. La cuenta del fondo (disponible − comprometido = saldo) es una sección con tarjetas de cifra con tinte. Los cuadros citan su fuente al pie.
+
+### Emergencia activa: distintivo con pulso (13 de diciembre de 2026)
+
+El encabezado dice en qué emergencia se está: una píldora con un punto rojo que late, «Emergencia activa», el nombre del caso y el día que va («día 80», contado desde `fecha_emergencia`). Es un enlace al mapa. La portada lleva el mismo distintivo sobre fondo claro, arriba del titular, y su primer botón es «Ver la simulación del sismo»; el segundo, «Ver el mapa». En el menú, el grupo «Emergencia activa» lleva el mismo punto.
+
+El pulso es un anillo que crece y se desvanece cada 1,8 segundos. Es la segunda excepción a la regla de los 150 ms (la otra es el indicador de carga de la simulación) y se apaga con el movimiento reducido. No depende del color: siempre va con las palabras «Emergencia activa».
+
+### Mapa de la emergencia (13 de diciembre de 2026)
+
+`/mapa`, para todos los roles y sin iniciar sesión. Muestra el epicentro (ilustrativo, la demo no usa un sismo real) y un marcador por municipio de la muestra simulada del Reporte Situacional 054: rojo con «!» si tiene facturas retenidas, ámbar con «?» si tiene algo en revisión, verde si va al día, gris si no tiene gasto, y blanco con «–» si está fuera del reporte (Leticia). El signo acompaña siempre al color. Cada marcador abre un globo con lo comprometido, lo facturado y lo retenido.
+
+Arriba, cuatro cifras (en el reporte, con gasto, con retenidas, fuera del reporte) y filtros. Abajo, la misma información en una tabla: es la alternativa accesible del mapa, y cada fila ubica su municipio en el mapa. Las teselas son de OpenStreetMap, con su atribución. Los marcadores pueden quedar a menos de 24 px entre sí porque su posición es geográfica (excepción «esencial» del criterio 2.5.8); la tabla da el mismo acceso con objetivos amplios.
+
+### Inscripción de proveedores (13 de diciembre de 2026)
+
+`/inscripcion`. El contratista la tiene en su menú como «Inscripción»; coordinación, control interno, operador y pagos la ven como «Inscripciones», solo de lectura.
+
+- Tres pasos explicados arriba y, resaltado en una nota azul, el requisito: la empresa ya debe estar registrada como proveedor en el SECOP.
+- Un campo para el NIT y «Consultar el NIT». Para probar sin una empresa real hay cuatro NIT ficticios: limpia, recién creada, sin renovar y una que no está en el SECOP.
+- El resultado dice el semáforo con su palabra, el límite de contratación y, regla por regla, el dato, la fuente y si hay que revisar. La primera fila es el requisito del SECOP («Cumple» o «No cumple»). Si no cumple, aparece «No se puede inscribir» y no hay botón.
+- Si cumple, se pide un correo y se confirma antes de inscribir.
+- Abajo, «Estado de las inscripciones»: código, empresa, NIT, fecha, semáforo, límite y estado («Inscrito» o «Inscrito · revisar»), con enlace a la ficha.
 
 ### Tablas
 
@@ -124,8 +148,34 @@ Es una tabla, no un mosaico de tarjetas. Columnas: tope, comprometido, saldo, fa
 Tres vistas del mismo cuadre, como en el lienzo, con fichas en píldora arriba:
 
 - **Estado de cuenta** (la que abre): cada rubro como una pista cuyo largo es su tope, a escala del mayor; el relleno es lo comprometido y una raya punteada marca la alerta (`alerta_bp`). Al lado, el porcentaje de uso y el estado con su palabra. Debajo, una tabla en árbol: el total de la emergencia, cada rubro con % vigente, tope, comprometido, saldo, facturado, para pago, pagado y estado; al desplegarlo, a quién se le asignó y, al desplegar cada proveedor, sus facturas con su estado.
-- **Reparto**: porcentaje inicial, cambio, porcentaje vigente, aportes con destino y tope de cada rubro, con la parte del fondo en barra; los cambios al reparto registrados, y el cuadre completo (tope, comprometido, saldo, facturado, pagado, para pago, en revisión o retenido y uso del tope), compacto para caber sin deslizarse desde 1280 px. En celular cada rubro es una ficha.
-- **Fondos en el tiempo**: las entradas y salidas en orden de fecha, con el total que va sumando; un aporte sin respaldo se ve en ámbar y «no suma aún». Debajo, la tabla de movimientos (fecha, tipo, monto, actor, registro, respaldo y destino) y, por cada aporte, cuánto cuenta, cuánto se ha asignado con él, su saldo y las asignaciones que financió: «de dónde salió la plata».
+- **Reparto**: porcentaje inicial, cambio, porcentaje vigente, aportes con destino y tope de cada rubro, con la parte del fondo en barra. Debajo, el cuadre del fondo (presupuesto, de uso libre, con destino y comprometido), la tabla de rubros (tope, comprometido, saldo, facturado, pagado, para pago, en revisión o retenido y uso del tope; compacta para caber sin deslizarse desde 1280 px, y en celular cada rubro es una ficha), el deslizador para repartir (ver «Repartir el presupuesto entre rubros») y el historial de repartos.
+- **Fondos en el tiempo**: las entradas y salidas en orden de fecha, con el total que va sumando; un aporte sin respaldo se ve en ámbar y «no suma aún». El detalle de cada movimiento vive en `/movimientos`.
+
+### Movimientos del fondo (13 de diciembre de 2026)
+
+- Módulo aparte, `/movimientos`, en el menú de la coordinadora, control interno, pagos y el operador. Arriba, la cuenta (entró con respaldo − salió = presupuesto del fondo) y tres pasos que explican qué es un movimiento.
+- Formulario «Registrar» con dos pestañas: «Entra plata (aporte)» y «Sale plata (devolución o recorte)». Antes de confirmar muestra «Qué pasa si lo registras»: el fondo antes y después y los topes que cambian. Pide confirmación.
+- Tabla con filtros (Todos, Entradas, Salidas, Sin respaldo) y buscador. La fila lleva al detalle (`/movimientos/[id]`): los datos, la traza, la verificación del respaldo (control interno) y, en las entradas, «De dónde salió la plata»: qué asignaciones se pagaron con ese aporte.
+
+### Repartir el presupuesto entre rubros (13 de diciembre de 2026)
+
+- En «Presupuesto», la coordinadora elige el rubro que cede y el que recibe y mueve un deslizador de medio punto en medio punto. La tabla «Cómo quedan los dos rubros» se actualiza al mover. Pide justificación y confirmación.
+- Debajo, el historial de cambios con «Por revisar» o «Revisado» y quién lo revisó. Control interno marca la revisión.
+
+### Ayudas que comparten todas las pantallas (13 de diciembre de 2026)
+
+- **Etiquetas** para clasificar (rubro, tipo de movimiento, tipo de actor, fuente): fichas de tono neutro o azul, sin punto. No son estados: el semáforo sigue siendo la única píldora con punto y con rojo, ámbar o verde.
+- **Gráfica por rubro**: cada barra tiene un color con sentido y su leyenda con palabra. El gris de fondo es el tope; lo comprometido toma el color del estado del rubro (verde abierto, ámbar en alerta, rojo bloqueado o sobrecomprometido); encima van lo entregado con constancia, en turquesa, y lo girado, en azul. El detalle con las cifras abre al pasar el cursor o enfocar **la barra**, no la fila.
+- **Avisos que evitan errores**: al cargar una factura cuyo número o CUFE ya existe, el contratista ve el aviso antes de enviar; tras cargar, el formulario queda vacío para que un segundo clic no la repita.
+- **Expediente**: la etapa 3 se llama «Revisión automática» y cada etapa explica qué pasó en ella. Si la factura está retenida o en revisión, un aviso arriba dice por qué, alerta por alerta con sus puntos.
+- **Contratista**: sus facturas van en una tabla resumen (factura, ítem, valor, estado, en qué va, qué la frena) y la fila lleva al expediente con la traza.
+- **Vista ciudadana**: el tablero público tiene salida visible al inicio y a «Cambiar de rol».
+- **Accesibilidad (WCAG 2.2 AA)**: contraste de texto y de bordes de control (`--borde-control`), foco visible, objetivos de 24 px o más, rótulos en todos los campos, estados con palabra y no solo color, avisos con `role="status"` o `alert`, y sin desplazamiento horizontal a 375 px. Revisado con axe en veinte rutas a 1440 px y en las dieciséis principales a 375 px, sin infracciones. Queda por probar con un lector de pantalla real y con zoom del 200 %.
+- **Migas de pan** sobre el título en todas las vistas menos la portada: «Inicio › Facturas › Expediente F08». Salen de la ruta y del menú del rol. El último tramo no es enlace y lleva `aria-current="page"`.
+- **Ayuda de término**: un signo de pregunta junto a las palabras que un recién llegado no conoce (tope, fuente, puntaje, respaldo). Abre con el cursor, el foco o un toque, y cierra con Escape. El texto sale de un glosario único (`lib/demo/glosario.ts`).
+- **Copiar**: un botón con el ícono de copiar junto a los NIT, los CUFE y los números de factura. Al pulsarlo cambia a un visto por dos segundos y avisa «Copiado» al lector de pantalla.
+- **Fila entera clicable**: en las tablas con detalle, pulsar cualquier parte de la fila abre el mismo enlace que «Ver detalle». El enlace sigue ahí para el teclado.
+- **Confirmación** antes de toda acción que no se puede deshacer: dice qué va a quedar registrado y a nombre de quién.
 
 ### Asignación
 
@@ -150,6 +200,10 @@ Tres vistas del mismo cuadre, como en el lienzo, con fichas en píldora arriba:
 ### Entrega en terreno (revisor)
 
 - Pantalla para celular: cantidad recibida (ya viene la esperada), estado, foto y confirmar. Si falta algo, pide observación y foto. Sin modo sin conexión en el MVP.
+- **Acta con tres firmas** (13 de diciembre de 2026, como en el lienzo de Jean Pierre). La del revisor es su firma guardada y se aplica al confirmar. La del representante del proveedor en el sitio y la de quien recibe por la comunidad se ponen en pantalla: el nombre es obligatorio y el trazo se dibuja con el dedo o el mouse. Si la persona no puede dibujar, el nombre escrito vale como firma (así se puede firmar con teclado o lector de pantalla). El recuadro dice cuántas van («2 de 3») y el botón «Firmar y generar el acta» no se activa hasta tenerlas. El acta no se edita.
+- Debajo, el historial de revisiones del revisor: una tabla de solo consulta con buscador, filtros por estado (Completa, En seguimiento, Con novedad) y la columna «Firmas · 3 de 3». La fila entera lleva a la página de la entrega (`/revisor/[id]`): lo que confirmó, las tres firmas, las fotos y qué pasó después con la factura. Las entregas que trae la hoja muestran firmas y fotos de ejemplo, y lo dicen.
+- «Traer 3 entregas de ejemplo» es solo de la demo: simula que el contratista cargó tres facturas, para que haya entregas por confirmar. Lo dice al lado del botón.
+- Un panel explica el reporte por WhatsApp para cuando no hay señal, marcado «En la hoja de ruta · aún no conectado».
 
 ### Tablero público
 

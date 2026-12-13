@@ -135,6 +135,10 @@ export function FondoBarra({ filas, disponible }: { filas: BarraRubro[]; disponi
 }
 
 /* ---- 2. Rubros: cuánto del tope va comprometido, entregado y girado ---- */
+// Regla de CLAUDE.md: lo comprometido toma el color del estado del rubro, lo entregado con constancia va en turquesa
+// y lo girado en azul. Tonos con 3:1 o más contra el blanco y la pista; el estado siempre lleva su palabra al lado.
+const RUBRO = { girado: "#0B55B8", entregado: "#0E7C86", verde: "#12804A", ambar: "#B86E00", rojo: "#C8102E" } as const;
+const tonoRubro = (e: string) => (e === "Bloqueado" || e === "Sobrecomprometido" ? RUBRO.rojo : e === "En alerta" ? RUBRO.ambar : RUBRO.verde);
 export function RubrosGrafico({ filas }: { filas: BarraRubro[] }) {
   const { caja, marca, globo } = useGlobo();
   const max = Math.max(1, ...filas.map((r) => Math.max(r.tope, r.comprometido, r.girado + r.conActaPorPagar + r.sinEntregar)));
@@ -143,22 +147,25 @@ export function RubrosGrafico({ filas }: { filas: BarraRubro[] }) {
   return (
     <div className="grafico" ref={caja}>
       <Leyenda items={[
-        { color: AVANCE.girado, texto: "Girado" },
-        { color: AVANCE.entregado, texto: "Entregado, por pagar" },
-        { color: AVANCE.comprometido, texto: "Comprometido, sin entregar" },
+        { color: RUBRO.girado, texto: "Girado" },
+        { color: RUBRO.entregado, texto: "Entregado con constancia, por pagar" },
+        { color: RUBRO.verde, texto: "Comprometido, con cupo" },
+        { color: RUBRO.ambar, texto: "Cerca del tope" },
+        { color: RUBRO.rojo, texto: "En el tope" },
         { color: AVANCE.libre, texto: "Tope del rubro" },
       ]} />
       <div className="rubros">
         {filas.map((r) => {
           const uso = porciento(r.comprometido, r.tope);
+          const tono = tonoRubro(r.estado);
           return (
             <div key={r.nombre} className="rubro-fila" {...marca({
               titulo: r.nombre,
               filas: [
                 { rotulo: "tope", valor: cop(r.tope), color: AVANCE.libre },
-                { rotulo: "comprometido", valor: cop(r.comprometido), color: AVANCE.comprometido },
-                { rotulo: "entregado con constancia", valor: cop(r.girado + r.conActaPorPagar), color: AVANCE.entregado },
-                { rotulo: "girado", valor: cop(r.girado), color: AVANCE.girado },
+                { rotulo: "comprometido", valor: cop(r.comprometido), color: tono },
+                { rotulo: "entregado con constancia", valor: cop(r.girado + r.conActaPorPagar), color: RUBRO.entregado },
+                { rotulo: "girado", valor: cop(r.girado), color: RUBRO.girado },
                 { rotulo: "uso del tope", valor: `${uso} %` },
               ],
             })}>
@@ -167,9 +174,9 @@ export function RubrosGrafico({ filas }: { filas: BarraRubro[] }) {
                 {eje.map((m) => <span key={m} className="rubro-reja" style={{ left: ancho(m, escala) }} />)}
                 <span className="rubro-tope-fondo" style={{ width: ancho(r.tope, escala) }} />
                 <span className="rubro-avance">
-                  {r.girado > 0 && <span style={{ width: ancho(r.girado, escala), background: AVANCE.girado }} />}
-                  {r.conActaPorPagar > 0 && <span style={{ width: ancho(r.conActaPorPagar, escala), background: AVANCE.entregado }} />}
-                  {r.sinEntregar > 0 && <span style={{ width: ancho(r.sinEntregar, escala), background: AVANCE.comprometido }} />}
+                  {r.girado > 0 && <span style={{ width: ancho(r.girado, escala), background: RUBRO.girado }} />}
+                  {r.conActaPorPagar > 0 && <span style={{ width: ancho(r.conActaPorPagar, escala), background: RUBRO.entregado }} />}
+                  {r.sinEntregar > 0 && <span style={{ width: ancho(r.sinEntregar, escala), background: tono }} />}
                 </span>
                 <span className="rubro-tope-marca" style={{ left: ancho(r.tope, escala) }} />
               </div>

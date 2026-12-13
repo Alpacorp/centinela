@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aplicarEvento, calcular, ESTADO_INICIAL, reconstruir, type Evento } from "@/lib/demo/eventos";
+import { aplicarEvento, calcular, ESTADO_INICIAL, esquemaEvento, reconstruir, type Evento } from "@/lib/demo/eventos";
 import { registrarEvento, repositorioEnMemoria } from "@/lib/db/registro";
 
 const T0 = "2026-12-12T15:00:00.000Z";
@@ -57,13 +57,31 @@ describe("eventos de la demo", () => {
     expect(f.flujo.estado).toBe("Retenida");
   });
 
-  it("la entrega se confirma una vez y no pasa de lo facturado", () => {
+  it("la entrega se confirma una vez, con las firmas del acta, y no pasa de lo facturado", () => {
     const d = calcular(ESTADO_INICIAL);
     const f = d.facturas.find((x) => !x.recibido)!;
-    expect(aplicarEvento(ESTADO_INICIAL, ev({ tipo: "confirmar_entrega", id: f.id, quien: "revisor-1", cantidad: f.cantidad + 1, observacion: "" })).ok).toBe(false);
-    const r = aplicarEvento(ESTADO_INICIAL, ev({ tipo: "confirmar_entrega", id: f.id, quien: "revisor-1", cantidad: f.cantidad, observacion: "" }));
+    const firmas = { entrega: { nombre: " Delegado del proveedor ", trazo: "M10 20 L30 40" }, recibe: { nombre: "Líder del punto", trazo: "" } };
+    const entrega = (x: Partial<{ cantidad: number; firmas: typeof firmas }> = {}) => ev({ tipo: "confirmar_entrega", id: f.id, quien: "revisor-1", cantidad: f.cantidad, observacion: "", firmas, ...x });
+    expect(aplicarEvento(ESTADO_INICIAL, entrega({ cantidad: f.cantidad + 1 })).ok).toBe(false);
+    // Sin el nombre de quien entrega o de quien recibe no hay constancia.
+    const sinFirma = "El acta necesita tres firmas: además de la tuya, falta la del representante del proveedor o la de quien recibe.";
+    expect(aplicarEvento(ESTADO_INICIAL, entrega({ firmas: { ...firmas, entrega: { nombre: "  ", trazo: "M1 1" } } }))).toEqual({ ok: false, error: sinFirma });
+    expect(aplicarEvento(ESTADO_INICIAL, entrega({ firmas: { ...firmas, recibe: { nombre: "", trazo: "" } } }))).toEqual({ ok: false, error: sinFirma });
+    const r = aplicarEvento(ESTADO_INICIAL, entrega());
     expect(r.ok).toBe(true);
-    if (r.ok) expect(aplicarEvento(r.estado, ev({ tipo: "confirmar_entrega", id: f.id, quien: "revisor-1", cantidad: f.cantidad, observacion: "" })).ok).toBe(false);
+    if (!r.ok) return;
+    expect(r.estado.entregas[f.id].firmas).toEqual({ entrega: { nombre: "Delegado del proveedor", trazo: "M10 20 L30 40" }, recibe: { nombre: "Líder del punto", trazo: "" } });
+    expect(r.estado.decisiones.at(-1)!.nota).toContain("3 firmas: revisor, Delegado del proveedor (proveedor) y Líder del punto (comunidad)");
+    expect(aplicarEvento(r.estado, entrega()).ok).toBe(false);
+  });
+
+  it("el trazo de una firma solo admite un camino de puntos, y el servidor rechaza una entrega sin firmas", () => {
+    const base = { tipo: "confirmar_entrega", id: "F31", quien: "revisor-1", cuando: T0, cantidad: 1, observacion: "" };
+    const firma = (trazo: string) => ({ entrega: { nombre: "A", trazo }, recibe: { nombre: "B", trazo: "" } });
+    expect(esquemaEvento.safeParse({ ...base, firmas: firma("M10 20 L30 40") }).success).toBe(true);
+    expect(esquemaEvento.safeParse({ ...base, firmas: firma("<script>") }).success).toBe(false);
+    expect(esquemaEvento.safeParse({ ...base, firmas: firma("M1 1 ".repeat(900)) }).success).toBe(false);
+    expect(esquemaEvento.safeParse(base).success).toBe(false);
   });
 });
 

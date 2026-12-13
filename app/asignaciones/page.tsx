@@ -1,7 +1,13 @@
 "use client";
+import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Cop, Pagina, Sem } from "@/components/ui";
-import { useDemo } from "@/lib/demo/estado";
+import { Cop, EtqRubro, Etiqueta, Pagina, Sem } from "@/components/ui";
+import { Ayuda } from "@/components/ayuda";
+import { Icono } from "@/components/iconos";
+import { TablaDatos, type Columna } from "@/components/tabla";
+import { useDemo, type AsignacionDemo } from "@/lib/demo/estado";
+import { GLOSARIO } from "@/lib/demo/glosario";
+import { ClaveDecisiones, TablaRevision, efectoDecision } from "./revision";
 import { HOY_DEMO, nombreProveedor, parametros, semilla } from "@/lib/demo/datos";
 import { decidirAsignacion, limiteProveedor, proponerFuente, revisarAsignacion } from "@/lib/reglas";
 
@@ -13,103 +19,106 @@ function NuevaAsignacion() {
   const [municipio, setMunicipio] = useState("Pereira");
   const [fecha, setFecha] = useState(HOY_DEMO);
   const [fuenteElegida, setFuenteElegida] = useState<string>("");
-  const [creada, setCreada] = useState<string | null>(null);
+  const [creada, setCreada] = useState<{ id: string; decision: string } | null>(null);
   const [errorAsignar, setErrorAsignar] = useState<string | null>(null);
 
   const m = Math.max(0, Math.round(Number(monto.replace(/\D/g, "")) || 0));
-  const propuesta = proponerFuente(m, fecha, semilla.movimientos, datos.reservas);
+  const propuesta = proponerFuente(m, fecha, datos.movimientos, datos.reservas);
   const fuente = fuenteElegida || propuesta || "M01";
-  const prov = semilla.proveedores.find((p) => p.id === proveedor)!;
+  const prov = datos.padron.find((p) => p.id === proveedor)!;
   const semaforo = datos.proveedores.find((p) => p.id === proveedor)!.semaforo;
   const revision = useMemo(() => revisarAsignacion(
     { id: "nueva", fecha, rubro, proveedor, monto: m, municipio, fuente },
-    { movimientos: semilla.movimientos, rubros: semilla.rubros, cambios: semilla.cambios, municipios: semilla.municipios, reservas: datos.reservas, limiteProveedor: limiteProveedor(prov, parametros) },
-  ), [fecha, rubro, proveedor, m, municipio, fuente, datos.reservas, prov]);
+    { movimientos: datos.movimientos, rubros: semilla.rubros, cambios: datos.cambios, municipios: semilla.municipios, reservas: datos.reservas, limiteProveedor: limiteProveedor(prov, parametros) },
+  ), [fecha, rubro, proveedor, m, municipio, fuente, datos.reservas, datos.movimientos, datos.cambios, prov]);
   const decision = decidirAsignacion(revision, semaforo);
   const puede = usuario?.rol === "coordinadora";
 
-  const checks: [string, boolean, string][] = [
-    ["Tope del rubro", revision.cabeTope, `Comprometido COP ${revision.comprometidoRubro.toLocaleString("es-CO")} + este monto, de un tope de COP ${revision.tope.toLocaleString("es-CO")}`],
-    ["Reporte 054", revision.en054, revision.en054 ? `${municipio} tiene afectación reportada` : `${municipio} no tiene afectación reportada`],
-    ["Límite del proveedor", revision.cabeLimite, `Ya tenía COP ${revision.comprometidoProveedor.toLocaleString("es-CO")} de un límite de COP ${revision.limite.toLocaleString("es-CO")}`],
-    ["Fuente", revision.fuenteSirve, `${fuente}: saldo COP ${revision.saldoFuente.toLocaleString("es-CO")}${revision.motivoFuente === "destino" ? " · solo financia su rubro" : revision.motivoFuente === "no_ha_llegado" ? " · todavía no había llegado" : ""}`],
-  ];
+  const fuentes = datos.movimientos.filter((x) => x.tipo === "Entrada");
+  const bloqueada = decision === "Bloqueada";
 
   return (
-    <section className="panel pila" style={{ gap: 12 }}>
-      <h2 style={{ margin: 0 }}>Nueva asignación</h2>
-      <div className="fila" style={{ flexWrap: "wrap", gap: 12 }}>
-        <label className="campo">Rubro<select value={rubro} onChange={(e) => setRubro(e.target.value)}>{semilla.rubros.map((r) => <option key={r.nombre}>{r.nombre}</option>)}</select></label>
-        <label className="campo">Proveedor<select value={proveedor} onChange={(e) => setProveedor(e.target.value)}>{semilla.proveedores.map((p) => <option key={p.id} value={p.id}>{p.id} · {p.nombre}</option>)}</select></label>
-        <label className="campo">Monto (COP)<input className="mono" inputMode="numeric" value={m.toLocaleString("es-CO")} onChange={(e) => setMonto(e.target.value)} style={{ width: 150, textAlign: "right" }} /></label>
-        <label className="campo">Municipio<select value={municipio} onChange={(e) => setMunicipio(e.target.value)}>{semilla.municipios.map((x) => <option key={x.divipola}>{x.nombre}</option>)}</select></label>
-        <label className="campo">Fecha<input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} /></label>
-        <label className="campo">Fuente {propuesta && !fuenteElegida && <span>(propuesta)</span>}
-          <select value={fuente} onChange={(e) => setFuenteElegida(e.target.value)}>
-            {semilla.movimientos.filter((x) => x.tipo === "Entrada").map((x) => <option key={x.id} value={x.id}>{x.id}{x.destino ? ` · solo ${x.destino}` : " · libre"}</option>)}
-          </select>
-        </label>
+    <section className="panel pila" style={{ gap: 14 }} aria-labelledby="nueva-asignacion">
+      <div>
+        <h2 id="nueva-asignacion" style={{ margin: 0 }}>Nueva asignación<Ayuda de="Asignación" termino="asignacion" /></h2>
+        <p className="sec" style={{ margin: "4px 0 0" }}>
+          Una asignación compromete plata del fondo con un proveedor: es la orden de compra. Mientras llenas los datos, Centinela la revisa sola y te dice, antes de comprometer, si cabe y por qué.
+        </p>
       </div>
-      <div className="tabla-caja"><div className="tabla-desliza"><table className="tabla">
-        <thead><tr><th style={{ width: 170 }}>Revisión</th><th style={{ width: 90 }}>Resultado</th><th>Dato</th></tr></thead>
-        <tbody>
-          {checks.map(([n, ok, d]) => (
-            <tr key={n}><td>{n}</td><td><span className={`sem ${ok ? "sem-verde" : "sem-rojo"}`}>{ok ? "Pasa" : "Falla"}</span></td><td>{d}</td></tr>
-          ))}
-          <tr><td>Semáforo del proveedor</td><td><Sem palabra={semaforo} /></td><td>{semaforo === "Rojo" ? "Si pasa lo demás, queda En revisión y la decide control interno" : semaforo === "Amarillo" ? "Se muestra como aviso" : "Sin alertas"}</td></tr>
-        </tbody>
-      </table></div></div>
-      <div className="fila" style={{ alignItems: "center" }}>
-        <Sem palabra={decision} />
-        <span>{revision.porQue}</span>
-        <button className="btn" style={{ marginLeft: "auto" }} disabled={!puede || m <= 0}
+      <div className="fila" style={{ flexWrap: "wrap", gap: 12 }}>
+        <div className="campo"><span className="campo-rotulo"><label htmlFor="as-rubro">Rubro</label><Ayuda de="Rubro" termino="rubro" /></span>
+          <select id="as-rubro" value={rubro} onChange={(e) => setRubro(e.target.value)}>{semilla.rubros.map((r) => <option key={r.nombre}>{r.nombre}</option>)}</select></div>
+        <div className="campo"><span className="campo-rotulo"><label htmlFor="as-proveedor">Proveedor</label><Ayuda de="Proveedor" termino="proveedor" /></span>
+          <select id="as-proveedor" value={proveedor} onChange={(e) => setProveedor(e.target.value)}>{datos.padron.map((p) => <option key={p.id} value={p.id}>{p.id} · {p.nombre}</option>)}</select></div>
+        <div className="campo"><span className="campo-rotulo"><label htmlFor="as-monto">Monto (COP)</label><Ayuda de="Monto" termino="monto" /></span>
+          <input id="as-monto" className="mono" inputMode="numeric" value={m.toLocaleString("es-CO")} onChange={(e) => setMonto(e.target.value)} style={{ width: 150, textAlign: "right" }} /></div>
+        <div className="campo"><span className="campo-rotulo"><label htmlFor="as-municipio">Municipio</label><Ayuda de="Municipio" termino="municipio" /></span>
+          <select id="as-municipio" value={municipio} onChange={(e) => setMunicipio(e.target.value)}>{semilla.municipios.map((x) => <option key={x.divipola}>{x.nombre}</option>)}</select></div>
+        <div className="campo"><span className="campo-rotulo"><label htmlFor="as-fecha">Fecha</label></span>
+          <input id="as-fecha" type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} /></div>
+        <div className="campo campo-ancho"><span className="campo-rotulo"><label htmlFor="as-aporte">De qué aporte sale la plata</label><Ayuda de="Aporte" termino="aporte" /></span>
+          <select id="as-aporte" value={fuente} aria-describedby="ayuda-aporte" onChange={(e) => setFuenteElegida(e.target.value)}>
+            {fuentes.map((x) => <option key={x.id} value={x.id}>{x.id} · {x.actor} · {x.destino ? `solo para ${x.destino}` : "de uso libre"}</option>)}
+          </select>
+          <span id="ayuda-aporte" className="campo-ayuda">
+            {fuenteElegida && fuenteElegida !== propuesta
+              ? "Elegiste este aporte. Abajo se comprueba si sirve."
+              : propuesta ? "Sugerido por Centinela: el aporte de uso libre más antiguo que todavía tiene saldo. Puedes elegir otro." : "Ningún aporte de uso libre tiene saldo para este monto. Elige uno y mira abajo por qué no sirve."}
+          </span>
+        </div>
+      </div>
+
+      <TablaRevision revision={revision} semaforo={semaforo} municipio={municipio} fuente={fuente} />
+
+      <div className={`veredicto ${bloqueada ? "veredicto-rojo" : decision === "En revisión" ? "veredicto-ambar" : "veredicto-verde"}`} role="status">
+        <div className="veredicto-texto">
+          <div className="veredicto-cabeza"><span className="sec">Resultado de la revisión</span><Sem palabra={decision} /></div>
+          <strong>{revision.porQue}</strong>
+          <span>{bloqueada ? "No se compromete ni un peso. Si la registras, queda el intento con su motivo, sin reservar cupo ni saldo." : efectoDecision(decision).replace("Reservó", "Reserva")}</span>
+        </div>
+        <button className={bloqueada ? "btn btn-sec" : "btn"} disabled={!puede || m <= 0}
           onClick={() => {
             const r = asignar({ fecha, rubro, proveedor, monto: m, municipio, fuente });
-            setCreada("id" in r ? r.id : null);
+            setCreada("id" in r ? { id: r.id, decision } : null);
             setErrorAsignar("error" in r ? r.error : null);
-          }}>Asignar</button>
+          }}>{bloqueada ? "Registrar el intento" : decision === "En revisión" ? "Asignar y enviar a revisión" : "Asignar"}</button>
       </div>
+      <ClaveDecisiones />
       {!puede && <p className="sec" style={{ margin: 0, fontSize: 12 }}>Solo la coordinadora asigna. Puedes probar la revisión.</p>}
       {errorAsignar && <div className="error" role="alert">{errorAsignar}</div>}
-      {creada && <div className="aviso" role="status" style={{ color: "var(--verde)", background: "var(--verde-fondo)" }}>Quedó registrada como {creada}. Mírala abajo en la lista.</div>}
+      {creada && (
+        <div className="aviso" role="status" style={creada.decision === "Bloqueada" ? undefined : { color: "var(--verde)", background: "var(--verde-fondo)" }}>
+          Quedó registrada como {creada.id}{creada.decision === "Bloqueada" ? ", bloqueada: no reservó cupo ni saldo" : creada.decision === "En revisión" ? ", en revisión: la decide control interno" : ""}.{" "}
+          <Link href={`/asignaciones/${creada.id}`}>Ver el detalle de {creada.id}</Link>
+        </div>
+      )}
     </section>
   );
 }
 
+const COLUMNAS: Columna<AsignacionDemo>[] = [
+  { id: "id", titulo: "Asignación", ancho: 120, orden: (a) => a.id, celda: (a) => <><Link href={`/asignaciones/${a.id}`} className="ficha">{a.id}</Link><div className="sec mono celda-sub">{a.fecha}</div></> },
+  { id: "proveedor", titulo: "Proveedor", movil: "titulo", orden: (a) => nombreProveedor(a.proveedor), celda: (a) => <><strong>{nombreProveedor(a.proveedor)}</strong><div className="sec celda-sub celda-etq">{a.municipio} <EtqRubro rubro={a.rubro} /></div></> },
+  { id: "monto", titulo: "Monto", num: true, ancho: 140, ayuda: GLOSARIO.monto, orden: (a) => a.monto, celda: (a) => <Cop v={a.monto} /> },
+  { id: "aporte", titulo: "Aporte", ancho: 110, ayuda: GLOSARIO.aporte, orden: (a) => a.fuente, celda: (a) => <Etiqueta tono="oliva"><span className="mono">{a.fuente}</span></Etiqueta> },
+  { id: "decision", titulo: "Decisión", ancho: 150, orden: (a) => a.decisionActual, celda: (a) => <Sem palabra={a.decisionActual} /> },
+  { id: "porque", titulo: "Por qué", ayuda: GLOSARIO.porQue, celda: (a) => a.revision.porQue },
+  { id: "accion", titulo: "", ancho: 130, movil: "accion", celda: (a) => (
+    <Link href={`/asignaciones/${a.id}`} className="accion" aria-label={`${a.decisionActual === "En revisión" ? "Decidir" : "Ver detalle de"} la asignación ${a.id}`}>{a.decisionActual === "En revisión" ? "Decidir" : "Ver detalle"}<Icono nombre="flecha" tam={14} /></Link>
+  ) },
+];
+
 export default function Asignaciones() {
-  const { datos, usuario, decidirAsignacion: decidir } = useDemo();
-  const [nota, setNota] = useState<Record<string, string>>({});
-  const [error, setError] = useState<Record<string, string | null>>({});
+  const { datos } = useDemo();
   return (
-    <Pagina titulo="Asignaciones" sub="Cada compromiso con un proveedor pasa por cuatro revisiones y el semáforo del proveedor. «Asignación» es lo que el lienzo llama orden de compra."
+    <Pagina titulo="Asignaciones" sub="Aquí se compromete la plata del fondo con cada proveedor. Ninguna asignación reserva un peso sin pasar antes por la revisión automática."
       roles={["coordinadora", "control_interno"]}>
       <NuevaAsignacion />
-      <div className="tabla-caja"><div className="tabla-desliza"><table className="tabla">
-        <thead><tr><th>ID</th><th>Fecha</th><th>Rubro</th><th>Proveedor</th><th>Municipio</th><th className="num">Monto</th><th>Fuente</th><th>Por qué</th><th>Decisión</th></tr></thead>
-        <tbody>
-          {[...datos.asignaciones].reverse().map((a) => (
-            <tr key={a.id} id={a.id}>
-              <td><span className="ficha">{a.id}</span></td><td className="mono">{a.fecha}</td><td>{a.rubro}</td>
-              <td>{nombreProveedor(a.proveedor)} <Sem palabra={a.semaforoProveedor} /></td><td>{a.municipio}</td>
-              <td className="num"><Cop v={a.monto} /></td><td className="mono">{a.fuente}</td><td>{a.revision.porQue}</td>
-              <td style={{ minWidth: 150 }}>
-                <Sem palabra={a.decisionActual} />
-                {a.decisionActual === "En revisión" && usuario && (usuario.rol === "control_interno" || usuario.rol === "coordinadora") && (
-                  <div className="pila" style={{ gap: 4, marginTop: 6 }}>
-                    <input aria-label={`Nota para ${a.id}`} placeholder="Nota" value={nota[a.id] ?? ""} onChange={(e) => setNota({ ...nota, [a.id]: e.target.value })}
-                      style={{ font: "inherit", fontSize: 13, border: "1px solid var(--linea-fuerte)", borderRadius: "var(--r-campo)", padding: "3px 8px" }} />
-                    <div className="fila" style={{ gap: 4 }}>
-                      <button className="btn" style={{ padding: "3px 8px", fontSize: 12 }} onClick={() => setError({ ...error, [a.id]: decidir(a.id, "aprobar", nota[a.id] ?? "") })}>Aprobar</button>
-                      <button className="btn btn-sec" style={{ padding: "3px 8px", fontSize: 12 }} onClick={() => setError({ ...error, [a.id]: decidir(a.id, "rechazar", nota[a.id] ?? "") })}>Rechazar</button>
-                    </div>
-                    {error[a.id] && <div className="error" style={{ fontSize: 12 }}>{error[a.id]}</div>}
-                  </div>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table></div></div>
+      <div>
+        <h2 style={{ margin: "8px 0 0" }}>Asignaciones registradas <span className="conteo">{datos.asignaciones.length}</span></h2>
+        <p className="sec" style={{ margin: "4px 0 0" }}>Un renglón por asignación. Abre el detalle para ver su revisión completa, quién decidió y las facturas que se cobraron.</p>
+      </div>
+      <TablaDatos filas={[...datos.asignaciones].reverse()} columnas={COLUMNAS} clave={(a) => a.id} rotulo="Asignaciones registradas" porPagina={10} vacio="Todavía no hay asignaciones." />
     </Pagina>
   );
 }

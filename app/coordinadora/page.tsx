@@ -18,11 +18,11 @@ export default function Coordinadora() {
       </p>
       <Panel titulo="Últimas asignaciones bloqueadas" nota="el motor las frena antes de comprometer el cupo">
         {bloqueadas.length === 0 ? <p className="sec" style={{ margin: 0 }}>Ninguna.</p> : (
-          <div className="tabla-caja"><div className="tabla-desliza"><table className="tabla">
+          <div className="tabla-caja"><div className="tabla-desliza" tabIndex={0} role="group" aria-label="Tabla: se desliza con las flechas si no cabe"><table className="tabla">
             <thead><tr><th>Asignación</th><th>Proveedor</th><th className="num">Monto</th><th>Estado</th><th>Por qué</th></tr></thead>
             <tbody>
               {bloqueadas.map((a) => (
-                <tr key={a.id}><td><span className="ficha">{a.id}</span></td><td>{nombreProveedor(a.proveedor)}</td><td className="num"><Cop v={a.monto} /></td><td><Sem palabra="Bloqueada" /></td><td>{a.revision.porQue}</td></tr>
+                <tr key={a.id}><td><Link href={`/asignaciones/${a.id}`} className="ficha" aria-label={`Ver detalle de la asignación ${a.id}`}>{a.id}</Link></td><td>{nombreProveedor(a.proveedor)}</td><td className="num"><Cop v={a.monto} /></td><td><Sem palabra="Bloqueada" /></td><td>{a.revision.porQue}</td></tr>
               ))}
             </tbody>
           </table></div></div>

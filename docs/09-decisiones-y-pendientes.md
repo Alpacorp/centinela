@@ -6,6 +6,13 @@ Este archivo registra lo que el equipo ya decidió y por qué, para no volver a 
 
 | Fecha | Decisión | Por qué |
 |---|---|---|
+| 2026-12-13 | La entrega se confirma con un acta de tres firmas: revisor, representante del proveedor en el sitio y quien recibe por la comunidad | Así está en el lienzo de Jean Pierre y lo pidió el equipo al revisar el rol. Antes estaba fuera del MVP. La firma del revisor es su usuario; las otras dos llevan nombre obligatorio y trazo opcional, para que se pueda firmar sin dibujar |
+| 2026-12-13 | La coordinadora registra entradas y salidas del fondo; el respaldo lo verifica otra persona y el aporte cuenta desde esa verificación | Sin esto el presupuesto de la demo no se podía mover. Separa a quien anuncia la plata de quien comprueba que existe |
+| 2026-12-13 | Los cambios de porcentaje se validan y los revisa control interno en la demo | Cierra el pendiente del motor. No hay usuario del operador en la demo; el doc 03 sigue nombrando al operador para la operación real |
+| 2026-12-13 | Módulo «Movimientos» aparte de «Presupuesto», con detalle por movimiento | En una sola pantalla no se entendía qué era un movimiento ni dónde se editaba el presupuesto |
+| 2026-12-13 | Migas de pan, ayuda de término, botón de copiar y fila clicable en todas las vistas | Revisión con ojos de alguien nuevo: no sabía cómo volver, qué significaba «fuente» ni cómo copiar un NIT |
+| 2026-12-13 | Pantalla de carga completa en la simulación | El evaluador veía pasar filas sin saber qué hacía Centinela por detrás |
+| 2026-12-13 | Fotos de ejemplo de dominio público en el historial de entregas | Ilustran la evidencia sin usar fotos de personas ni de una emergencia real. Créditos en `public/evidencias/CREDITOS.md` |
 | 2026-12-12 | Aspecto de plataforma: encabezado fijo, menú lateral con íconos de línea, fondo gris claro y tarjetas blancas (esquinas de 8 px, sombra leve). Tablas en tarjeta con orden y paginación (TanStack Table), fichas para los códigos y píldoras para el semáforo. Acento azul institucional y bandas en marino, con amarillo y rojo de la bandera como señales y un filo tricolor bajo el encabezado. Marca y favicon propios: un escudo con una «C» que hace de ojo vigía. Reemplaza al aspecto de libro contable y a la paleta de cobalto y tinta | Las tablas se veían pegadas de una hoja de cálculo y el conjunto no se leía como plataforma; el cobalto tiraba a morado. Se tomó como referencia la estructura de otra plataforma del equipo, con colores y letras propios. Se conservan la cifra protagonista (más pequeña), la cuenta del fondo, las barras por rubro y la palabra en cada estado |
 | 2026-12-12 | Letras: Archivo (condensada y pesada en titulares, normal en el cuerpo) y Spline Sans Mono para cifras y códigos. Reemplazan a IBM Plex Sans e IBM Plex Mono | IBM Plex se veía genérica. Se probó Atkinson Hyperlegible y se descartó: su cero con barra ensucia los montos, que son casi todo ceros |
 | 2026-12-12 | Paleta de alto contraste: fondo blanco, tinta negra, acento cobalto y una señal amarilla sobre tinta; el semáforo conserva sus tres colores, más saturados, y su palabra. La barra superior y el titular van en banda de tinta | El papel crema con azul apagado se veía pálido, plano y genérico. Los valores viejos del doc 06 y del `CLAUDE.md` quedan reemplazados; lo demás (letras, esquinas, sin sombras ni degradados) no cambia |
@@ -52,6 +59,10 @@ Este archivo registra lo que el equipo ya decidió y por qué, para no volver a 
 | 2026-12-13 | La portada muestra los logos del evento y, sin logo, las fuentes del Estado | Los logos del hackathon (tomados de su sitio y del de la universidad) dan contexto al jurado. Las fuentes van con su nombre para no sugerir que avalan la herramienta. El del PNUD va como texto: su sitio no dejó descargarlo |
 | 2026-12-12 | Montserrat reemplaza a Archivo para el texto; Spline Sans Mono sigue para cifras y códigos | Se probó en todas las vistas: se ve más amable y se lee bien en tablas. Los titulares bajaron de tamaño porque es más ancha |
 | 2026-12-12 | Letra más liviana: titulares en 650 y negrita del cuerpo en 600 | La letra negra y muy condensada se veía pesada en pantallas de trabajo |
+| 2026-12-13 | Para inscribirse, el proveedor ya debe estar registrado en el SECOP | Lo pidió Alejandro. Quien va a recibir dinero público debe existir primero en el sistema de compras públicas |
+| 2026-12-13 | Inscripción de proveedores desde el NIT, en manos del contratista | El doc 03 §7 ya lo decía; faltaba la pantalla. Lo que una fuente no responde cuenta como alerta |
+| 2026-12-13 | La emergencia abre el menú: simulación del sismo y mapa, con un distintivo que late | El reto habla del sismo del 10 de agosto: debe verse de primeras en qué emergencia se está |
+| 2026-12-13 | Mapa de la emergencia, para todos los roles (antes estaba fuera del MVP) | Lo pidió Alejandro. Muestra la muestra simulada del Reporte 054 y el gasto por municipio |
 | 2026-12-12 | Gobierno en tres papeles: entidad que usa, operador neutral que firma y código abierto | Nadie tiene todo el poder. Resiste los cambios de gobierno |
 | 2026-12-11 | Nombre: Centinela (antes Lupa Previa) | Lo propuso Carlos. Se integraron su compra partida y su puntaje de 0 a 100 |
 | 2026-12-11 | La constancia de recibido es el evento 032 de la DIAN | Es el evento oficial «recibo del bien o prestación del servicio» (Resolución DIAN 227 de 2025) |
@@ -140,7 +151,7 @@ Hallazgos de la revisión del motor contra el doc 03 que cambian comportamiento 
 - [ ] **El semáforo del proveedor es retroactivo.** Se calcula una vez con lo comprometido al final y se aplica a todas sus asignaciones y facturas. Una asignación nueva que lo ponga en rojo por tamaño atípico cambia, hacia atrás, asignaciones ya aprobadas y facturas que ya iban para pago. El doc 03 dice «lo recalcula en cada asignación». Propuesta: evaluar con lo comprometido hasta cada asignación y guardar la decisión.
 - [ ] **El estado inicial de una factura se recalcula con cada cambio** mientras nadie haya actuado sobre ella, y se congela en cuanto alguien actúa. Por eso una asignación nueva puede pasar sola una factura de «En revisión» a «Para pago», y una factura aprobada no vuelve a revisión si después llega una entrega parcial. Propuesta: guardar la evaluación al cargar y definir qué eventos reabren la revisión (la entrega, sí).
 - [ ] **La factura no está ligada a una asignación.** El doc 03 dice que el contratista elige la asignación y que el rubro y el municipio salen de ella; hoy se aceptan un rubro y un municipio cualesquiera.
-- [ ] **Los cambios de porcentaje no se validan** (deben sumar 100 % y no dejar un rubro en negativo), y no existen las firmas del §7 para cambiar porcentajes y parámetros.
+- [x] **Los cambios de porcentaje no se validan.** Resuelto el 13 de diciembre: `revisarCambio` los valida y existe la revisión posterior (doc 03, §1). **Sigue pendiente** la doble firma para cambiar parámetros: la pantalla de parámetros no existe.
 - [ ] **Avisos [nueva]** «Datos compartidos» y «Cuenta cambiada», y el paso a otra persona a las 48 horas: están en el doc 03 y no en el código. O se construyen, o se marcan fuera del MVP. «Sin datos financieros» ya sale en la verificación en vivo.
 - [ ] **Umbrales que siguen en el código:** «2 o más alertas → rojo» del proveedor y «2 o más facturas» de la compra partida. Pasarlos a `parametros`.
 - [ ] El municipio se busca por nombre y no por código DIVIPOLA (hay homónimos).
@@ -186,7 +197,21 @@ Lo que hay que cambiar en el lienzo para que cuadre con estos documentos. Revisa
   - El rol «Compras» de la orden de compra es la coordinadora.
   - En «Radicar factura» sobra la frase «también puedes enviarla por correo o WhatsApp».
   - La nota de Wally en «8i · Reglas y fuentes» (verde por debajo de 20, ámbar de 20 a 44, rojo desde 45) no aplica: mandan los cortes de C2.
-- [ ] **Fuera del MVP, salvo que el equipo decida otra cosa.** Reparto y compras sugeridos por IA, licitaciones a las que se postula el proveedor, orden de compra que el proveedor acepta, factura bloqueada sin acta (en los docs entra y queda en revisión por «sin constancia»), modo sin conexión, firmas del proveedor y la comunidad en el teléfono del revisor, reporte ciudadano de irregularidades y reserva mínima por rubro.
+- [ ] **Fuera del MVP, salvo que el equipo decida otra cosa.** Reparto y compras sugeridos por IA, licitaciones a las que se postula el proveedor, orden de compra que el proveedor acepta, factura bloqueada sin acta (en los docs entra y queda en revisión por «sin constancia»), modo sin conexión, reporte ciudadano de irregularidades y reserva mínima por rubro.
+
+### De la tanda del 13 de diciembre (por confirmar con el equipo)
+
+- [ ] **Firma del proveedor en el acta.** El lienzo pone tres firmas, una del «Proveedor · Representante en sitio». Una nota de Wally sobre esa pantalla dice que el proveedor no debe poder firmar el recibido. Se construyó así: el proveedor firma que **entregó**, quien recibe por la comunidad firma el **recibido**, y el contratista sigue sin poder confirmar su propia entrega. Falta que el equipo diga si eso responde a la nota o si la firma del proveedor se quita.
+- [ ] **Reporte por WhatsApp.** La pantalla del revisor lo anuncia como hoja de ruta para cuando no hay señal. Arriba, este documento deja fuera el SMS del prototipo de Wally y pide quitar la frase «también puedes enviarla por correo o WhatsApp» de «Radicar factura». No se contradicen del todo (uno es la entrega, el otro la factura), pero el equipo debe decidir si el anuncio se queda.
+- [ ] **Fotos en la entrega.** El lienzo pide mínimo dos fotos antes de firmar. La demo no tiene cámara: lo dice en pantalla y deja confirmar sin foto.
+- [ ] **Acta parcial.** Si llega menos, hoy se pide observación y la factura pasa a revisión. El lienzo además pide motivo (faltan unidades, dañados, otro) y fotos de la novedad.
+- [ ] **Migración de Supabase** `20261213000000_decisiones_presupuesto.sql`: aplicarla antes de conectar la base, o los eventos de movimientos y repartos no se guardan.
+- [ ] **Inscripción: el servidor debe repetir la consulta.** En la demo, los datos con que se valida la empresa los arma el navegador. Antes de usarse de verdad, el servidor debe consultar RUES y SECOP por su cuenta al guardar.
+- [ ] **Inscripción: DIAN, SIGEP y zona afectada.** Todavía no se consultan en línea. Una empresa real queda en amarillo y sin factor local hasta que alguien los verifique. Definir quién y cómo.
+- [ ] **¿Basta el perfil de proveedor en el SECOP?** Hoy el requisito se cumple si el NIT tiene perfil en el SECOP. Confirmar con el equipo si además debe tener contratos o estar en SECOP II.
+- [ ] **Mapa: epicentro y coordenadas.** El epicentro es ilustrativo y la muestra del Reporte 054 es simulada. Si se consigue el reporte real, reemplazar `lib/demo/geo.ts` y la pestaña de municipios.
+- [ ] **Stryker** no se volvió a correr tras la tanda del 13 (el motor solo cambió en un tipo).
+- [ ] **Quién revisa los cambios de porcentaje.** El doc 03 dice el operador; en la demo lo hace control interno porque no hay usuario del operador.
 
 ### Antes del pitch
 

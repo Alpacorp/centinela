@@ -91,7 +91,7 @@ erDiagram
 | `proveedores` | nit, razón social, actividad CIIU, fecha de inscripción en Centinela, zona afectada, cuenta registrada | El límite se calcula con la inscripción y la zona |
 | `validaciones` | proveedor, fecha, fuente, respuesta normalizada (matrícula, último año renovado, contratos previos, sanciones, representante es servidor, ingresos, RUT activo, beneficiarios finales), alertas, semáforo | Historial. La última manda |
 | `asignaciones` | rubro, proveedor, monto, fecha, municipio, fuente (movimiento que la paga), ítem, cantidad y precio unitario (opcionales), resultado de cada revisión (tope, Reporte 054, límite, fuente), semáforo del proveedor en esa fecha, por qué, decisión | Bloqueada, En revisión, Aprobada o Rechazada. Solo Aprobada y En revisión reservan cupo. Control interno decide las que están En revisión: Aprobada conserva el cupo, Rechazada lo libera |
-| `entregas` | asignación, cantidad recibida, foto, quién, cuándo | |
+| `entregas` | asignación, cantidad recibida, foto, quién, cuándo, firmas del acta (nombre y trazo del representante del proveedor y de quien recibe; la del revisor es el autor del evento) | El trazo es un camino SVG de puntos, de máximo 4.000 caracteres: el esquema rechaza cualquier otro texto |
 | `facturas` | asignación, proveedor, rubro, número, CUFE, fecha, ítem, cantidad, precio unitario, valor, municipio de entrega, entidad que compra, recibido, cantidad recibida, estado, vía urgente (activada por, justificación, revisada por, resultado) | Un solo ítem por factura. El XML va al almacenamiento. Estados: Cargada, En revisión, Retenida, Para pago, Pagada, Pagada con observación y Rechazada |
 | `municipios` | código DIVIPOLA, nombre, departamento, en el Reporte 054 | La muestra de la demo es simulada |
 | `precios_referencia` | código, ítem, unidad, rubro, precio (mediana de SECOP II), número de contratos, actividades CIIU que corresponden, fuente del precio | Base del sobreprecio y de «actividad no corresponde» |
@@ -102,6 +102,14 @@ erDiagram
 | `auditoria` | tabla, id, acción, antes, después, quién, cuándo, hash anterior, hash | Solo se agregan filas. Registro encadenado con SHA-256 (D12): cambiar una fila rompe la cadena. La llena un disparador al insertar en `decisiones`; `verificar_auditoria()` recorre la cadena y devuelve las filas que no cuadran |
 
 Los saldos no se guardan: se calculan. Tope, comprometido, facturado, para pago y retenido salen de los movimientos, las asignaciones y las facturas.
+
+Eventos de la demo (13 de diciembre de 2026). Además de las acciones sobre facturas y asignaciones, el libro de eventos (`lib/demo/eventos.ts`) admite: `registrar_movimiento`, `verificar_respaldo`, `repartir` (cambio de porcentaje), `revisar_reparto` y `confirmar_entrega` con las firmas del acta. El servidor (`/api/decisiones`) vuelve a aplicar las mismas reglas antes de guardar. La tabla `decisiones` de Supabase solo admitía los objetos `factura` y `asignacion`: la migración `supabase/migrations/20261213000000_decisiones_presupuesto.sql` agrega `movimiento` y `reparto`. Hay que aplicarla antes de conectar Supabase; en modo local no hace falta.
+
+Inscripción de proveedores (13 de diciembre de 2026). El evento `inscribir_proveedor` lleva la foto de los datos con que se validó la empresa (NIT, razón social, matrícula, renovación, contratos, sanciones, ingresos, `enSecop`, de dónde salieron y qué quedó sin dato). El padrón es la semilla más los inscritos (`padronDe`), y el motor los trata igual. El objeto de la decisión es `proveedor`; la migración `20261213000000_decisiones_presupuesto.sql` ya lo admite. Límite conocido de la demo: la foto la arma el navegador a partir de `/api/croma/proveedor`. En producción el servidor debe repetir la consulta antes de guardar la inscripción, para no confiar en lo que manda el cliente.
+
+Mapa (13 de diciembre de 2026). `/mapa` usa `leaflet` (dependencia nueva) con teselas de OpenStreetMap, que se piden desde el navegador y llevan su atribución. Las coordenadas de las cabeceras y el epicentro ilustrativo están en `lib/demo/geo.ts`; el resumen por municipio sale del mismo cálculo del motor. Si las teselas no cargan, el mapa avisa y la tabla de abajo trae los mismos datos.
+
+Rutas de detalle: `/facturas/[id]`, `/proveedores/[id]`, `/asignaciones/[id]`, `/movimientos/[id]` y `/revisor/[id]`. Se generan estáticas para los códigos de la semilla y se resuelven en el navegador para los que nacen en la demo (una factura nueva, un movimiento nuevo).
 
 ## Seguridad
 

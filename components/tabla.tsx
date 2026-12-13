@@ -6,6 +6,8 @@ import {
   type PaginationState, type Row, type RowData, type SortingState,
 } from "@tanstack/react-table";
 import { Icono } from "./iconos";
+import { Ayuda } from "./ayuda";
+import { AYUDA_POR_TITULO } from "@/lib/demo/glosario";
 
 const features = tableFeatures({
   rowSortingFeature,
@@ -17,6 +19,8 @@ const features = tableFeatures({
 export interface Columna<T> {
   id: string;
   titulo: ReactNode;
+  /** Frase de ayuda del encabezado. Si falta, se busca el título en el glosario; `false` la quita. */
+  ayuda?: string | false;
   celda: (fila: T) => ReactNode;
   /** Valor por el que se ordena. Sin él, la columna no se ordena. */
   orden?: (fila: T) => string | number;
@@ -60,7 +64,7 @@ export function TablaDatos<T extends RowData>({ filas, columnas, clave, vacio = 
 
   return (
     <div className="tabla-caja">
-      <div className="tabla-desliza">
+      <div className="tabla-desliza" tabIndex={0} role="group" aria-label="Tabla: se desliza con las flechas si no cabe">
         <table className="tabla tabla-apilable" aria-label={rotulo}>
           <thead>
             <tr>
@@ -75,6 +79,9 @@ export function TablaDatos<T extends RowData>({ filas, columnas, clave, vacio = 
                         {c.titulo}<Icono nombre={dir === "asc" ? "arriba" : dir === "desc" ? "abajo" : "orden"} tam={13} />
                       </button>
                     ) : c.titulo}
+                    {c.ayuda !== false && typeof c.titulo === "string" && (c.ayuda || AYUDA_POR_TITULO[c.titulo]) && (
+                      <Ayuda de={c.titulo} texto={c.ayuda || undefined} termino={c.ayuda ? undefined : AYUDA_POR_TITULO[c.titulo]} />
+                    )}
                   </th>
                 );
               })}
@@ -95,7 +102,7 @@ export function TablaDatos<T extends RowData>({ filas, columnas, clave, vacio = 
       </div>
       {filas.length > pagination.pageSize && (
         <div className="tabla-pie">
-          <span><span className="mono">{desde}–{hasta}</span> de <span className="mono">{filas.length}</span></span>
+          <span role="status"><span className="solo-lector">Filas </span><span className="mono">{desde}–{hasta}</span> de <span className="mono">{filas.length}</span></span>
           <div className="tabla-paginas">
             <button type="button" className="btn btn-sec btn-chico" disabled={!tabla.getCanPreviousPage()} onClick={() => tabla.previousPage()}>Anterior</button>
             <span className="sec">Página <span className="mono">{pagination.pageIndex + 1}</span> de <span className="mono">{ultima + 1}</span></span>

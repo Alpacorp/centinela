@@ -1,6 +1,7 @@
 "use client";
 // Verifica una empresa real en RUES y SECOP por medio de Croma. El navegador solo habla con la ruta del servidor:
 // la llave nunca llega aquí. Un NIT ya consultado sale de la caché y no gasta créditos.
+import { Copiar } from "./copiar";
 import { useState, type FormEvent } from "react";
 import { Cop, Sem } from "@/components/ui";
 import { Icono } from "@/components/iconos";
@@ -59,11 +60,11 @@ export function VerificarNit() {
         <div className="verificar-resultado" aria-live="polite">
           <div className="fila" style={{ alignItems: "center", flexWrap: "wrap" }}>
             <strong style={{ fontSize: 16 }}>{v.nombre ?? "Sin registro en el RUES"}</strong>
-            <span className="ficha">NIT {v.nit}</span>
+            <span className="ficha">NIT {v.nit}</span><Copiar valor={v.nit} de={`NIT ${v.nit}`} />
             {semaforo ? <Sem palabra={semaforo} /> : <span className="sem sem-neutro">Verificación incompleta</span>}
             <span className="sec" style={{ marginLeft: "auto", fontSize: 12.5 }}>{v.creditos === 0 ? "De la caché: 0 créditos" : `Consulta nueva: ${v.creditos} créditos`}</span>
           </div>
-          <div className="tabla-caja"><div className="tabla-desliza"><table className="tabla">
+          <div className="tabla-caja"><div className="tabla-desliza" tabIndex={0} role="group" aria-label="Tabla: se desliza con las flechas si no cabe"><table className="tabla">
             <thead><tr><th>Regla</th><th>Dato</th><th>Fuente</th><th>Resultado</th></tr></thead>
             <tbody>
               {([

@@ -4,10 +4,11 @@ import Link from "next/link";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { pesos } from "@/lib/reglas/numeros";
 import type { FilaPendiente } from "@/lib/demo/resumen";
+import { TONO_TIPO, tipoPendiente, tonoRubro, type TipoRegistro, type TonoEtiqueta } from "@/lib/demo/etiquetas";
 import { Icono } from "./iconos";
 import { TablaDatos, type Columna } from "./tabla";
 
-export { Armazon, Pagina } from "./armazon";
+export { Armazon, Migas, Pagina } from "./armazon";
 
 export function Cop({ v }: { v: number }) {
   return <span className="mono"><span className="cop">COP </span>{pesos(v)}</span>;
@@ -26,6 +27,8 @@ export function Porcentaje({ bp }: { bp: number }) {
 type Tono = "rojo" | "ambar" | "verde" | "neutro";
 const TONO: Record<string, Tono> = {
   // Factura
+  // Entrega en terreno
+  Completa: "verde", "En seguimiento": "ambar", "Con novedad": "rojo", Verificado: "verde", Revisado: "verde", "Por revisar": "ambar",
   "Para pago": "verde", "En revisión": "ambar", Retenida: "rojo", Pagada: "neutro", "Pagada con observación": "rojo", Rechazada: "neutro", Cargada: "neutro",
   "Vía urgente": "rojo", "Sin respaldo": "ambar",
   // Asignación
@@ -35,10 +38,26 @@ const TONO: Record<string, Tono> = {
   // Rubro
   Abierto: "verde", "En alerta": "ambar", Bloqueado: "rojo", Sobrecomprometido: "rojo",
   // Verificación de un NIT
-  Revisar: "ambar", "Sin alerta": "verde",
+  Revisar: "ambar", "Sin alerta": "verde", Cumple: "verde",
 };
 
 export const tonoDe = (palabra: string): Tono => TONO[palabra] ?? "neutro";
+
+/** Etiqueta de categoría (rubro, tipo de registro, alerta): rectangular y sin punto. El color agrupa y el texto nombra. Los estados van con `Sem`. */
+export function Etiqueta({ children, tono = "gris", title }: { children: ReactNode; tono?: TonoEtiqueta; title?: string }) {
+  return <span className={`etq etq-${tono}`} title={title}>{children}</span>;
+}
+export const EtqRubro = ({ rubro }: { rubro: string }) => <Etiqueta tono={tonoRubro(rubro)}>{rubro}</Etiqueta>;
+export const EtqTipo = ({ tipo }: { tipo: TipoRegistro }) => <Etiqueta tono={TONO_TIPO[tipo]}>{tipo}</Etiqueta>;
+/** Lista de alertas como etiquetas neutras, con sus puntos si los hay. */
+export function EtqAlertas({ alertas }: { alertas: { nombre: string; puntos?: number; dato?: string }[] }) {
+  if (alertas.length === 0) return <span className="sec">Ninguna</span>;
+  return (
+    <span className="etqs">
+      {alertas.map((a) => <span key={a.nombre} className="etq etq-alerta" title={a.dato}>{a.nombre}{a.puntos !== undefined && <span className="mono etq-puntos">+{a.puntos}</span>}</span>)}
+    </span>
+  );
+}
 
 /** Sello del expediente: el estado, grande y con su palabra. */
 export function Sello({ palabra }: { palabra: string }) {
@@ -85,22 +104,23 @@ export interface Termino { rotulo: string; valor: number; nota?: ReactNode; op?:
 /** Línea contable: los términos se leen como una cuenta (disponible − comprometido = saldo). */
 export function LineaContable({ terminos }: { terminos: Termino[] }) {
   return (
-    <dl className="linea-contable">
+    <div className="linea-contable" role="group" aria-label="Cuentas del fondo">
       {terminos.map((t) => (
         <Fragment key={t.rotulo}>
           {t.op && <span className="op" aria-hidden="true">{t.op}</span>}
           <div className={`termino ${t.aparte ? "aparte" : ""} ${t.tinte ? `tinte-${t.tinte}` : ""}`}>
-            <dt>{t.rotulo}</dt>
-            <dd>{t.conteo ? t.valor.toLocaleString("es-CO") : <Millones v={t.valor} />}</dd>
+            <div className="lc-rotulo">{t.rotulo}</div>
+            <div className="lc-valor">{t.conteo ? t.valor.toLocaleString("es-CO") : <Millones v={t.valor} />}</div>
             {t.nota && <div className="nota">{t.nota}</div>}
           </div>
         </Fragment>
       ))}
-    </dl>
+    </div>
   );
 }
 
 export const pct = (parte: number, total: number) => (total ? `${Math.round((parte * 100) / total)} % del disponible` : "—");
+
 
 /** Botones de filtro con su conteo (lienzo: «Todos (7)», «Con alerta»…). */
 export function Filtros<T extends string>({ opciones, valor, onCambio }: {
@@ -125,7 +145,7 @@ export function TablaPendientes({ filas, vacio, accion }: {
   const conPlazo = filas.some((f) => f.plazo !== "—");
   const columnas: Columna<FilaPendiente>[] = [
     { id: "nivel", titulo: "Riesgo", ancho: 130, orden: (f) => f.puntaje ?? 0, celda: (f) => <Sem palabra={f.nivel} puntaje={f.puntaje} /> },
-    { id: "caso", titulo: "Caso", movil: "titulo", orden: (f) => f.titulo, celda: (f) => <><strong>{f.titulo}</strong><div className="sec celda-sub">{f.detalle}</div></> },
+    { id: "caso", titulo: "Caso", movil: "titulo", orden: (f) => f.titulo, celda: (f) => <><span className="caso-cabeza"><EtqTipo tipo={tipoPendiente(f.enlace)} /> <strong>{f.titulo}</strong></span><div className="sec celda-sub">{f.detalle}</div></> },
     { id: "valor", titulo: "Valor", num: true, ancho: 150, orden: (f) => f.valor, celda: (f) => <Cop v={f.valor} /> },
     { id: "firmas", titulo: "Firmas", ancho: 130, celda: (f) => f.firmas },
     ...(conPlazo ? [{ id: "plazo", titulo: "Plazo", ancho: 90, celda: (f: FilaPendiente) => <span className="mono">{f.plazo}</span> }] : []),

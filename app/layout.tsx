@@ -9,7 +9,7 @@ const texto = Plus_Jakarta_Sans({ variable: "--font-texto", subsets: ["latin"] }
 const cifras = Spline_Sans_Mono({ variable: "--font-cifras", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Centinela · revisa cada peso antes de pagarlo",
+  title: { default: "Centinela · revisa cada peso antes de pagarlo", template: "%s · Centinela" },
   description: "Revisa el gasto del fondo de una emergencia antes de pagarlo: proveedor, tope del rubro y factura.",
 };
 

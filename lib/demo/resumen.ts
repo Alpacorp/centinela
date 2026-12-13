@@ -125,7 +125,7 @@ export function pendientesControl(d: Calculo, g: EstadoDemo, usuarioId: string |
     filas.push({
       clave: a.id, orden: 2000, nivel: "En revisión", titulo: "Asignación a proveedor en rojo",
       detalle: `${a.id} · ${nombreProveedor(a.proveedor)} · ${a.rubro}, ${a.municipio}`,
-      valor: a.monto, firmas: "1 firma", plazo: "—", enlace: `/asignaciones#${a.id}`, accion: "Decidir",
+      valor: a.monto, firmas: "1 firma", plazo: "—", enlace: `/asignaciones/${a.id}`, accion: "Decidir",
     });
   }
   return filas.sort((x, y) => x.orden - y.orden);
@@ -146,7 +146,7 @@ export function pendientesCoordinadora(d: Calculo): FilaPendiente[] {
     filas.push({
       clave: a.id, orden: 5, nivel: "En revisión", titulo: "Esperando a control interno",
       detalle: `${a.id} · ${nombreProveedor(a.proveedor)} · ${a.rubro} · proveedor en rojo`,
-      valor: a.monto, firmas: "La decide control interno", plazo: "—", enlace: `/asignaciones#${a.id}`, accion: "Ver",
+      valor: a.monto, firmas: "La decide control interno", plazo: "—", enlace: `/asignaciones/${a.id}`, accion: "Ver",
     });
   }
   return filas.sort((x, y) => x.orden - y.orden);

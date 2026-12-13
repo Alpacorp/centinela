@@ -7,7 +7,7 @@ import { Icono } from "./iconos";
 
 const ENTRADAS: { id: string; rol: string; que: string; icono: string }[] = [
   { id: "coord-1", rol: "Coordinadora", que: "Reparte el fondo: topes por rubro, fuentes y asignaciones a proveedores.", icono: "asignaciones" },
-  { id: "contratista-P06", rol: "Contratista", que: "Carga su factura y ve en qué paso va, y por qué si está frenada.", icono: "facturas" },
+  { id: "contratista-P06", rol: "Contratista", que: "Carga sus facturas y ve en tiempo real su estado, sus pagos y las novedades.", icono: "facturas" },
   { id: "revisor-1", rol: "Revisor en terreno", que: "Confirma desde el celular cuánto llegó de verdad.", icono: "entregas" },
   { id: "ci-1", rol: "Control interno", que: "Decide sobre cada alerta: aprobar, pedir soporte, rechazar o vía urgente.", icono: "control" },
   { id: "pagos-1", rol: "Pagos", que: "Pone la segunda firma y registra el pago de lo que pasó.", icono: "pago" },

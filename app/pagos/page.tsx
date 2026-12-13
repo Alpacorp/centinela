@@ -22,7 +22,7 @@ export default function Pagos() {
           ) : (
             <span className="fila" style={{ gap: 8, alignItems: "center" }}>
               <button className="btn btn-sec" onClick={() => setError(facturaAccion(id, { tipo: "pagar" }))}>Registrar pago</button>
-              <Link href={f.enlace} className="sec" style={{ fontSize: 13 }}>Ver</Link>
+              <Link href={f.enlace} className="accion" aria-label={`Ver ${f.titulo}: ${f.detalle}`}>Ver</Link>
             </span>
           );
         }} />

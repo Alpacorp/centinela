@@ -74,6 +74,17 @@ Los estados se revisan en este orden: primero Sobrecomprometido, luego Bloqueado
 
 Decidido el 12 de diciembre de 2026: los cambios de porcentaje entre rubros usan una firma para aplicar y una revisión después. Los cambios de parámetros siguen pidiendo dos firmas antes de aplicar.
 
+Validación de un cambio (13 de diciembre de 2026, `revisarCambio`): los dos rubros existen y son distintos, los puntos son más que cero y el rubro que cede tiene esos puntos en la fecha del cambio (no queda en negativo). Como siempre pasan de un rubro a otro, la suma sigue en 100 %. La justificación es obligatoria. Si el rubro que cede queda por debajo de lo ya comprometido, el cambio se aplica y el rubro queda Sobrecomprometido: la pantalla lo avisa antes de confirmar.
+
+En la demo no hay usuario del operador: la revisión posterior la hace control interno (o el operador, cuando exista), con una nota opcional. Quien aplicó el cambio no lo revisa.
+
+### Registrar movimientos (13 de diciembre de 2026)
+
+- La coordinadora registra las entradas (aportes) y las salidas (devoluciones o recortes). Nada se edita ni se borra.
+- Una entrada dice quién aporta, el tipo de actor, el monto, el destino (uso libre o un rubro) y el soporte. Si se registra sin respaldo verificable queda «Sin respaldo» y no suma al fondo.
+- **El respaldo lo verifica otra persona**: control interno o el operador, escribiendo el soporte que revisó (acto administrativo o certificado de la transferencia). Quien registró el aporte no lo verifica. El aporte cuenta para los topes **desde la fecha de la verificación**, no desde la del anuncio: las asignaciones anteriores no cambian.
+- Una salida dice de qué aporte se descuenta. No puede pasar de lo que ese aporte todavía cuenta en el fondo (`disponibleParaRetirar`: lo que aportó menos las salidas ya registradas). Si pasa de lo que el aporte tiene **sin asignar**, se permite, y la pantalla avisa «Revisar»: los rubros pueden quedar sobrecomprometidos, y no se deshace nada.
+
 Rubros de la demo:
 
 | Rubro | Porcentaje |
@@ -89,6 +100,17 @@ Rubros de la demo:
 ## 2. Validación del proveedor
 
 Se hace una vez, al registrar al proveedor, y se puede refrescar. Los datos salen de Croma (ver [04-datos-y-croma.md](04-datos-y-croma.md)).
+
+### Inscripción con el NIT (13 de diciembre de 2026)
+
+El contratista se inscribe con su NIT y un correo. No sube papeles: Centinela consulta las fuentes y decide.
+
+- **Requisito: estar en el SECOP.** Solo se inscribe una empresa que ya tiene perfil de proveedor en el SECOP. Si no lo tiene, no se inscribe: primero se registra en el SECOP y vuelve con el mismo NIT. Si el SECOP no responde, el requisito no se da por cumplido y se pide volver a consultar.
+- El NIT debe aparecer en el RUES (de ahí sale la razón social) y no puede estar inscrito ya.
+- Cumplido el requisito, la empresa queda inscrita con el semáforo y el límite que dan las reglas de esta sección. Las alertas no impiden inscribirse: hacen que cada asignación pase por una persona, como con cualquier proveedor en amarillo o rojo.
+- **Lo que una fuente no respondió cuenta como alerta**, nunca como «bien», y se anota como «sin dato». El RUT y los beneficiarios finales (DIAN) y la sede en la zona afectada aún no se consultan en línea: quedan pendientes, así que una empresa real no sale en verde ni recibe el factor local hasta que alguien los verifique.
+- La fecha de inscripción es la del día. Quien se inscribe más de `tarde_dias` después de la emergencia recibe el límite reducido por `factor_tarde_bp`.
+- La inscripción queda en la bitácora (objeto `proveedor`, acción `inscribir`), con el NIT y de dónde salieron los datos.
 
 | Alerta | Regla | Fuente |
 |---|---|---|
@@ -165,7 +187,7 @@ Cada factura entra con: fecha, proveedor (NIT), número, rubro, ítem, cantidad,
 | Sobreprecio | Precio unitario > precio de referencia × (1 + 20 %). Exactamente 20 % no es alerta |
 | Proveedor en rojo | El semáforo del proveedor es rojo |
 | Supera lo asignado | Lo ya «para pago» de ese proveedor en ese rubro, más esta factura, supera lo comprometido con él en ese rubro (asignaciones aprobadas o en revisión). Las facturas retenidas o en revisión no cuentan: si se rechazan, no deben gastar cupo |
-| Sin constancia | No hay recibido confirmado. En la aplicación, el recibido es el evento 032 de la DIAN o la confirmación de entrega en terreno |
+| Sin constancia | No hay recibido confirmado. En la aplicación, el recibido es el evento 032 de la DIAN o la confirmación de entrega en terreno. Desde el 13 de diciembre de 2026 esa confirmación es un acta con tres firmas (revisor, representante del proveedor y quien recibe): sin el nombre de las dos personas que firman en pantalla, la entrega no se registra |
 | Compra partida | La factura vale desde el 80 % del monto de aprobación y menos que el monto (de 16 a menos de 20 millones). Además, desde 15 días antes de su fecha hasta esta factura hay 2 o más facturas así del mismo proveedor y rubro, contando esta y en cualquier estado, y juntas superan el monto |
 | Actividad no corresponde | La actividad CIIU del proveedor no está en la lista del ítem facturado (Precios de referencia). Ejemplo: una constructora (4111) que vende mercados |
 | Entrega parcial | Hay recibido, pero la cantidad recibida en terreno es menor que la facturada. Es la conciliación entre orden, entrega y factura |
@@ -242,12 +264,14 @@ Es para lo vital que no puede esperar la revisión de una factura Retenida, como
 | Acción | Quién | Quién no puede |
 |---|---|---|
 | Cambiar parámetros | Coordinadora, con segunda firma del operador (por ejemplo, el PNUD) | Nadie lo hace solo |
-| Cambiar porcentajes entre rubros | Coordinadora, con justificación; aplica al instante y el operador lo revisa después | Quien lo aplicó no lo revisa |
+| Cambiar porcentajes entre rubros | Coordinadora, con justificación; aplica al instante y control interno o el operador lo revisa después | Quien lo aplicó no lo revisa |
+| Registrar una entrada o una salida del fondo | Coordinadora | |
+| Verificar el respaldo de un aporte | Control interno o el operador, con el soporte | Quien registró el aporte |
 | Inscribirse como proveedor | Contratista, con su NIT. Centinela lo valida en las fuentes oficiales | |
 | Asignar | Coordinadora | Quien la aprueba en revisión |
 | Decidir una asignación En revisión | Control interno | La coordinadora que asignó |
 | Cargar la factura | Contratista (XML o CUFE) | |
-| Confirmar entrega | Revisor (en terreno) | El contratista y quien asignó |
+| Confirmar entrega | Revisor (en terreno), con un acta de tres firmas: la suya, la del representante del proveedor que entrega y la de quien recibe por la comunidad | El contratista y quien asignó. El proveedor firma que entregó; no firma el recibido |
 | Revisar alertas | Control interno | Quien cargó la factura |
 | Activar la vía urgente | Control interno, con justificación pública | Quien cargó la factura |
 | Revisar la vía urgente | Otra persona de control interno | Quien la activó |

@@ -1,11 +1,12 @@
 "use client";
 // Tablero ciudadano (lienzo «Público»): sin registro, sin datos personales, las mismas cifras del gobierno.
+import { Copiable } from "@/components/copiar";
 import { useState } from "react";
-import { Armazon, Cop, Filtros, Panel, Sem, Titular, useBusqueda } from "@/components/ui";
+import { Armazon, Cop, EtqRubro, Filtros, Migas, Panel, Sem, Titular, useBusqueda } from "@/components/ui";
 import { FacturasEnElTiempo, FondoBarra, PuntosFacturas, ProveedoresBarras, RubrosGrafico } from "@/components/graficos";
 import { TablaDatos } from "@/components/tabla";
 import { useDemo } from "@/lib/demo/estado";
-import { nombreProveedor, semilla } from "@/lib/demo/datos";
+import { nombreProveedor } from "@/lib/demo/datos";
 import { barrasRubro, cifras, entregado, esPagada } from "@/lib/demo/resumen";
 
 interface Contrato {
@@ -40,7 +41,7 @@ export default function Publico() {
     const p = datos.proveedores.find((x) => x.id === r.proveedor);
     const fs = datos.facturas.filter((f) => f.proveedor === r.proveedor && f.rubro === r.rubro && f.flujo.estado !== "Rechazada");
     mapa.set(clave, {
-      clave, proveedor: nombreProveedor(r.proveedor), nit: semilla.proveedores.find((x) => x.id === r.proveedor)?.nit ?? "", rubro: r.rubro,
+      clave, proveedor: nombreProveedor(r.proveedor), nit: datos.padron.find((x) => x.id === r.proveedor)?.nit ?? "", rubro: r.rubro,
       asignado: r.monto, facturado: fs.reduce((s, f) => s + f.evaluacion.valor, 0), entregado: fs.reduce((s, f) => s + entregado(f), 0),
       pagado: fs.filter(esPagada).reduce((s, f) => s + f.evaluacion.valor, 0), semaforo: p?.semaforo ?? "—",
     });
@@ -77,6 +78,7 @@ export default function Publico() {
   return (
     <Armazon completa>
       <main className="contenido pila" id="contenido">
+        <Migas />
         <div className="cabeza">
           <div>
             <h1>¿En qué va la plata del sismo?</h1>
@@ -129,8 +131,8 @@ export default function Publico() {
             {campo("Buscar proveedor, NIT o rubro")}
           </div>
           <TablaDatos filas={visibles} clave={(x) => x.clave} porPagina={10} rotulo="Contratos" vacio="Nada coincide con la búsqueda." columnas={[
-            { id: "proveedor", titulo: "Proveedor", movil: "titulo", orden: (x) => x.proveedor, celda: (x) => <><strong>{x.proveedor}</strong><div className="sec mono celda-sub">NIT {x.nit}</div></> },
-            { id: "rubro", titulo: "Rubro", orden: (x) => x.rubro, celda: (x) => x.rubro },
+            { id: "proveedor", titulo: "Proveedor", movil: "titulo", orden: (x) => x.proveedor, celda: (x) => <><strong>{x.proveedor}</strong><div className="sec celda-sub">NIT <Copiable valor={x.nit} de="NIT" /></div></> },
+            { id: "rubro", titulo: "Rubro", orden: (x) => x.rubro, celda: (x) => <EtqRubro rubro={x.rubro} /> },
             { id: "asignado", titulo: "Asignado", num: true, orden: (x) => x.asignado, celda: (x) => <Cop v={x.asignado} /> },
             { id: "facturado", titulo: "Facturado", num: true, orden: (x) => x.facturado, celda: (x) => <Cop v={x.facturado} /> },
             { id: "entregado", titulo: "Entregado", num: true, orden: (x) => (x.facturado ? x.entregado / x.facturado : -1), celda: (x) => <span className="mono">{x.facturado ? `${Math.round((x.entregado * 100) / x.facturado)} %` : "—"}</span> },

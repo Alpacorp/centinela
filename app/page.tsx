@@ -5,6 +5,7 @@ import { useDemo } from "@/lib/demo/estado";
 import { useEntrar } from "@/components/entradas";
 import { Cop, Millones, Sem } from "@/components/ui";
 import { Icono, Logo } from "@/components/iconos";
+import { DistintivoEmergencia } from "@/components/armazon";
 import { nombreProveedor, parametros } from "@/lib/demo/datos";
 import { cifras, esPagada } from "@/lib/demo/resumen";
 
@@ -24,6 +25,8 @@ const FUENTES: { sigla: string; que: string; quien: string; url: string }[] = [
   { sigla: "Procuraduría", que: "Antecedentes disciplinarios", quien: "Procuraduría General de la Nación", url: "https://www.procuraduria.gov.co/" },
   { sigla: "SIGEP", que: "Servidores públicos", quien: "Función Pública", url: "https://www.funcionpublica.gov.co/sigep2" },
 ];
+
+const fechaLarga = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("es-CO", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 export default function Portada() {
   const { datos } = useDemo();
@@ -74,12 +77,13 @@ export default function Portada() {
         <nav className="heroe-nav" aria-label="Portada">
           <Link href="/" className="heroe-marca" aria-label="Centinela, inicio"><Logo tam={28} /><span className="marca">CENTINELA</span></Link>
           <span className="heroe-enlaces">
+            <DistintivoEmergencia />
             <Link href="/simulacion">Simulación</Link>
             <Link href="/publico">Tablero público</Link>
             <Link href="/entrar" className="heroe-entrar">Entrar con un rol</Link>
           </span>
         </nav>
-        <p className="heroe-dato heroe-dato-1">Fondo de la emergencia<br />Sismo del Eje Cafetero</p>
+        <p className="heroe-dato heroe-dato-1">Fondo de la emergencia<br />Sismo del {fechaLarga(parametros.fecha_emergencia)}</p>
         <p className="heroe-dato heroe-dato-2">Proveedor, tope y factura<br />revisados antes del pago</p>
         <span className="heroe-anio mono">2026</span>
         <p className="heroe-bajada">Cada factura se contrasta con la DIAN, el RUES y SECOP. Lo que no cuadra se retiene hasta que dos personas lo firmen.</p>
@@ -165,6 +169,7 @@ export default function Portada() {
                         : <span className="aliado-nombre">{e.nombre}</span>}
                     </span>
                     <span className="aliado-papel">{e.papel}</span>
+                    <span className="solo-lector"> (abre en otra pestaña)</span>
                   </a>
                 </li>
               ))}
@@ -183,6 +188,7 @@ export default function Portada() {
                     <span className="aliado-nombre">{f.sigla}</span>
                     <span className="aliado-que">{f.que}</span>
                     <span className="aliado-papel">{f.quien}</span>
+                    <span className="solo-lector"> (abre en otra pestaña)</span>
                   </a>
                 </li>
               ))}
