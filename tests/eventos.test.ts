@@ -8,7 +8,7 @@ type SinHora = Evento extends infer E ? (E extends Evento ? Omit<E, "cuando"> & 
 const ev = (e: SinHora) => ({ cuando: T0, ...e }) as Evento;
 
 const firma1 = ev({ tipo: "factura", id: "F08", quien: "ci-1", accion: { tipo: "firmar_liberacion", justificacion: "Paz y salvo presentado" } });
-const firma2 = ev({ tipo: "factura", id: "F08", quien: "pagos-1", accion: { tipo: "firmar_liberacion", justificacion: "" } });
+const firma2 = ev({ tipo: "factura", id: "F08", quien: "pagos-1", accion: { tipo: "firmar_liberacion", justificacion: "Cuenta registrada verificada" } });
 
 describe("eventos de la demo", () => {
   it("sin eventos, el estado es la semilla de la hoja", () => {
@@ -24,6 +24,47 @@ describe("eventos de la demo", () => {
     expect(d.facturas.find((f) => f.id === "F08")!.flujo.estado).toBe("Para pago");
     expect(d.cuadre.total.paraPago).toBe(435_000_000);
     expect(estado.decisiones.map((x) => x.accion)).toEqual(["liberar:firma_1", "liberar"]);
+  });
+
+  it("la segunda firma pide la nota propia de pagos y la guarda junto a la de control interno", () => {
+    const sinNota = ev({ tipo: "factura", id: "F08", quien: "pagos-1", accion: { tipo: "firmar_liberacion", justificacion: " " } });
+    const copiada = ev({ tipo: "factura", id: "F08", quien: "pagos-1", accion: { tipo: "firmar_liberacion", justificacion: "Paz y salvo presentado" } });
+    const error = "La segunda firma pide tu propia nota: qué revisaste antes de liberar el pago.";
+    expect(reconstruir([firma1, sinNota]).error).toBe(`Evento 2: ${error}`);
+    expect(reconstruir([firma1, copiada]).error).toBe(`Evento 2: ${error}`);
+    const { estado } = reconstruir([firma1, firma2]);
+    expect(estado.decisiones.at(-1)!.nota).toBe("Paz y salvo presentado · Pagos: Cuenta registrada verificada (firmas: ci-1, pagos-1)");
+  });
+
+  it("una entrega parcial liberada se paga solo por lo recibido y deja la nota crédito", () => {
+    // F35: 300 kits facturados a COP 95.000, llegaron 210.
+    const f1 = ev({ tipo: "factura", id: "F35", quien: "ci-1", accion: { tipo: "firmar_liberacion", justificacion: "Se paga lo entregado" } });
+    const f2 = ev({ tipo: "factura", id: "F35", quien: "pagos-1", accion: { tipo: "firmar_liberacion", justificacion: "Acta de 210 kits revisada" } });
+    const pago = ev({ tipo: "factura", id: "F35", quien: "pagos-1", accion: { tipo: "pagar" } });
+    const antes = calcular(ESTADO_INICIAL).cuadre.total.pagado;
+    const { estado, error } = reconstruir([f1, f2, pago]);
+    expect(error).toBeNull();
+    const d = calcular(estado);
+    const f = d.facturas.find((x) => x.id === "F35")!;
+    expect(f.evaluacion.valor).toBe(28_500_000);
+    expect(f.flujo.estado).toBe("Pagada");
+    expect(f.flujo.girado).toBe(19_950_000);
+    expect(d.cuadre.total.pagado - antes).toBe(19_950_000);
+    expect(estado.decisiones.at(-1)!.nota).toBe("Girado COP 19.950.000, solo lo recibido · nota crédito pendiente por COP 8.550.000");
+  });
+
+  it("la bandeja de control interno trae los repartos por revisar y los aportes sin respaldo", async () => {
+    const { pendientesControl } = await import("@/lib/demo/resumen");
+    const d = calcular(ESTADO_INICIAL);
+    const filas = pendientesControl(d, ESTADO_INICIAL, "ci-1");
+    const c01 = filas.find((x) => x.clave === "C01-rep")!;
+    expect(c01).toMatchObject({ titulo: "Reparto entre rubros por revisar", enlace: "/presupuesto/repartos#historial-repartos", accion: "Revisar" });
+    expect(filas.find((x) => x.clave === "M04-resp")).toMatchObject({ titulo: "Aporte sin respaldo por verificar", enlace: "/movimientos/M04", accion: "Verificar" });
+    // Revisado el reparto, sale de la bandeja.
+    const { estado } = reconstruir([ev({ tipo: "revisar_reparto", id: "C01", quien: "ci-1", nota: "Visto" })]);
+    expect(pendientesControl(calcular(estado), estado, "ci-1").some((x) => x.clave === "C01-rep")).toBe(false);
+    // Quien aplicó el reparto lo ve, pero no se le ofrece revisarlo.
+    expect(pendientesControl(d, ESTADO_INICIAL, "coord-1").find((x) => x.clave === "C01-rep")!.accion).toBe("Ver");
   });
 
   it("pagos no puede poner la primera firma", () => {

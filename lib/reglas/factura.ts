@@ -42,6 +42,16 @@ export function valorFactura(f: Pick<FacturaEntrada, "cantidad" | "precioUnitari
   return f.cantidad * f.precioUnitario;
 }
 
+/**
+ * Lo que se gira por una factura (doc 03, §6, «Pago de una entrega parcial»): si el revisor confirmó en terreno
+ * menos de lo facturado, solo lo recibido × el precio unitario. La diferencia queda como nota crédito pendiente.
+ * Sin constancia de recibido (por ejemplo, por la vía urgente) se gira lo facturado.
+ */
+export function valorAGirar(f: Pick<FacturaEntrada, "cantidad" | "precioUnitario" | "recibido" | "cantidadRecibida">): number {
+  const recibida = f.recibido && f.cantidadRecibida !== null ? Math.min(f.cantidadRecibida, f.cantidad) : f.cantidad;
+  return recibida * f.precioUnitario;
+}
+
 export function evaluarFactura(f: FacturaEntrada, ctx: ContextoFactura, par: Parametros): EvaluacionFactura {
   if (!esEnteroPositivo(f.cantidad) || !esEnteroPositivo(f.precioUnitario)) {
     throw new Error(`Factura ${f.numero}: la cantidad y el precio unitario deben ser enteros mayores que cero`);

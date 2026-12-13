@@ -4,7 +4,7 @@
 import { z } from "zod";
 import {
   activarViaUrgente, cuadreRubros, decidirAsignacionEnRevision, decidirFacturaEnRevision, liberarRetenida, pedirSoporte,
-  procesar, rechazarFactura, registrarPago, reservaCupo, resumenAportes, revisarCambio, revisarMovimiento, revisarViaUrgente,
+  procesar, rechazarFactura, registrarPago, reservaCupo, resumenAportes, revisarCambio, revisarMovimiento, revisarViaUrgente, valorAGirar,
   type AsignacionFlujo, type CambioPorcentaje, type Decision, type FacturaEntrada, type FacturaFlujo, type Movimiento, type Proveedor, type Reserva,
   type Resultado, type SolicitudAsignacion,
 } from "@/lib/reglas";
@@ -187,7 +187,8 @@ export function calcular(g: EstadoDemo) {
     .map((a) => ({ rubro: a.rubro, proveedor: a.proveedor, monto: a.monto, fuente: a.fuente }));
   const cuadre = cuadreRubros(
     movimientos, semilla.rubros, cambios, reservas,
-    facturas.map((f) => ({ rubro: f.rubro, valor: f.evaluacion.valor, estado: f.flujo.estado })), parametros,
+    // Lo pagado cuenta por lo girado: con una entrega parcial, solo lo recibido.
+    facturas.map((f) => ({ rubro: f.rubro, valor: f.flujo.girado ?? f.evaluacion.valor, estado: f.flujo.estado })), parametros,
   );
   return { ...r, asignaciones, facturas, reservas, cuadre, movimientos, cambios, aportes: resumenAportes(movimientos, reservas), padron, inscritos: g.inscritos };
 }
@@ -230,7 +231,7 @@ export function aplicarEvento(g: EstadoDemo, e: Evento, datos: Calculo = calcula
         case "soporte": return conFlujo(pedirSoporte(f.flujo, usuario, a.nota, t), "factura", e.id, (v) => guardar(v));
         case "via_urgente": return conFlujo(activarViaUrgente(f.flujo, usuario, a.justificacion, t), "factura", e.id, (v) => guardar(v));
         case "revisar_via_urgente": return conFlujo(revisarViaUrgente(f.flujo, usuario, a.resultado, a.nota, t), "factura", e.id, (v) => guardar(v));
-        case "pagar": return conFlujo(registrarPago(f.flujo, usuario, t), "factura", e.id, (v) => guardar(v));
+        case "pagar": return conFlujo(registrarPago(f.flujo, usuario, t, valorAGirar(f), f.evaluacion.valor), "factura", e.id, (v) => guardar(v));
         case "firmar_liberacion": {
           const pendiente = g.liberaciones.find((l) => l.factura === e.id);
           if (!pendiente) {
@@ -243,8 +244,13 @@ export function aplicarEvento(g: EstadoDemo, e: Evento, datos: Calculo = calcula
             return listo({ ...g, liberaciones: [...g.liberaciones, { factura: e.id, revisa: usuario.id, justificacion: j, cuando: t }] },
               "factura", e.id, { objeto: "factura", id: e.id, accion: "liberar:firma_1", nota: j, quien: usuario.id, cuando: t });
           }
+          // Firma 2: pagos firma con su propia nota, para que no sea un sello sobre la de control interno.
+          const propia = a.justificacion.trim();
+          if (usuario.rol === "pagos" && (!propia || propia === pendiente.justificacion)) {
+            return { ok: false, error: "La segunda firma pide tu propia nota: qué revisaste antes de liberar el pago." };
+          }
           const revisa = usuarioPorId(pendiente.revisa)!;
-          return conFlujo(liberarRetenida(f.flujo, revisa, usuario, pendiente.justificacion, t), "factura", e.id,
+          return conFlujo(liberarRetenida(f.flujo, revisa, usuario, `${pendiente.justificacion} · Pagos: ${propia}`, t), "factura", e.id,
             (v) => guardar(v, { liberaciones: g.liberaciones.filter((l) => l.factura !== e.id) }));
         }
       }

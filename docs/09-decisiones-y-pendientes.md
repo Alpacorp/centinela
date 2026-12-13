@@ -6,6 +6,9 @@ Este archivo registra lo que el equipo ya decidió y por qué, para no volver a 
 
 | Fecha | Decisión | Por qué |
 |---|---|---|
+| 2026-12-13 | Una entrega parcial liberada se paga solo por lo recibido; la diferencia queda como nota crédito pendiente | En la revisión por roles, F35 (210 de 300 kits) se liberó «por lo entregado» y se giraron los 28,5 millones completos. El reto pide cuadrar cada peso con su recibido |
+| 2026-12-13 | La segunda firma de Pagos se pone en el expediente, con nota propia y confirmación | Desde la bandeja se firmaba con un clic y se copiaba la nota de control interno: la doble firma parecía un sello |
+| 2026-12-13 | La bandeja de control interno incluye los repartos por revisar y los aportes sin respaldo | El reto pide que cada cambio de topes quede registrado y auditable, y esas revisiones no le aparecían a nadie |
 | 2026-12-13 | La entrega se confirma con un acta de tres firmas: revisor, representante del proveedor en el sitio y quien recibe por la comunidad | Así está en el lienzo de Jean Pierre y lo pidió el equipo al revisar el rol. Antes estaba fuera del MVP. La firma del revisor es su usuario; las otras dos llevan nombre obligatorio y trazo opcional, para que se pueda firmar sin dibujar |
 | 2026-12-13 | La coordinadora registra entradas y salidas del fondo; el respaldo lo verifica otra persona y el aporte cuenta desde esa verificación | Sin esto el presupuesto de la demo no se podía mover. Separa a quien anuncia la plata de quien comprueba que existe |
 | 2026-12-13 | Los cambios de porcentaje se validan y los revisa control interno en la demo | Cierra el pendiente del motor. No hay usuario del operador en la demo; el doc 03 sigue nombrando al operador para la operación real |

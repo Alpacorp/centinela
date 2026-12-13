@@ -7,7 +7,7 @@ import { FacturasEnElTiempo, FondoBarra, PuntosFacturas, ProveedoresBarras, Rubr
 import { TablaDatos } from "@/components/tabla";
 import { useDemo } from "@/lib/demo/estado";
 import { nombreProveedor } from "@/lib/demo/datos";
-import { barrasRubro, cifras, entregado, esPagada } from "@/lib/demo/resumen";
+import { barrasRubro, cifras, entregado, esPagada, giradoDe } from "@/lib/demo/resumen";
 import { GuiaVista } from "@/components/guia";
 
 interface Contrato {
@@ -44,7 +44,7 @@ export default function Publico() {
     mapa.set(clave, {
       clave, proveedor: nombreProveedor(r.proveedor), nit: datos.padron.find((x) => x.id === r.proveedor)?.nit ?? "", rubro: r.rubro,
       asignado: r.monto, facturado: fs.reduce((s, f) => s + f.evaluacion.valor, 0), entregado: fs.reduce((s, f) => s + entregado(f), 0),
-      pagado: fs.filter(esPagada).reduce((s, f) => s + f.evaluacion.valor, 0), semaforo: p?.semaforo ?? "—",
+      pagado: fs.filter(esPagada).reduce((s, f) => s + giradoDe(f), 0), semaforo: p?.semaforo ?? "—",
     });
   }
   const contratos = [...mapa.values()].sort((a, b) => b.asignado - a.asignado);

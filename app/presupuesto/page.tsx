@@ -11,7 +11,7 @@ import { Ayuda } from "@/components/ayuda";
 import { Icono } from "@/components/iconos";
 import { useDemo } from "@/lib/demo/estado";
 import { nombreProveedor, parametros, semilla } from "@/lib/demo/datos";
-import { esPagada } from "@/lib/demo/resumen";
+import { esPagada, giradoDe } from "@/lib/demo/resumen";
 import { presupuestoLibre, presupuestoVigente } from "@/lib/reglas";
 import { BP } from "@/lib/reglas/numeros";
 
@@ -41,7 +41,7 @@ export default function Presupuesto() {
         prov, monto, fs,
         paraPago: fs.filter((f) => f.flujo.estado === "Para pago").reduce((t, f) => t + f.evaluacion.valor, 0),
         facturado: fs.filter((f) => f.flujo.estado !== "Rechazada").reduce((t, f) => t + f.evaluacion.valor, 0),
-        pagado: fs.filter(esPagada).reduce((t, f) => t + f.evaluacion.valor, 0),
+        pagado: fs.filter(esPagada).reduce((t, f) => t + giradoDe(f), 0),
       };
     });
   };

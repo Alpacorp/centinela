@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { par } from "./cargar";
 import {
   activarViaUrgente, decidirAsignacionEnRevision, decidirFacturaEnRevision, liberarRetenida, marcaViaUrgente, pedirSoporte,
-  rechazarFactura, registrarPago, reservaCupo, revisarViaUrgente, venceViaUrgente, viaUrgenteVencida,
+  rechazarFactura, registrarPago, valorAGirar, reservaCupo, revisarViaUrgente, venceViaUrgente, viaUrgenteVencida,
   type AsignacionFlujo, type FacturaFlujo, type Resultado, type Usuario, type ViaUrgente,
 } from "../lib/reglas";
 
@@ -148,14 +148,35 @@ describe("dos firmas y pago", () => {
   });
   it("solo pagos paga, nunca quien cargó, y solo lo que está Para pago", () => {
     const lista = factura({ estado: "Para pago" });
-    expect(error(registrarPago(lista, ci1, T0))).toBe("Solo el ordenador del gasto registra pagos.");
-    expect(error(registrarPago(factura({ estado: "Para pago", cargadaPor: pagos.id }), pagos, T0))).toBe("Separación de funciones: quien cargó la factura no aprueba su pago.");
+    expect(error(registrarPago(lista, ci1, T0, 100, 100))).toBe("Solo el ordenador del gasto registra pagos.");
+    expect(error(registrarPago(factura({ estado: "Para pago", cargadaPor: pagos.id }), pagos, T0, 100, 100))).toBe("Separación de funciones: quien cargó la factura no aprueba su pago.");
     for (const estado of ["Retenida", "En revisión", "Pagada", "Rechazada"] as const) {
-      expect(error(registrarPago(factura({ estado }), pagos, T0))).toBe("Solo se paga una factura Para pago.");
+      expect(error(registrarPago(factura({ estado }), pagos, T0, 100, 100))).toBe("Solo se paga una factura Para pago.");
     }
-    const r = registrarPago(lista, pagos, T0);
-    expect(valor(r)).toEqual(factura({ estado: "Pagada" }));
-    expect(decision(r)).toEqual({ objeto: "factura", id: "N1", accion: "registrar_pago", nota: "", quien: "pagos-1", cuando: T0 });
+    const r = registrarPago(lista, pagos, T0, 1_000_000, 1_000_000);
+    expect(valor(r)).toEqual(factura({ estado: "Pagada", girado: 1_000_000 }));
+    expect(decision(r)).toEqual({ objeto: "factura", id: "N1", accion: "registrar_pago", nota: "Girado COP 1.000.000", quien: "pagos-1", cuando: T0 });
+  });
+  it("con entrega parcial gira menos que lo facturado y anota la nota crédito; nunca más, nunca cero", () => {
+    const lista = factura({ estado: "Para pago" });
+    const r = registrarPago(lista, pagos, T0, 700, 1_000);
+    expect(valor(r)).toEqual(factura({ estado: "Pagada", girado: 700 }));
+    expect(decision(r).nota).toBe("Girado COP 700, solo lo recibido · nota crédito pendiente por COP 300");
+    expect(error(registrarPago(lista, pagos, T0, 1_001, 1_000))).toBe("Lo girado no puede pasar de lo facturado.");
+    expect(error(registrarPago(lista, pagos, T0, 1.5, 1_000))).toBe("Lo girado no puede pasar de lo facturado.");
+    expect(error(registrarPago(lista, pagos, T0, 1_000, 1_000.5))).toBe("Lo girado no puede pasar de lo facturado.");
+    expect(error(registrarPago(lista, pagos, T0, 0, 1_000))).toBe("En terreno no se recibió nada: no hay qué girar. Pide la entrega o la nota crédito, o recházala.");
+    expect(registrarPago(lista, pagos, T0, 1, 1).ok).toBe(true);
+  });
+  it("valorAGirar: lo recibido × precio si llegó menos; lo facturado si llegó todo o no hay constancia", () => {
+    const base = { cantidad: 300, precioUnitario: 95_000 };
+    expect(valorAGirar({ ...base, recibido: true, cantidadRecibida: 210 })).toBe(19_950_000);
+    expect(valorAGirar({ ...base, recibido: true, cantidadRecibida: 300 })).toBe(28_500_000);
+    expect(valorAGirar({ ...base, recibido: true, cantidadRecibida: 400 })).toBe(28_500_000);
+    expect(valorAGirar({ ...base, recibido: true, cantidadRecibida: 0 })).toBe(0);
+    expect(valorAGirar({ ...base, recibido: false, cantidadRecibida: null })).toBe(28_500_000);
+    expect(valorAGirar({ ...base, recibido: false, cantidadRecibida: 10 })).toBe(28_500_000);
+    expect(valorAGirar({ ...base, recibido: true, cantidadRecibida: null })).toBe(28_500_000);
   });
 });
 

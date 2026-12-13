@@ -245,7 +245,8 @@ stateDiagram-v2
 ```
 
 - Una factura rechazada no consume cupo.
-- Liberar una factura en rojo pide dos firmas: quien revisa y quien aprueba pagos.
+- Liberar una factura en rojo pide dos firmas: quien revisa y quien aprueba pagos. **Cada firma lleva su propia nota** (13 de diciembre de 2026): la segunda no puede quedar vacía ni repetir la de control interno, y el historial guarda las dos.
+- **Pago de una entrega parcial** (13 de diciembre de 2026, `valorAGirar`). Si el revisor confirmó en terreno menos de lo facturado, se gira solo lo recibido × el precio unitario y la diferencia queda como **nota crédito pendiente**, escrita en el registro del pago. Si no llegó nada, no se gira: se pide la entrega o la nota crédito, o se rechaza. Sin constancia de recibido (por ejemplo, por la vía urgente) se gira lo facturado. Lo pagado del cuadre y del tablero cuenta lo girado. Ejemplo: F35 factura 300 kits a COP 95.000 y llegaron 210: se giran COP 19.950.000 y quedan COP 8.550.000 en nota crédito.
 - Quien carga una factura no puede aprobarla.
 
 ### Vía urgente
@@ -264,9 +265,9 @@ Es para lo vital que no puede esperar la revisión de una factura Retenida, como
 | Acción | Quién | Quién no puede |
 |---|---|---|
 | Cambiar parámetros | Coordinadora, con segunda firma del operador (por ejemplo, el PNUD) | Nadie lo hace solo |
-| Cambiar porcentajes entre rubros | Coordinadora, con justificación; aplica al instante y control interno o el operador lo revisa después | Quien lo aplicó no lo revisa |
+| Cambiar porcentajes entre rubros | Coordinadora, con justificación; aplica al instante y control interno o el operador lo revisa después. El cambio por revisar aparece en la bandeja de control interno | Quien lo aplicó no lo revisa |
 | Registrar una entrada o una salida del fondo | Coordinadora | |
-| Verificar el respaldo de un aporte | Control interno o el operador, con el soporte | Quien registró el aporte |
+| Verificar el respaldo de un aporte | Control interno o el operador, con el soporte. El aporte sin respaldo aparece en la bandeja de control interno | Quien registró el aporte |
 | Inscribir un proveedor | Contratista (su empresa), coordinadora o control interno, con el NIT. Centinela lo valida en las fuentes oficiales | Pagos y el operador |
 | Asignar | Coordinadora | Quien la aprueba en revisión |
 | Decidir una asignación En revisión | Control interno | La coordinadora que asignó |

@@ -59,7 +59,7 @@ describe("vía urgente", () => {
   });
   it("U5: la revisión rechaza una ya pagada: Pagada con observación y recobro; el pago no se borra", () => {
     const f = ok(activarViaUrgente(retenida(), ci1, "Vital", T0));
-    const pagada = ok(registrarPago(f, pagos, T0));
+    const pagada = ok(registrarPago(f, pagos, T0, 1_000, 1_000));
     const g = ok(revisarViaUrgente(pagada, ci2, "rechazada", "No se entregó lo facturado", T0));
     expect(g.estado).toBe("Pagada con observación");
     expect(g.recobroPendiente).toBe(true);
@@ -94,7 +94,7 @@ describe("firmas", () => {
   });
   it("quien cargó la factura no aprueba su pago", () => {
     const f = { ...retenida(), estado: "Para pago" as const };
-    expect(registrarPago(f, { id: contratista.id, rol: "pagos" }, T0).ok).toBe(false);
+    expect(registrarPago(f, { id: contratista.id, rol: "pagos" }, T0, 1_000, 1_000).ok).toBe(false);
   });
 });
 

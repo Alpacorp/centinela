@@ -3,10 +3,17 @@
 import type { Rol } from "@/lib/reglas";
 import type { Calculo, EstadoDemo, FacturaDemo } from "./eventos";
 import { nombreProveedor, parametros } from "./datos";
-import { NOMBRES_ALERTA_FACTURA, venceViaUrgente, type AlertaFactura } from "@/lib/reglas";
+import { NOMBRES_ALERTA_FACTURA, aplicarBp, presupuestoLibre, valorAGirar, venceViaUrgente, type AlertaFactura } from "@/lib/reglas";
 
 const PAGADA = new Set(["Pagada", "Pagada con observación"]);
 export const esPagada = (f: FacturaDemo) => PAGADA.has(f.flujo.estado);
+/** Lo que salió del fondo por una factura pagada: con una entrega parcial, solo lo recibido. */
+export const giradoDe = (f: FacturaDemo) => f.flujo.girado ?? f.evaluacion.valor;
+/** Lo que Pagos girará por una factura Para pago, y la nota crédito que queda pendiente. */
+export function porGirar(f: FacturaDemo) {
+  const girar = valorAGirar(f);
+  return { girar, notaCredito: f.evaluacion.valor - girar };
+}
 
 const SIN_DECIDIR = new Set(["En revisión", "Retenida"]);
 
@@ -24,7 +31,7 @@ export function cifras(d: Calculo) {
   const disponible = d.cuadre.total.tope;
   const comprometido = d.cuadre.total.comprometido;
   const conActa = d.facturas.reduce((s, f) => s + entregado(f), 0);
-  const girado = d.facturas.filter(esPagada).reduce((s, f) => s + f.evaluacion.valor, 0);
+  const girado = d.facturas.filter(esPagada).reduce((s, f) => s + giradoDe(f), 0);
   return { disponible, comprometido, conActa, girado };
 }
 
@@ -43,7 +50,7 @@ export interface BarraRubro {
 export function barrasRubro(d: Calculo): BarraRubro[] {
   return d.cuadre.filas.map((r) => {
     const fr = d.facturas.filter((f) => f.rubro === r.nombre);
-    const girado = fr.filter(esPagada).reduce((s, f) => s + f.evaluacion.valor, 0);
+    const girado = fr.filter(esPagada).reduce((s, f) => s + giradoDe(f), 0);
     const acta = fr.reduce((s, f) => s + entregado(f), 0);
     const conActaPorPagar = Math.max(0, acta - girado);
     const sinEntregar = Math.max(0, r.comprometido - girado - conActaPorPagar);
@@ -120,6 +127,27 @@ export function pendientesControl(d: Calculo, g: EstadoDemo, usuarioId: string |
       });
     }
   }
+  // Cambios de topes y aportes: cada reparto aplicado se revisa después, y un aporte no suma hasta que otra persona
+  // verifique su respaldo (doc 03, §1 y §7). Quien lo hizo lo ve, pero no puede revisarlo.
+  for (const c of d.cambios) {
+    if (c.revision) continue;
+    const propio = c.aplicadoPor === usuarioId;
+    filas.push({
+      clave: `${c.id}-rep`, orden: 2500, nivel: "Por revisar", titulo: "Reparto entre rubros por revisar",
+      detalle: `${c.id} · ${c.cede} → ${c.recibe} · ${c.puntosBp / 100} pts · ${c.fecha}${c.justificacion ? ` · «${c.justificacion}»` : ""}${propio ? " · lo aplicaste tú: lo revisa otra persona" : ""}`,
+      valor: aplicarBp(presupuestoLibre(d.movimientos, c.fecha), c.puntosBp), firmas: "1 ahora, 1 después", plazo: "—",
+      enlace: "/presupuesto/repartos#historial-repartos", accion: propio ? "Ver" : "Revisar",
+    });
+  }
+  for (const m of d.movimientos) {
+    if (m.tipo !== "Entrada" || m.respaldoVerificado) continue;
+    const propio = m.registradoPor === usuarioId;
+    filas.push({
+      clave: `${m.id}-resp`, orden: 2600, nivel: "Por revisar", titulo: "Aporte sin respaldo por verificar",
+      detalle: `${m.id} · ${m.actor} · ${m.tipoActor} · no suma al fondo hasta que se verifique${propio ? " · lo registraste tú: lo verifica otra persona" : ""}`,
+      valor: m.monto, firmas: "1 firma", plazo: "—", enlace: `/movimientos/${m.id}`, accion: propio ? "Ver" : "Verificar",
+    });
+  }
   for (const a of d.asignaciones) {
     if (a.decisionActual !== "En revisión") continue;
     filas.push({
@@ -157,15 +185,15 @@ export function pendientesPagos(d: Calculo, g: EstadoDemo): FilaPendiente[] {
     const f = d.facturas.find((x) => x.id === l.factura)!;
     return {
       clave: `${f.id}-f2`, orden: 0, nivel: f.evaluacion.semaforo, puntaje: f.evaluacion.puntaje, titulo: "Falta tu firma para liberar",
-      detalle: `${f.id} · ${nombreProveedor(f.proveedor)} · «${l.justificacion}»`, valor: f.evaluacion.valor, firmas: "1 de 2",
-      plazo: "—", enlace: `/facturas/${f.id}`, accion: "Firmar (2 de 2)",
+      detalle: `${f.id} · ${nombreProveedor(f.proveedor)} · «${l.justificacion}»`, valor: porGirar(f).girar, firmas: "1 de 2",
+      plazo: "—", enlace: `/facturas/${f.id}`, accion: "Revisar y firmar",
     };
   });
   for (const f of d.facturas) {
     if (f.flujo.estado !== "Para pago") continue;
     filas.push({
       clave: f.id, orden: f.flujo.viaUrgente ? 1 : 2, nivel: "Para pago", titulo: f.flujo.viaUrgente ? "Para pago por vía urgente" : "Lista para pagar",
-      detalle: `${f.id} · ${nombreProveedor(f.proveedor)} · ${f.rubro}`, valor: f.evaluacion.valor, firmas: "Tu firma",
+      detalle: `${f.id} · ${nombreProveedor(f.proveedor)} · ${f.rubro}${porGirar(f).notaCredito > 0 ? " · entrega parcial: se gira solo lo recibido" : ""}`, valor: porGirar(f).girar, firmas: "Tu firma",
       plazo: "—", enlace: `/facturas/${f.id}`, accion: "Registrar pago",
     });
   }

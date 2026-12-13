@@ -1,5 +1,6 @@
 // Estados, vía urgente y separación de funciones (doc 03, secciones 6 y 7).
 // Cada acción devuelve el objeto nuevo y la decisión que se inserta en `decisiones`; nada se borra.
+import { pesos } from "./numeros";
 import type { Parametros } from "./tipos";
 
 export type Rol = "coordinadora" | "operador" | "contratista" | "revisor" | "control_interno" | "pagos" | "publico";
@@ -29,6 +30,8 @@ export interface FacturaFlujo {
   cargadaPor: string;
   viaUrgente: ViaUrgente | null;
   recobroPendiente: boolean;
+  /** Lo que se giró al registrar el pago. Menos que lo facturado si la entrega fue parcial (nota crédito pendiente). */
+  girado?: number;
 }
 
 export interface Decision {
@@ -152,13 +155,23 @@ export function liberarRetenida(f: FacturaFlujo, revisa: Usuario, paga: Usuario,
   };
 }
 
-export function registrarPago(f: FacturaFlujo, u: Usuario, ahora: string): Resultado<FacturaFlujo> {
+/**
+ * Pagos registra el giro. `girado` es lo que sale del fondo (`valorAGirar`): con una entrega parcial es solo lo
+ * recibido, y la diferencia con `facturado` queda en la nota como nota crédito pendiente. Nada llegó: no se gira.
+ */
+export function registrarPago(f: FacturaFlujo, u: Usuario, ahora: string, girado: number, facturado: number): Resultado<FacturaFlujo> {
   if (u.rol !== "pagos") return falla("Solo el ordenador del gasto registra pagos.");
   if (u.id === f.cargadaPor) return falla("Separación de funciones: quien cargó la factura no aprueba su pago.");
   if (f.estado !== "Para pago") return falla("Solo se paga una factura Para pago.");
+  if (!Number.isInteger(girado) || !Number.isInteger(facturado) || girado > facturado) return falla("Lo girado no puede pasar de lo facturado.");
+  if (girado <= 0) return falla("En terreno no se recibió nada: no hay qué girar. Pide la entrega o la nota crédito, o recházala.");
+  const notaCredito = facturado - girado;
   return {
-    ok: true, valor: { ...f, estado: "Pagada" },
-    decision: { objeto: "factura", id: f.id, accion: "registrar_pago", nota: "", quien: u.id, cuando: ahora },
+    ok: true, valor: { ...f, estado: "Pagada", girado },
+    decision: {
+      objeto: "factura", id: f.id, accion: "registrar_pago", quien: u.id, cuando: ahora,
+      nota: notaCredito > 0 ? `Girado COP ${pesos(girado)}, solo lo recibido · nota crédito pendiente por COP ${pesos(notaCredito)}` : `Girado COP ${pesos(girado)}`,
+    },
   };
 }
 

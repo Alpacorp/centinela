@@ -36,7 +36,11 @@ export function tipoSuceso(s: Pick<Suceso, "clase" | "monto">): TipoRegistro {
 
 /** Tipo de un pendiente, por la pantalla a la que lleva. */
 export function tipoPendiente(enlace: string): TipoRegistro {
-  return enlace.startsWith("/facturas") ? "Factura" : enlace.startsWith("/asignaciones") ? "Asignación" : "Rubro";
+  if (enlace.startsWith("/facturas")) return "Factura";
+  if (enlace.startsWith("/asignaciones")) return "Asignación";
+  if (enlace.startsWith("/movimientos")) return "Entrada";
+  if (enlace === "/presupuesto/repartos#historial-repartos") return "Reasignación";
+  return "Rubro";
 }
 
 const ACCION: Record<string, [string, TonoEtiqueta]> = {

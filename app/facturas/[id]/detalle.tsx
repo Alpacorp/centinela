@@ -14,6 +14,9 @@ import { motivosFactura } from "@/lib/demo/explicar";
 import { Ayuda } from "@/components/ayuda";
 import { item, nombreProveedor, parametros } from "@/lib/demo/datos";
 import { marcaViaUrgente, venceViaUrgente } from "@/lib/reglas";
+import { porGirar } from "@/lib/demo/resumen";
+
+const cop = (v: number) => new Intl.NumberFormat("es-CO").format(v);
 
 const nombreUsuario = (id: string) => nombreDeUsuario(id, nombreProveedor);
 
@@ -33,6 +36,9 @@ export default function Detalle() {
   }
 
   const ev = f.evaluacion;
+  // Con una entrega parcial se gira solo lo recibido; la diferencia queda como nota crédito pendiente.
+  const giro = porGirar(f);
+  const girado = f.flujo.girado;
   const ref = item(f.item);
   const motivos = motivosFactura(f, datos);
   const v = f.flujo.viaUrgente;
@@ -61,18 +67,25 @@ export default function Detalle() {
     acciones.push({ texto: "Rechazar", accion: { tipo: "rechazar", nota }, ok: "Rechazada: no consume cupo.", efecto: "La factura no se paga y deja de contar contra lo asignado al proveedor." });
   }
   if (ci && f.flujo.estado === "Retenida") {
-    if (!firma1) acciones.push({ texto: "Liberar (firma 1 de 2)", accion: { tipo: "firmar_liberacion", justificacion: nota }, ok: "Firma 1 lista. Falta la de pagos.", efecto: "Pones la primera firma con tu justificación. Sigue retenida hasta que Pagos ponga la segunda.", primaria: true });
+    if (!firma1) acciones.push({ texto: "Liberar (firma 1 de 2)", accion: { tipo: "firmar_liberacion", justificacion: nota }, ok: "Firma 1 lista. Falta la de pagos.", efecto: `Pones la primera firma con tu justificación. Sigue retenida hasta que Pagos ponga la segunda${giro.notaCredito > 0 ? `. Por la entrega parcial, al pagar se giran COP ${cop(giro.girar)} y COP ${cop(giro.notaCredito)} quedan como nota crédito pendiente` : ""}.`, primaria: true });
     acciones.push({ texto: "Pedir soporte o nota crédito", accion: { tipo: "soporte", nota }, ok: "Soporte pedido. Queda registrado.", efecto: "Le pides al contratista el documento que falta. La factura no avanza mientras tanto." });
     acciones.push({ texto: "Rechazar", accion: { tipo: "rechazar", nota }, ok: "Rechazada: no consume cupo.", efecto: "La factura no se paga y deja de contar contra lo asignado al proveedor." });
     if (!v) acciones.push({ texto: `Es vital: vía urgente (${parametros.via_urgente_horas} h)`, accion: { tipo: "via_urgente", justificacion: nota }, ok: "Vía urgente activada: pasa a Para pago y otra persona de control interno la revisa.", efecto: `Solo si es vital: se paga ya, la justificación se publica y otra persona de control interno debe revisarla en ${parametros.via_urgente_horas} horas.` });
   }
   if (rol === "pagos" && firma1 && f.flujo.estado === "Retenida") {
-    acciones.push({ texto: "Liberar (firma 2 de 2)", accion: { tipo: "firmar_liberacion", justificacion: firma1.justificacion }, ok: "Liberada con dos firmas: pasa a Para pago.", efecto: "Es la segunda firma: la factura sale de Retenida y pasa a Para pago.", primaria: true });
+    acciones.push({ texto: "Liberar (firma 2 de 2)", accion: { tipo: "firmar_liberacion", justificacion: nota }, ok: "Liberada con dos firmas: pasa a Para pago.", efecto: `Es la segunda firma, con tu propia nota: la factura sale de Retenida y pasa a Para pago${giro.notaCredito > 0 ? `. Se girarán COP ${cop(giro.girar)}, solo lo recibido` : ""}.`, primaria: true });
   }
   if (rol === "pagos" && f.flujo.estado === "Para pago") {
-    acciones.push({ texto: "Registrar pago", accion: { tipo: "pagar" }, ok: `Pago registrado: ${new Intl.NumberFormat("es-CO").format(f.evaluacion.valor)} pesos girados a ${nombreProveedor(f.proveedor)}; la factura quedó Pagada y el tablero público ya lo muestra.`, efecto: "Registra el giro: suma a lo pagado y cambia el tablero público.", primaria: true });
+    acciones.push({
+      texto: "Registrar pago", accion: { tipo: "pagar" },
+      ok: `Pago registrado: ${cop(giro.girar)} pesos girados a ${nombreProveedor(f.proveedor)}${giro.notaCredito > 0 ? `; queda pendiente una nota crédito por ${cop(giro.notaCredito)} pesos` : ""}. La factura quedó Pagada y el tablero público ya lo muestra.`,
+      efecto: giro.notaCredito > 0
+        ? `Registra el giro de COP ${cop(giro.girar)}: solo lo recibido en terreno (${f.cantidadRecibida} de ${f.cantidad}). Los COP ${cop(giro.notaCredito)} que faltan quedan como nota crédito pendiente.`
+        : "Registra el giro: suma a lo pagado y cambia el tablero público.",
+      primaria: true,
+    });
   }
-  const pideNota = acciones.some((a) => a.accion.tipo !== "pagar" && !(a.accion.tipo === "firmar_liberacion" && rol === "pagos"));
+  const pideNota = acciones.some((a) => a.accion.tipo !== "pagar");
 
   const prov = datos.proveedores.find((x) => x.id === f.proveedor);
   const principal = motivos.slice().sort((a, b) => b.puntos - a.puntos)[0];
@@ -154,6 +167,9 @@ export default function Detalle() {
             <div><dt>Facturado</dt><dd><span className="mono">{f.cantidad.toLocaleString("es-CO")}</span> × <Cop v={f.precioUnitario} /> = <Cop v={ev.valor} /></dd></div>
             <div><dt>Referencia ({ref?.item})</dt><dd><Cop v={ref?.precio ?? 0} /> por {ref?.unidad}</dd></div>
             <div><dt>Recibido en terreno</dt><dd>{f.recibido ? <><span className="mono">{f.cantidadRecibida}</span> de <span className="mono">{f.cantidad}</span></> : "Sin constancia"}</dd></div>
+            {(giro.notaCredito > 0 || girado !== undefined) && (
+              <div><dt>{girado !== undefined ? "Girado" : "Se gira"}</dt><dd><Cop v={girado ?? giro.girar} />{(girado !== undefined ? ev.valor - girado : giro.notaCredito) > 0 && <> · nota crédito pendiente por <Cop v={girado !== undefined ? ev.valor - girado : giro.notaCredito} /></>}</dd></div>
+            )}
             <div><dt>CUFE</dt><dd style={{ fontSize: 12, wordBreak: "break-all" }}><Copiable valor={f.cufe} de="CUFE" /></dd></div>
             <div><dt>Firmas para liberar</dt><dd>{firmasQueFaltan} · no quien cargó</dd></div>
           </dl>
