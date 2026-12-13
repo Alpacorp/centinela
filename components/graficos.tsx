@@ -57,7 +57,9 @@ function useGlobo() {
     "aria-label": `${d.titulo}. ${d.filas.map((f) => `${f.rotulo}: ${f.valor}`).join(". ")}`,
     tabIndex: enfocable ? 0 : -1,
     onPointerMove: (e: PointerEvent) => setG({ ...d, ...relativo(e.clientX, e.clientY) }),
-    onPointerLeave: () => setG(null),
+    // Con el dedo no hay cursor: el toque abre el globo y queda abierto hasta tocar otra parte (blur).
+    onPointerDown: (e: PointerEvent) => { if (e.pointerType !== "mouse") setG({ ...d, ...relativo(e.clientX, e.clientY) }); },
+    onPointerLeave: (e: PointerEvent) => { if (e.pointerType === "mouse") setG(null); },
     onFocus: (e: FocusEvent<Element>) => {
       const b = e.currentTarget.getBoundingClientRect();
       setG({ ...d, ...relativo(b.left + b.width / 2, b.top) });

@@ -171,13 +171,13 @@ export default function Inscripcion() {
                 </div>
                 <div className="veredicto-cifra"><Cop v={ev.limite} /><span className="sec">límite de contratación{tardio ? " · reducido por inscripción tardía" : ""}</span></div>
               </div>
-              <div className="tabla-caja"><div className="tabla-desliza" tabIndex={0} role="group" aria-label="Tabla: se desliza con las flechas si no cabe"><table className="tabla">
+              <div className="tabla-caja"><div className="tabla-desliza" tabIndex={0} role="group" aria-label="Tabla: se desliza con las flechas si no cabe"><table className="tabla tabla-apilable">
                 <caption className="solo-lector">Lo que dicen las fuentes, regla por regla</caption>
                 <thead><tr><th>Regla</th><th>Dato</th><th>Fuente</th><th>Resultado</th></tr></thead>
                 <tbody>
-                  <tr><td><strong>Registrada en el SECOP (requisito)</strong></td><td>{ev.cumpleRequisito ? "Tiene perfil de proveedor" : "Sin perfil de proveedor"}</td><td className="sec">SECOP</td><td>{ev.cumpleRequisito ? <Sem palabra="Cumple" /> : <span className="sem sem-rojo">No cumple</span>}</td></tr>
+                  <tr><td className="celda-titulo"><strong>Registrada en el SECOP (requisito)</strong></td><td data-titulo="Dato">{ev.cumpleRequisito ? "Tiene perfil de proveedor" : "Sin perfil de proveedor"}</td><td className="sec" data-titulo="Fuente">SECOP</td><td data-titulo="Resultado">{ev.cumpleRequisito ? <Sem palabra="Cumple" /> : <span className="sem sem-rojo">No cumple</span>}</td></tr>
                   {ev.reglas.map((r) => (
-                    <tr key={r.clave}><td><strong>{r.regla}</strong></td><td>{r.dato}</td><td className="sec">{r.fuente}</td><td>{r.revisar ? <Sem palabra="Revisar" /> : <Sem palabra="Sin alerta" />}</td></tr>
+                    <tr key={r.clave}><td className="celda-titulo"><strong>{r.regla}</strong></td><td data-titulo="Dato">{r.dato}</td><td className="sec" data-titulo="Fuente">{r.fuente}</td><td data-titulo="Resultado">{r.revisar ? <Sem palabra="Revisar" /> : <Sem palabra="Sin alerta" />}</td></tr>
                   ))}
                 </tbody>
               </table></div></div>

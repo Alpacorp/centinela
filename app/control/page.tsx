@@ -41,7 +41,7 @@ export default function Control() {
       acciones={<><Link href={inicio} className="btn btn-sec">Ver pendientes</Link><Link href="/publico" className="btn btn-sec">Ver tablero público</Link></>}>
       <Titular valor={retenido} frase="retenidos antes de pagarse"
         nota={<>En <span className="mono">{retenidas.length}</span> facturas en rojo que solo se liberan con dos firmas. Otras <span className="mono">{enRevision.length}</span> esperan revisión por <Cop v={suma(enRevision)} />.</>} />
-      <Panel titulo="Cómo va el fondo" nota="pasa el cursor por cada parte para ver la cifra" fuente="asignaciones aprobadas, entregas confirmadas y pagos registrados en Centinela">
+      <Panel titulo="Cómo va el fondo" nota="pasa el cursor o toca cada parte para ver la cifra" fuente="asignaciones aprobadas, entregas confirmadas y pagos registrados en Centinela">
         <FondoBarra filas={barras} disponible={c.disponible} />
       </Panel>
 

@@ -216,6 +216,17 @@ export function Armazon({ children, sinMenu, completa }: { children: ReactNode; 
     return () => clearTimeout(t);
   }, []);
   const plegar = () => setPlegado((v) => { localStorage.setItem("centinela-menu", v ? "abierto" : "plegado"); return !v; });
+  const hamburguesa = useRef<HTMLButtonElement>(null);
+  // Con el menú del celular abierto, la página de atrás no se desliza y Escape lo cierra desde cualquier parte.
+  useEffect(() => {
+    if (!menuAbierto) return;
+    document.documentElement.classList.add("menu-abierto");
+    const tecla = (e: globalThis.KeyboardEvent) => { if (e.key === "Escape") { setMenuAbierto(false); hamburguesa.current?.focus(); } };
+    document.addEventListener("keydown", tecla);
+    return () => { document.documentElement.classList.remove("menu-abierto"); document.removeEventListener("keydown", tecla); };
+  }, [menuAbierto]);
+  // Al cambiar de vista (también con el botón «atrás»), el menú se cierra.
+  useEffect(() => { const t = setTimeout(() => setMenuAbierto(false), 0); return () => clearTimeout(t); }, [ruta]);
   const nav = usuario ? NAV[usuario.rol] : [];
   const conUsuario = !!usuario && usuario.rol !== "publico";
   const conMenu = conUsuario && !sinMenu;
@@ -273,13 +284,12 @@ export function Armazon({ children, sinMenu, completa }: { children: ReactNode; 
           </button>
         </div>
         {/* En celular y tableta el menú se esconde tras un botón de hamburguesa y se despliega hacia abajo. */}
-        <button type="button" className="lateral-hamburguesa" aria-expanded={menuAbierto} aria-controls="menu-movil"
+        <button type="button" ref={hamburguesa} className="lateral-hamburguesa" aria-expanded={menuAbierto} aria-controls="menu-movil"
           aria-label={menuAbierto ? "Cerrar el menú" : "Abrir el menú"} onClick={() => setMenuAbierto((v) => !v)}>
           <Icono nombre={menuAbierto ? "cerrar" : "menu"} tam={22} />
         </button>
         <div id="menu-movil" className="lateral-menu" data-abierto={menuAbierto ? "" : undefined}
-          onClick={(e) => { if ((e.target as HTMLElement).closest("a, button")) setMenuAbierto(false); }}
-          onKeyDown={(e) => { if (e.key === "Escape") setMenuAbierto(false); }}>
+          onClick={(e) => { if ((e.target as HTMLElement).closest("a, button")) setMenuAbierto(false); }}>
         <nav className="lateral-nav lateral-emergencia" aria-label="La emergencia">
           <p className="lateral-grupo lateral-texto"><span className="pulso" aria-hidden="true" />Emergencia activa</p>
           {DE_LA_EMERGENCIA.map((x) => (

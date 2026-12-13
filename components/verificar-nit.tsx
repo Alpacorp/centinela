@@ -64,7 +64,7 @@ export function VerificarNit() {
             {semaforo ? <Sem palabra={semaforo} /> : <span className="sem sem-neutro">Verificación incompleta</span>}
             <span className="sec" style={{ marginLeft: "auto", fontSize: 12.5 }}>{v.creditos === 0 ? "De la caché: 0 créditos" : `Consulta nueva: ${v.creditos} créditos`}</span>
           </div>
-          <div className="tabla-caja"><div className="tabla-desliza" tabIndex={0} role="group" aria-label="Tabla: se desliza con las flechas si no cabe"><table className="tabla">
+          <div className="tabla-caja"><div className="tabla-desliza" tabIndex={0} role="group" aria-label="Tabla: se desliza con las flechas si no cabe"><table className="tabla tabla-apilable">
             <thead><tr><th>Regla</th><th>Dato</th><th>Fuente</th><th>Resultado</th></tr></thead>
             <tbody>
               {([
@@ -74,8 +74,8 @@ export function VerificarNit() {
                 ["sancionado", v.sanciones === null ? "Sin respuesta" : `${v.sanciones} sanciones`, "SECOP"],
               ] as const).map(([a, dato, fuente]) => (
                 <tr key={a}>
-                  <td><strong>{NOMBRES_ALERTA_PROVEEDOR[a]}</strong></td><td>{dato}</td><td className="sec">{fuente}</td>
-                  <td>{v.alertas[a] === null ? <span className="sem sem-neutro">Sin dato</span> : v.alertas[a] ? <Sem palabra="Revisar" /> : <Sem palabra="Sin alerta" />}</td>
+                  <td className="celda-titulo"><strong>{NOMBRES_ALERTA_PROVEEDOR[a]}</strong></td><td data-titulo="Dato">{dato}</td><td className="sec" data-titulo="Fuente">{fuente}</td>
+                  <td data-titulo="Resultado">{v.alertas[a] === null ? <span className="sem sem-neutro">Sin dato</span> : v.alertas[a] ? <Sem palabra="Revisar" /> : <Sem palabra="Sin alerta" />}</td>
                 </tr>
               ))}
             </tbody>

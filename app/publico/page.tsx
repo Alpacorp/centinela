@@ -93,7 +93,7 @@ export default function Publico() {
 
         <Titular valor={retenido} frase="retenidos antes de pagarse"
           nota={<>En <span className="mono">{retenidas}</span> facturas que una regla marcó en rojo. Ninguna se paga hasta que dos personas distintas las revisen y firmen.</>} />
-        <Panel titulo="Cómo va el fondo" nota="pasa el cursor por cada parte para ver la cifra" fuente="las mismas asignaciones, entregas y pagos que ve el gobierno">
+        <Panel titulo="Cómo va el fondo" nota="pasa el cursor o toca cada parte para ver la cifra" fuente="las mismas asignaciones, entregas y pagos que ve el gobierno">
           <FondoBarra filas={barras} disponible={c.disponible} />
         </Panel>
 

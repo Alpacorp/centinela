@@ -180,7 +180,7 @@ export default function Simulacion() {
         <section className="panel">
           <div className="panel-cabeza">
             <h2>Presupuesto, asignado y facturado</h2>
-            <span className="sec" style={{ fontSize: 12 }}>pasa el cursor por un día para ver sus cifras</span>
+            <span className="sec" style={{ fontSize: 12 }}>pasa el cursor o toca un día para ver sus cifras</span>
           </div>
           <LibroEnElTiempo linea={linea} hasta={i} />
         </section>
