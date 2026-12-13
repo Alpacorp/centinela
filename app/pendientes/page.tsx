@@ -28,7 +28,7 @@ export default function Pendientes() {
       ) : (
         <TablaDatos filas={solas} clave={(f) => f.id} rotulo="Pasaron solas a pago" vacio="Ninguna factura ha pasado sola a pago." columnas={[
           { id: "id", titulo: "Factura", ancho: 96, orden: (f) => f.id, celda: (f) => <Link className="ficha" href={`/facturas/${f.id}`}>{f.id}</Link> },
-          { id: "proveedor", titulo: "Proveedor", orden: (f) => nombreProveedor(f.proveedor), celda: (f) => <strong>{nombreProveedor(f.proveedor)}</strong> },
+          { id: "proveedor", titulo: "Proveedor", movil: "titulo", orden: (f) => nombreProveedor(f.proveedor), celda: (f) => <strong>{nombreProveedor(f.proveedor)}</strong> },
           { id: "rubro", titulo: "Rubro", orden: (f) => f.rubro, celda: (f) => f.rubro },
           { id: "valor", titulo: "Valor", num: true, ancho: 150, orden: (f) => f.evaluacion.valor, celda: (f) => <Cop v={f.evaluacion.valor} /> },
           { id: "estado", titulo: "Estado", ancho: 200, celda: () => <><Sem palabra="Para pago" /> <span className="sec">puntaje 0</span></> },

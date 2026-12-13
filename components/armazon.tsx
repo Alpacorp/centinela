@@ -1,0 +1,221 @@
+"use client";
+// Armazón de la plataforma: encabezado, menú del rol y la página con su título.
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
+import type { Rol } from "@/lib/reglas";
+import { INICIO_ROL, NOMBRE_ROL, USUARIOS, useDemo } from "@/lib/demo/estado";
+import { CORTE_DEMO } from "@/lib/demo/datos";
+import { cuantosPendientes } from "@/lib/demo/resumen";
+import { Icono, Logo } from "./iconos";
+
+interface Enlace { href: string; texto: string; icono: string }
+
+const GOBIERNO = (pendientes: string): Enlace[] => [
+  { href: pendientes, texto: "Pendientes", icono: "bandeja" },
+  { href: "/control", texto: "Control del gasto", icono: "control" },
+  { href: "/presupuesto", texto: "Presupuesto", icono: "presupuesto" },
+  { href: "/asignaciones", texto: "Asignaciones", icono: "asignaciones" },
+  { href: "/facturas", texto: "Facturas", icono: "facturas" },
+  { href: "/proveedores", texto: "Proveedores", icono: "proveedores" },
+];
+
+const NAV: Record<Rol, Enlace[]> = {
+  coordinadora: GOBIERNO("/coordinadora"),
+  control_interno: GOBIERNO("/pendientes"),
+  pagos: [
+    { href: "/pagos", texto: "Pendientes", icono: "bandeja" },
+    { href: "/control", texto: "Control del gasto", icono: "control" },
+    { href: "/presupuesto", texto: "Presupuesto", icono: "presupuesto" },
+    { href: "/facturas", texto: "Facturas", icono: "facturas" },
+  ],
+  operador: [{ href: "/presupuesto", texto: "Presupuesto", icono: "presupuesto" }],
+  contratista: [{ href: "/contratista", texto: "Mis facturas", icono: "facturas" }],
+  revisor: [{ href: "/revisor", texto: "Mis entregas", icono: "entregas" }],
+  publico: [],
+};
+
+function DondeSeGuarda({ corrida }: { corrida: string | null }) {
+  const { guardadoEn, pendientes } = useDemo();
+  if (guardadoEn === "cargando" || !corrida) return null;
+  const donde = guardadoEn === "supabase" ? (pendientes > 0 ? `guardando en la base de datos (${pendientes})` : "guardada en la base de datos") : "guardada en este navegador";
+  return (
+    <span className="tope-dato" title={`Corrida ${corrida}: tus decisiones quedan ${donde}. «Reiniciar la demo», en la portada, abre una corrida nueva.`}>
+      Demo <span className="mono">{corrida.slice(0, 8)}</span> · {donde}
+    </span>
+  );
+}
+
+const iniciales = (nombre: string) => nombre.split(/[^A-Za-zÁÉÍÓÚÑáéíóúñ0-9]+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join("").toUpperCase();
+
+/** Armazón de la plataforma: encabezado fijo, menú lateral del rol y el contenido. */
+export function Armazon({ children, sinMenu }: { children: ReactNode; sinMenu?: boolean }) {
+  const { usuario, entrarComo, aviso, datos, guardado, corrida, listo } = useDemo();
+  const ruta = usePathname();
+  const router = useRouter();
+  const [plegado, setPlegado] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setPlegado(localStorage.getItem("centinela-menu") === "plegado"), 0);
+    return () => clearTimeout(t);
+  }, []);
+  const plegar = () => setPlegado((v) => { localStorage.setItem("centinela-menu", v ? "abierto" : "plegado"); return !v; });
+  const nav = usuario ? NAV[usuario.rol] : [];
+  const conUsuario = !!usuario && usuario.rol !== "publico";
+  const conMenu = conUsuario && !sinMenu;
+  const mismoRol = usuario ? USUARIOS.filter((u) => u.rol === usuario.rol) : [];
+  const n = cuantosPendientes(usuario?.rol, datos, guardado, usuario?.id);
+  const inicio = usuario ? INICIO_ROL[usuario.rol] : "/";
+  const activa = (href: string) => ruta === href || ruta.startsWith(href + "/");
+  return (
+    <div className="app" data-plegado={plegado ? "" : undefined} data-sin-menu={conMenu ? undefined : ""}>
+      <a className="saltar" href="#contenido">Saltar al contenido</a>
+      <header className="tope">
+        <Link href="/" className="tope-marca" aria-label="Centinela, inicio">
+          <Logo tam={30} />
+          <span><span className="marca">CENTINELA</span><span className="tope-lema">Control del gasto de emergencia</span></span>
+        </Link>
+        <span className="tope-caso">Sismo del Eje Cafetero</span>
+        <div className="tope-der">
+          <span className="tope-dato">Corte <span className="mono">{CORTE_DEMO}</span></span>
+          <DondeSeGuarda corrida={listo ? corrida : null} />
+          {conUsuario ? (
+            <div className="usuario">
+              <span className="avatar" aria-hidden="true">{iniciales(usuario!.nombre)}</span>
+              <span className="usuario-datos">
+                {mismoRol.length > 1 ? (
+                  <select aria-label="Persona del rol" value={usuario!.id} onChange={(e) => entrarComo(e.target.value)}>
+                    {mismoRol.map((u) => <option key={u.id} value={u.id}>{u.nombre}</option>)}
+                  </select>
+                ) : (
+                  <strong>{usuario!.nombre}</strong>
+                )}
+                <span className="usuario-rol">{NOMBRE_ROL[usuario!.rol]}</span>
+              </span>
+            </div>
+          ) : (
+            <span className="usuario-rol">{ruta === "/publico" ? "Portal ciudadano · sin registro" : "Demostración · datos ficticios"}</span>
+          )}
+        </div>
+      </header>
+      {conMenu && (
+        <aside className="lateral" aria-label="Menú lateral">
+          <div className="lateral-cabeza">
+            <span className="lateral-texto">Fondo de la emergencia</span>
+            <button type="button" className="lateral-plegar" aria-label={plegado ? "Desplegar menú" : "Plegar menú"} aria-expanded={!plegado} onClick={plegar}>
+              <Icono nombre="plegar" tam={16} />
+            </button>
+          </div>
+          <nav className="lateral-nav" aria-label="Principal">
+            {nav.map((x) => (
+              <Link key={x.href} href={x.href} className="lateral-item" title={x.texto} aria-current={activa(x.href) ? "page" : undefined}>
+                <Icono nombre={x.icono} />
+                <span className="lateral-texto">{x.texto}</span>
+                {x.href === inicio && n !== null && n > 0 && <span className="conteo conteo-fuerte">{n}</span>}
+              </Link>
+            ))}
+          </nav>
+          <div className="lateral-pie">
+            <Link href="/publico" className="lateral-item" title="Tablero público" aria-current={activa("/publico") ? "page" : undefined}>
+              <Icono nombre="publico" /><span className="lateral-texto">Tablero público</span>
+            </Link>
+            <Link href="/simulacion" className="lateral-item" title="Simulación de la emergencia">
+              <Icono nombre="simulacion" /><span className="lateral-texto">Simulación</span>
+            </Link>
+            <button type="button" className="lateral-item" title="Cambiar de rol" onClick={() => { entrarComo(null); router.push("/"); }}>
+              <Icono nombre="salir" /><span className="lateral-texto">Cambiar de rol</span>
+            </button>
+          </div>
+        </aside>
+      )}
+      <div className="cuerpo">
+        {aviso && <div className="aviso aviso-tope" role="status">{aviso}</div>}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** Recorrido guiado de la primera entrada de cada rol (docs/06-diseno.md). */
+const RECORRIDOS: Partial<Record<Rol, string[]>> = {
+  control_interno: [
+    "Esta es tu bandeja. Lo rojo va primero.",
+    "Abre una alerta para ver por qué salió.",
+    "Decide: aprobar con nota, pedir soporte o rechazar. Todo queda registrado.",
+  ],
+  coordinadora: [
+    "Aquí salen primero los rubros en alerta o bloqueados.",
+    "Crea una asignación: Centinela revisa el tope, el proveedor y la fuente antes de comprometer.",
+    "Las asignaciones a un proveedor en rojo las decide control interno, no tú.",
+  ],
+  pagos: [
+    "Primero, las liberaciones que esperan tu segunda firma.",
+    "Después, lo que pasó las reglas y está para pago.",
+    "Registra el pago: queda en el historial y cambia el tablero público.",
+  ],
+  contratista: [
+    "Carga tu factura con su CUFE.",
+    "Mira en qué va cada una y por qué.",
+    "Si queda retenida, aquí ves qué soporte falta.",
+  ],
+  revisor: [
+    "Estas son las entregas que esperan tu confirmación.",
+    "Escribe la cantidad que llegó de verdad.",
+    "Si llegó menos, deja la observación: la factura pasa a revisión.",
+  ],
+};
+
+function Recorrido({ rol }: { rol: Rol }) {
+  const pasos = RECORRIDOS[rol];
+  const clave = `centinela-recorrido-${rol}`;
+  const [abierto, setAbierto] = useState<boolean | null>(null);
+  useEffect(() => {
+    const t = setTimeout(() => setAbierto(localStorage.getItem(clave) !== "visto"), 0);
+    return () => clearTimeout(t);
+  }, [clave]);
+  if (!pasos || abierto === null) return null;
+  if (!abierto) return <p style={{ margin: 0, fontSize: 12 }}><button className="enlace" onClick={() => setAbierto(true)}>Ver el recorrido de este rol</button></p>;
+  return (
+    <aside className="recorrido" aria-label="Recorrido guiado">
+      <div className="panel-cabeza">
+        <h2>Recorrido · {NOMBRE_ROL[rol]}</h2>
+        <button className="enlace" onClick={() => { localStorage.setItem(clave, "visto"); setAbierto(false); }}>Entendido, cerrar</button>
+      </div>
+      <ol>{pasos.map((p) => <li key={p}>{p}</li>)}</ol>
+    </aside>
+  );
+}
+
+export function Pagina({ titulo, sub, roles, acciones, children }: {
+  titulo: ReactNode; sub?: ReactNode; roles?: Rol[]; acciones?: ReactNode; folio?: string; children: ReactNode;
+}) {
+  const { usuario, listo } = useDemo();
+  const ruta = usePathname();
+  const permitido = !roles || (usuario && roles.includes(usuario.rol));
+  return (
+    <Armazon>
+      <main className="contenido pila" id="contenido">
+        <div className="cabeza">
+          <div>
+            <h1>{titulo}</h1>
+            {sub && <div className="sec cabeza-sub">{sub}</div>}
+          </div>
+          {acciones && <div className="cabeza-acciones">{acciones}</div>}
+        </div>
+        {!listo ? (
+          <p className="sec">Cargando…</p>
+        ) : permitido ? (
+          <>
+            {usuario && ruta === INICIO_ROL[usuario.rol] && <Recorrido key={usuario.rol} rol={usuario.rol} />}
+            {children}
+            <p className="pie-pagina">Cifras en pesos colombianos (COP). Datos de demostración, ficticios.</p>
+          </>
+        ) : (
+          <div className="aviso">
+            Esta pantalla es de {roles!.map((r) => NOMBRE_ROL[r]).join(" o ")}.{" "}
+            {usuario ? <Link href={INICIO_ROL[usuario.rol]}>Ir a tu inicio</Link> : <Link href="/">Elige un rol en la portada</Link>}
+          </div>
+        )}
+      </main>
+    </Armazon>
+  );
+}

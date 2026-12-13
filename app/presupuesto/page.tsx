@@ -12,7 +12,7 @@ export default function Presupuesto() {
       roles={["coordinadora", "control_interno", "pagos", "operador"]}>
       <div className="tabla-caja"><div className="tabla-desliza"><table className="tabla">
         <thead>
-          <tr><th>Rubro</th><th className="num">%</th><th className="num">Tope</th><th className="num">Comprometido</th><th className="num">Saldo</th><th className="num">Facturado</th><th className="num">Para pago</th><th className="num">En revisión o retenido</th><th>Uso del tope</th><th>Estado</th></tr>
+          <tr><th>Rubro</th><th className="num">%</th><th className="num">Tope</th><th className="num">Comprometido</th><th className="num">Saldo</th><th className="num">Facturado</th><th className="num">Pagado</th><th className="num">Para pago</th><th className="num">En revisión o retenido</th><th>Uso del tope</th><th>Estado</th></tr>
         </thead>
         <tbody>
           {filas.map((r) => {
@@ -26,6 +26,7 @@ export default function Presupuesto() {
                 <td className="num"><Cop v={r.comprometido} /></td>
                 <td className="num"><Cop v={r.saldo} /></td>
                 <td className="num"><Cop v={r.facturado} /></td>
+                <td className="num"><Cop v={r.pagado} /></td>
                 <td className="num"><Cop v={r.paraPago} /></td>
                 <td className="num"><Cop v={r.revisionORetenido} /></td>
                 <td style={{ verticalAlign: "middle" }}>
@@ -43,13 +44,13 @@ export default function Presupuesto() {
           <tr>
             <td>Total</td><td className="num"><Porcentaje bp={total.porcentajeVigenteBp} /></td>
             <td className="num"><Cop v={total.tope} /></td><td className="num"><Cop v={total.comprometido} /></td><td className="num"><Cop v={total.saldo} /></td>
-            <td className="num"><Cop v={total.facturado} /></td><td className="num"><Cop v={total.paraPago} /></td><td className="num"><Cop v={total.revisionORetenido} /></td><td></td><td></td>
+            <td className="num"><Cop v={total.facturado} /></td><td className="num"><Cop v={total.pagado} /></td><td className="num"><Cop v={total.paraPago} /></td><td className="num"><Cop v={total.revisionORetenido} /></td><td></td><td></td>
           </tr>
         </tfoot>
       </table></div></div>
       <p className="sec" style={{ fontSize: 12, marginTop: -8 }}>
         Tope = porcentaje vigente × presupuesto libre + aportes con destino al rubro. En alerta desde el {parametros.alerta_bp / 100} % del tope.
-        Comprometido = asignaciones Aprobadas y En revisión.
+        Comprometido = asignaciones Aprobadas y En revisión. Facturado no incluye lo rechazado.
       </p>
 
       <section>

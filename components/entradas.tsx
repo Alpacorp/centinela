@@ -1,17 +1,17 @@
 "use client";
-// Entradas por rol, como índice numerado. La usan la portada y el final de la simulación.
+// Entradas por rol, como tarjetas. Las usan la portada y el final de la simulación.
 import { useRouter } from "next/navigation";
 import { INICIO_ROL, USUARIOS, useDemo } from "@/lib/demo/estado";
 import { cuantosPendientes } from "@/lib/demo/resumen";
 import { Icono } from "./iconos";
 
-const ENTRADAS: { id: string; texto: string; que: string }[] = [
-  { id: "coord-1", texto: "Entrar como coordinadora", que: "Topes por rubro, fuentes y asignaciones" },
-  { id: "contratista-P06", texto: "Entrar como contratista", que: "Cargar factura y ver en qué va" },
-  { id: "revisor-1", texto: "Entrar como revisor", que: "Confirmar la entrega en terreno" },
-  { id: "ci-1", texto: "Entrar como control interno", que: "Bandeja de alertas y vía urgente" },
-  { id: "pagos-1", texto: "Entrar como pagos", que: "Pagar lo que pasó y segunda firma" },
-  { id: "publico", texto: "Ver tablero público", que: "Las mismas cifras, sin datos personales y sin entrar" },
+const ENTRADAS: { id: string; rol: string; que: string; icono: string }[] = [
+  { id: "coord-1", rol: "Coordinadora", que: "Reparte el fondo: topes por rubro, fuentes y asignaciones a proveedores.", icono: "asignaciones" },
+  { id: "contratista-P06", rol: "Contratista", que: "Carga su factura y ve en qué paso va, y por qué si está frenada.", icono: "facturas" },
+  { id: "revisor-1", rol: "Revisor en terreno", que: "Confirma desde el celular cuánto llegó de verdad.", icono: "entregas" },
+  { id: "ci-1", rol: "Control interno", que: "Decide sobre cada alerta: aprobar, pedir soporte, rechazar o vía urgente.", icono: "control" },
+  { id: "pagos-1", rol: "Pagos", que: "Pone la segunda firma y registra el pago de lo que pasó.", icono: "pago" },
+  { id: "publico", rol: "Ciudadanía", que: "Ve las mismas cifras del gobierno, sin registro y sin datos personales.", icono: "publico" },
 ];
 
 export function useEntrar() {
@@ -27,16 +27,19 @@ export function EntradasPorRol({ conPendientes = false }: { conPendientes?: bool
   const { datos, guardado, listo } = useDemo();
   const entrar = useEntrar();
   return (
-    <div>
-      {ENTRADAS.map((e, i) => {
+    <div className="entradas">
+      {ENTRADAS.map((e) => {
         const u = USUARIOS.find((x) => x.id === e.id);
         const n = conPendientes && listo && u ? cuantosPendientes(u.rol, datos, guardado, u.id) : null;
         return (
           <button key={e.id} className="entrada" onClick={() => entrar(e.id)}>
-            <span className="mono sec">{String(i + 1).padStart(2, "0")}</span>
-            <strong>{e.texto}</strong>
-            <span className="sec">{e.que}{n !== null && <> · <span className="mono" style={{ color: "var(--tinta)" }}>{n}</span> pendientes hoy</>}</span>
-            <Icono nombre="flecha" tam={16} />
+            <span className="entrada-icono"><Icono nombre={e.icono} tam={20} /></span>
+            <span className="entrada-texto">
+              <strong>{e.rol}</strong>
+              <span className="sec">{e.que}</span>
+              {n !== null && n > 0 && <span className="entrada-pendientes"><span className="mono">{n}</span> pendientes hoy</span>}
+            </span>
+            <span className="entrada-ir">{e.id === "publico" ? "Ver tablero" : "Entrar"}<Icono nombre="flecha" tam={14} /></span>
           </button>
         );
       })}

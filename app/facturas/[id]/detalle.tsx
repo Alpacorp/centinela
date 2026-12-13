@@ -3,12 +3,14 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { Cop, Pagina, Panel, Sello, Sem } from "@/components/ui";
-import { USUARIOS, useDemo, type AccionFactura } from "@/lib/demo/estado";
+import { useDemo, type AccionFactura } from "@/lib/demo/estado";
+import { nombreDeUsuario } from "@/lib/demo/usuarios";
+import { Icono } from "@/components/iconos";
 import { motivosFactura } from "@/lib/demo/explicar";
 import { item, nombreProveedor, parametros } from "@/lib/demo/datos";
 import { marcaViaUrgente, venceViaUrgente } from "@/lib/reglas";
 
-const nombreUsuario = (id: string) => USUARIOS.find((u) => u.id === id)?.nombre ?? id;
+const nombreUsuario = (id: string) => nombreDeUsuario(id, nombreProveedor);
 
 export default function Detalle() {
   const { id } = useParams<{ id: string }>();
@@ -36,27 +38,27 @@ export default function Detalle() {
 
   const rol = usuario?.rol;
   const ci = rol === "control_interno";
-  const acciones: { texto: string; accion: AccionFactura; ok: string; primaria?: boolean }[] = [];
+  const acciones: { texto: string; accion: AccionFactura; ok: string; efecto: string; primaria?: boolean }[] = [];
   if (ci && v && !v.resultado) {
-    acciones.push({ texto: "Confirmar vía urgente", accion: { tipo: "revisar_via_urgente", resultado: "confirmada", nota }, ok: "Vía urgente confirmada.", primaria: true });
-    acciones.push({ texto: "Rechazar vía urgente", accion: { tipo: "revisar_via_urgente", resultado: "rechazada", nota }, ok: "Vía urgente rechazada." });
+    acciones.push({ texto: "Confirmar vía urgente", accion: { tipo: "revisar_via_urgente", resultado: "confirmada", nota }, ok: "Vía urgente confirmada.", efecto: "Das por buena la urgencia: el pago sigue su curso y la alerta queda en el historial.", primaria: true });
+    acciones.push({ texto: "Rechazar vía urgente", accion: { tipo: "revisar_via_urgente", resultado: "rechazada", nota }, ok: "Vía urgente rechazada.", efecto: "La urgencia no se sostiene: si ya se pagó, queda pendiente de recobro." });
   }
   if (ci && f.flujo.estado === "En revisión") {
-    acciones.push({ texto: "Aprobar con nota", accion: { tipo: "aprobar", nota }, ok: "Aprobada: pasa a Para pago.", primaria: true });
-    acciones.push({ texto: "Pedir soporte o nota crédito", accion: { tipo: "soporte", nota }, ok: "Soporte pedido. Queda registrado." });
-    acciones.push({ texto: "Rechazar", accion: { tipo: "rechazar", nota }, ok: "Rechazada: no consume cupo." });
+    acciones.push({ texto: "Aprobar con nota", accion: { tipo: "aprobar", nota }, ok: "Aprobada: pasa a Para pago.", efecto: "La alerta queda explicada con tu nota y la factura pasa a Para pago.", primaria: true });
+    acciones.push({ texto: "Pedir soporte o nota crédito", accion: { tipo: "soporte", nota }, ok: "Soporte pedido. Queda registrado.", efecto: "Le pides al contratista el documento que falta. La factura no avanza mientras tanto." });
+    acciones.push({ texto: "Rechazar", accion: { tipo: "rechazar", nota }, ok: "Rechazada: no consume cupo.", efecto: "La factura no se paga y deja de contar contra lo asignado al proveedor." });
   }
   if (ci && f.flujo.estado === "Retenida") {
-    if (!firma1) acciones.push({ texto: "Liberar (firma 1 de 2)", accion: { tipo: "firmar_liberacion", justificacion: nota }, ok: "Firma 1 lista. Falta la de pagos.", primaria: true });
-    acciones.push({ texto: "Pedir soporte o nota crédito", accion: { tipo: "soporte", nota }, ok: "Soporte pedido. Queda registrado." });
-    acciones.push({ texto: "Rechazar", accion: { tipo: "rechazar", nota }, ok: "Rechazada: no consume cupo." });
-    if (!v) acciones.push({ texto: `Es vital: vía urgente (${parametros.via_urgente_horas} h)`, accion: { tipo: "via_urgente", justificacion: nota }, ok: "Vía urgente activada: pasa a Para pago y otra persona de control interno la revisa." });
+    if (!firma1) acciones.push({ texto: "Liberar (firma 1 de 2)", accion: { tipo: "firmar_liberacion", justificacion: nota }, ok: "Firma 1 lista. Falta la de pagos.", efecto: "Pones la primera firma con tu justificación. Sigue retenida hasta que Pagos ponga la segunda.", primaria: true });
+    acciones.push({ texto: "Pedir soporte o nota crédito", accion: { tipo: "soporte", nota }, ok: "Soporte pedido. Queda registrado.", efecto: "Le pides al contratista el documento que falta. La factura no avanza mientras tanto." });
+    acciones.push({ texto: "Rechazar", accion: { tipo: "rechazar", nota }, ok: "Rechazada: no consume cupo.", efecto: "La factura no se paga y deja de contar contra lo asignado al proveedor." });
+    if (!v) acciones.push({ texto: `Es vital: vía urgente (${parametros.via_urgente_horas} h)`, accion: { tipo: "via_urgente", justificacion: nota }, ok: "Vía urgente activada: pasa a Para pago y otra persona de control interno la revisa.", efecto: `Solo si es vital: se paga ya, la justificación se publica y otra persona de control interno debe revisarla en ${parametros.via_urgente_horas} horas.` });
   }
   if (rol === "pagos" && firma1 && f.flujo.estado === "Retenida") {
-    acciones.push({ texto: "Liberar (firma 2 de 2)", accion: { tipo: "firmar_liberacion", justificacion: firma1.justificacion }, ok: "Liberada con dos firmas: pasa a Para pago.", primaria: true });
+    acciones.push({ texto: "Liberar (firma 2 de 2)", accion: { tipo: "firmar_liberacion", justificacion: firma1.justificacion }, ok: "Liberada con dos firmas: pasa a Para pago.", efecto: "Es la segunda firma: la factura sale de Retenida y pasa a Para pago.", primaria: true });
   }
   if (rol === "pagos" && f.flujo.estado === "Para pago") {
-    acciones.push({ texto: "Registrar pago", accion: { tipo: "pagar" }, ok: "Pago registrado.", primaria: true });
+    acciones.push({ texto: "Registrar pago", accion: { tipo: "pagar" }, ok: "Pago registrado.", efecto: "Registra el giro: suma a lo pagado y cambia el tablero público.", primaria: true });
   }
   const pideNota = acciones.some((a) => a.accion.tipo !== "pagar" && !(a.accion.tipo === "firmar_liberacion" && rol === "pagos"));
 
@@ -75,12 +77,47 @@ export default function Detalle() {
     { texto: "Resultado del giro", resultado: f.flujo.estado, tono: f.flujo.estado === "Retenida" ? "rojo" : f.flujo.estado === "En revisión" ? "ambar" : undefined },
   ];
 
+  // Etapas de la factura, de la carga al pago, y a quién le toca ahora.
+  const est = f.flujo.estado;
+  const decidida = est === "Para pago" || est === "Pagada";
+  type EstadoEtapa = "hecha" | "actual" | "alerta" | "frenada" | "pendiente";
+  const etapas: { nombre: string; detalle: string; estado: EstadoEtapa }[] = [
+    { nombre: "Cargada", detalle: f.fecha, estado: "hecha" },
+    { nombre: "DIAN", detalle: ev.alertas.noExisteDian ? "No existe" : "Existe", estado: ev.alertas.noExisteDian ? "frenada" : "hecha" },
+    { nombre: "Reglas", detalle: `Puntaje ${ev.puntaje}`, estado: ev.semaforo === "Rojo" ? "frenada" : ev.semaforo === "Ámbar" ? "alerta" : "hecha" },
+    { nombre: "Entrega", detalle: !f.recibido ? "Sin constancia" : ev.alertas.entregaParcial ? "Parcial" : "Completa", estado: !f.recibido || ev.alertas.entregaParcial ? "alerta" : "hecha" },
+    { nombre: "Decisión", detalle: est === "Rechazada" ? "Rechazada" : decidida ? (ev.puntaje === 0 ? "Pasó sola" : "Liberada") : est === "Retenida" ? (firma1 ? "1 de 2 firmas" : "0 de 2 firmas") : "En revisión",
+      estado: est === "Rechazada" ? "frenada" : decidida ? "hecha" : "actual" },
+    { nombre: "Pago", detalle: est === "Pagada" ? "Pagada" : est === "Para pago" ? "Por pagar" : "—", estado: est === "Pagada" ? "hecha" : est === "Para pago" ? "actual" : "pendiente" },
+  ];
+  const leToca = est === "Retenida" ? (firma1 ? "Pagos, con la segunda firma" : "control interno, con la primera firma")
+    : est === "En revisión" ? "control interno" : est === "Para pago" ? "Pagos, para registrar el giro" : null;
+
   return (
     <Pagina folio={`folio ${f.id}`}
       titulo={<>Expediente {f.id} <Sem palabra={ev.semaforo} puntaje={ev.puntaje} /></>}
       sub={<>{nombreProveedor(f.proveedor)} · <span className="mono">{f.numero}</span> · {f.fecha} · {f.rubro} · {f.municipio} · {f.entidad}</>}
-      acciones={<Link className="accion" href={rol === "pagos" ? "/pagos" : rol === "control_interno" ? "/pendientes" : "/facturas"}>‹ Volver a {rol === "pagos" || rol === "control_interno" ? "pendientes" : "facturas"}</Link>}
+      acciones={<Link className="btn btn-sec" href={rol === "pagos" ? "/pagos" : rol === "control_interno" ? "/pendientes" : "/facturas"}><Icono nombre="atras" tam={16} />Volver a {rol === "pagos" || rol === "control_interno" ? "pendientes" : "facturas"}</Link>}
     >
+      <ol className="etapas" aria-label="Etapas de la factura">
+        {etapas.map((e, i) => (
+          <li key={e.nombre} data-estado={e.estado} aria-current={e.estado === "actual" ? "step" : undefined}>
+            <span className="punto">{e.estado === "hecha" ? <Icono nombre="listo" tam={14} /> : i + 1}</span>
+            <strong>{e.nombre}</strong>
+            <span>{e.detalle}</span>
+          </li>
+        ))}
+      </ol>
+      <div className={`turno ${acciones.length > 0 ? "turno-tuyo" : ""}`} role="status">
+        <Icono nombre={leToca ? "reloj" : "listo"} tam={20} />
+        <div>
+          <strong>{acciones.length > 0 ? "Es tu turno" : leToca ? `Le toca a ${leToca}` : est === "Pagada" ? "Factura pagada" : "Factura rechazada"}</strong>
+          <span>
+            {acciones.length > 0 ? "Revisa el hallazgo y decide abajo. Tu decisión queda en el historial con tu nombre."
+              : leToca ? "No tienes acciones en esta factura con tu rol." : "Ya no hay nada que decidir. El historial queda abajo."}
+          </span>
+        </div>
+      </div>
       <div className="columnas">
         <Panel titulo="Hallazgo" style={{ flex: "3 1 520px" }} nota={<>{v && <span className="marca-urgente">{marcaViaUrgente(f.flujo)}</span>} <Sello palabra={f.flujo.estado} /></>}>
           <p style={{ margin: "0 0 8px", fontSize: 18, fontWeight: 600 }}>{principal ? principal.dato : "Sin alertas: pasó sola a pago."}</p>
@@ -133,8 +170,7 @@ export default function Detalle() {
         {firma1 && <div className="aviso">Firma 1 de 2 de {nombreUsuario(firma1.revisa)}: «{firma1.justificacion}». Falta la firma de pagos.</div>}
         {acciones.length === 0 ? (
           <p className="sec" style={{ margin: 0 }}>
-            {usuario ? `No hay acciones para ${usuario.nombre} en esta factura.` : "Entra con un rol para actuar."}
-            {f.flujo.estado === "Para pago" && rol !== "pagos" && " La paga el rol Pagos."}
+            {!usuario ? "Entra con un rol para actuar." : leToca ? `Ahora le toca a ${leToca}.` : "Esta factura ya no admite decisiones."}
           </p>
         ) : (
           <>
@@ -148,6 +184,9 @@ export default function Detalle() {
                 <button key={a.texto} className={`btn ${a.primaria ? "" : "btn-sec"}`} onClick={() => hacer(a.accion, a.ok)}>{a.texto}</button>
               ))}
             </div>
+            <dl className="efectos" aria-label="Qué hace cada opción">
+              {acciones.map((a) => <div key={a.texto}><dt>{a.texto}</dt><dd>{a.efecto}</dd></div>)}
+            </dl>
           </>
         )}
         {error && <div className="error" role="alert">{error}</div>}

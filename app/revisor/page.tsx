@@ -24,7 +24,7 @@ export default function Revisor() {
               <div className="sec" style={{ fontSize: 13 }}>{nombreProveedor(f.proveedor)} · factura <span className="mono">{f.id}</span> · esperado <span className="mono">{f.cantidad.toLocaleString("es-CO")}</span> {item(f.item)?.unidad}</div>
               <label className="campo">Cantidad recibida<input className="mono" inputMode="numeric" value={q} onChange={(e) => setCant({ ...cant, [f.id]: e.target.value.replace(/\D/g, "") })} style={{ fontSize: 18 }} /></label>
               {falta && <label className="campo">Observación (obligatoria si falta algo)<textarea rows={2} value={obs[f.id] ?? ""} onChange={(e) => setObs({ ...obs, [f.id]: e.target.value })} /></label>}
-              <p className="sec" style={{ fontSize: 12, margin: 0 }}>Foto con hora y GPS: se conecta en el bloque de la PWA.</p>
+              <p className="sec" style={{ fontSize: 12, margin: 0 }}>Foto con hora y ubicación: estará en la versión para celular.</p>
               <button className="btn" style={{ justifyContent: "center", padding: "10px" }} onClick={() => setMsg({ ...msg, [f.id]: confirmarEntrega(f.id, Number(q), obs[f.id] ?? "") })}>Confirmar entrega</button>
               {msg[f.id] && <div className="error">{msg[f.id]}</div>}
             </section>

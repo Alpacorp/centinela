@@ -116,7 +116,7 @@ export default function Publico() {
             {campo("Buscar proveedor, NIT o rubro")}
           </div>
           <TablaDatos filas={visibles} clave={(x) => x.clave} porPagina={10} rotulo="Contratos" vacio="Nada coincide con la búsqueda." columnas={[
-            { id: "proveedor", titulo: "Proveedor", orden: (x) => x.proveedor, celda: (x) => <><strong>{x.proveedor}</strong><div className="sec mono celda-sub">NIT {x.nit}</div></> },
+            { id: "proveedor", titulo: "Proveedor", movil: "titulo", orden: (x) => x.proveedor, celda: (x) => <><strong>{x.proveedor}</strong><div className="sec mono celda-sub">NIT {x.nit}</div></> },
             { id: "rubro", titulo: "Rubro", orden: (x) => x.rubro, celda: (x) => x.rubro },
             { id: "asignado", titulo: "Asignado", num: true, orden: (x) => x.asignado, celda: (x) => <Cop v={x.asignado} /> },
             { id: "facturado", titulo: "Facturado", num: true, orden: (x) => x.facturado, celda: (x) => <Cop v={x.facturado} /> },

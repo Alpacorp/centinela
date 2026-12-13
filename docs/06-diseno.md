@@ -25,10 +25,10 @@ Una interfaz se ve «hecha con IA» cuando todo queda con los valores por defect
 | Rojo | Texto `#C8102E` sobre `#FFE1E4` |
 | Ámbar | Texto `#8A5000` sobre `#FFE7A3` |
 | Verde | Texto `#086B35` sobre `#D5F2DF` |
-| Tipografía | Archivo para todo el texto: condensada y pesada en titulares y en la cifra protagonista, de ancho normal en el cuerpo. Spline Sans Mono para cifras, NIT, CUFE y códigos, con números tabulares y cero sin barra |
+| Tipografía | Montserrat para todo el texto: seminegra (peso 650) en titulares y en la cifra protagonista, con el espaciado algo cerrado, y normal en el cuerpo. No tiene versión condensada: los titulares se ajustan por tamaño. La negrita del cuerpo es seminegra (600), nunca negra: una pantalla de trabajo llena de letra pesada cansa. Spline Sans Mono para cifras, NIT, CUFE y códigos, con números tabulares y cero sin barra |
 | Formas | Esquinas de 8 px en tarjetas y tablas, 6 px en controles; píldoras redondas para estados y conteos. Una sombra leve (`0 1px 2px`) en tarjetas y tablas. Sin degradados ni vidrio |
 | Íconos | De línea, dibujados en el proyecto, solo donde nombran algo: el menú, el buscador, el orden de una columna y la flecha de una acción. Sin emojis |
-| Marca | Escudo amarillo con una «C» marino que hace de ojo vigía y un punto rojo, más la palabra CENTINELA en Archivo ancha. Es original: no copia el escudo nacional ni el de ninguna entidad. El mismo escudo es el favicon |
+| Marca | Escudo amarillo con una «C» marino que hace de ojo vigía y un punto rojo, más la palabra CENTINELA en Montserrat negrita, en mayúsculas espaciadas. Es original: no copia el escudo nacional ni el de ninguna entidad. El mismo escudo es el favicon |
 | Espaciado | Múltiplos de 4 px. Filas de tabla de unos 46 px: holgadas, sin desperdiciar pantalla |
 | Cifras | Pesos con punto de miles (COP 1.250.000), alineadas a la derecha |
 | Movimiento | Solo para cambios de estado, en 150 ms o menos. Se respeta el movimiento reducido |
@@ -49,10 +49,12 @@ Los roles y el flujo de las pantallas siguen el lienzo de Jean Pierre, [«Centin
 
 ### Portada de la demo
 
-- Una línea sobre qué es Centinela.
-- El caso del día como titular: la factura repetida que el motor retuvo («COP 34.000.000 que no se pagaron dos veces»), con los dos renglones del libro y un enlace que abre su expediente como control interno. Si ya no hay una repetida retenida, el titular es el total retenido.
+- Arriba, a la izquierda: qué es Centinela en una frase («Cada peso del fondo, revisado antes de pagarse»), los botones «Ver la emergencia en 20 segundos» y «Entrar con un rol», y tres cifras vivas (fondo disponible, retenido antes de pagarse y facturas revisadas).
+- A la derecha, el caso del día como titular: la factura repetida que el motor retuvo («COP 34.000.000 que no se pagaron dos veces»), con los dos renglones del libro y un enlace que abre su expediente como control interno. Si ya no hay una repetida retenida, el titular es el total retenido.
 - Botón «Simular la emergencia»: abre la simulación (ver abajo), que termina en la elección de rol.
-- Entradas por rol, como índice numerado: «Entrar como coordinadora», «como contratista», «como revisor», «como control interno», «como pagos» y «Ver tablero público». Un clic y el jurado está adentro, sin contraseña.
+- «El recorrido de un peso»: los seis controles en orden (proveedor, asignación, factura, entrega, decisión, pago y tablero), cada uno con su ícono, una frase, las fuentes que usa y una cifra viva de la demo. Es la parte didáctica: quien nunca vio la plataforma entiende qué revisa y con qué.
+- «Qué pasa según el semáforo»: verde, ámbar y rojo, con el rango de puntaje (sale de `parametros`), la consecuencia y cuántas facturas hay en cada nivel.
+- Entradas por rol, como tarjetas: cada una dice qué hace ese rol y cuántos pendientes tiene hoy. Un clic y el jurado está adentro, sin contraseña.
 - «Cómo probarlo en dos minutos», en 4 pasos.
 - «Reiniciar la demo».
 
@@ -88,14 +90,16 @@ Van dentro de una tarjeta, con encabezado en banda gris y solo reglas horizontal
 
 Las listas largas (facturas, proveedores, pendientes, trazabilidad y contratos del tablero público) se ordenan al pulsar el encabezado de la columna y se paginan; usan TanStack Table. Llegan en su orden por defecto (por riesgo en las bandejas) hasta que alguien pulsa un encabezado.
 
+En celular (760 px o menos) las tablas de `TablaDatos` no se deslizan de lado: cada fila pasa a ser una ficha, con la columna principal como título, cada dato con su rótulo y la acción al pie. El puntaje se rotula «Riesgo» y al pasar el cursor dice «70 de 100».
+
 ### Detalle de una alerta
 
 | Zona | Contenido |
 |---|---|
-| Arriba | Semáforo, puntaje y estado |
+| Arriba | Semáforo, puntaje y estado. Debajo, las seis etapas de la factura (cargada, DIAN, reglas, entrega, decisión, pago) con la actual resaltada, y un aviso de a quién le toca: «Es tu turno» o «Le toca a Pagos, con la segunda firma» |
 | Por qué | Cada regla que se disparó, con su dato y su fuente: «Precio unitario COP 17.400, referencia COP 12.000 (+45 %)» |
 | Evidencia | Factura en la DIAN (existe, emisor, total, eventos), entrega en terreno y asignación |
-| Acciones | Aprobar con nota, pedir soporte o nota crédito, rechazar. Liberar una factura en rojo pide una segunda firma |
+| Acciones | Aprobar con nota, pedir soporte o nota crédito, rechazar. Liberar una factura en rojo pide una segunda firma. Bajo los botones, una línea por opción dice qué pasa si se elige |
 | Historial | Quién hizo qué y cuándo. No se puede editar |
 
 ### Rubros
@@ -118,6 +122,7 @@ Es una tabla, no un mosaico de tarjetas. Columnas: tope, comprometido, saldo, fa
 - Ficha con el semáforo, cada alerta y el dato que la explica.
 - Fuente y fecha de cada dato («RUES, consultado el 12 dic 2026»).
 - Botón «Refrescar», con su costo en créditos.
+- En la lista de proveedores, el panel «Verificar un NIT real en fuentes oficiales»: consulta RUES y SECOP por medio de Croma y muestra, regla por regla, el dato, la fuente y si hay que revisar. Lo que una fuente no respondió sale como «Sin dato», nunca en verde. Los NIT de la demo (999…) no se consultan.
 
 ### Contratista
 
@@ -146,7 +151,7 @@ Ejemplo, para control interno:
 ## Herramientas
 
 - Referencias: Mobbin (pantallas de productos reales), Are.na y Godly. Busquen software contable y periodismo de datos, no plantillas de tableros.
-- Fuentes: Archivo y Spline Sans Mono en Google Fonts.
+- Fuentes: Montserrat y Spline Sans Mono en Google Fonts.
 - Componentes: Tailwind con los valores de arriba en el `tailwind.config`. Si se usa shadcn/ui, se cambian color, tipografía y radio en la primera hora.
 
 ## Lista de revisión antes de grabar

@@ -83,7 +83,7 @@ export default function Control() {
         </div>
         <TablaDatos filas={filas} clave={(f) => f.id} porPagina={10} rotulo="Trazabilidad de gastos" vacio="Nada coincide con la búsqueda." columnas={[
           { id: "gasto", titulo: "Gasto", ancho: 170, orden: (f) => f.id, celda: (f) => <><Link href={`/facturas/${f.id}`} className="ficha">{f.id}</Link> <span className="sec mono celda-sub">{f.numero}</span></> },
-          { id: "proveedor", titulo: "Proveedor", orden: (f) => nombreProveedor(f.proveedor), celda: (f) => <><strong>{nombreProveedor(f.proveedor)}</strong><div className="sec celda-sub">{f.rubro}</div></> },
+          { id: "proveedor", titulo: "Proveedor", movil: "titulo", orden: (f) => nombreProveedor(f.proveedor), celda: (f) => <><strong>{nombreProveedor(f.proveedor)}</strong><div className="sec celda-sub">{f.rubro}</div></> },
           { id: "valor", titulo: "Valor", num: true, ancho: 140, orden: (f) => f.evaluacion.valor, celda: (f) => <Cop v={f.evaluacion.valor} /> },
           { id: "soportes", titulo: "Soportes", celda: (f) => {
             const acta = f.recibido ? Math.round((entregado(f) * 100) / (f.evaluacion.valor || 1)) : 0;
@@ -96,7 +96,7 @@ export default function Control() {
             );
           } },
           { id: "estado", titulo: "Estado", ancho: 130, orden: (f) => f.flujo.estado, celda: (f) => <Sem palabra={f.flujo.estado} /> },
-          { id: "accion", titulo: "", ancho: 120, celda: (f) => <Link href={`/facturas/${f.id}`} className="accion">Ver rastro<Icono nombre="flecha" tam={14} /></Link> },
+          { id: "accion", titulo: "", ancho: 120, movil: "accion", celda: (f) => <Link href={`/facturas/${f.id}`} className="accion">Ver rastro<Icono nombre="flecha" tam={14} /></Link> },
         ]} />
       </Panel>
     </Pagina>

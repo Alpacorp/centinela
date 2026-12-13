@@ -63,7 +63,7 @@ export default function Contratista() {
           <label className="campo">Precio unitario (COP)<input className="mono" value={precio} onChange={(e) => setPrecio(e.target.value.replace(/\D/g, ""))} style={{ width: 120, textAlign: "right" }} /></label>
           <label className="campo">Número<input className="mono" value={numero} onChange={(e) => setNumero(e.target.value)} style={{ width: 110 }} /></label>
           <label className="campo">CUFE<input className="mono" value={cufe} onChange={(e) => setCufe(e.target.value)} style={{ width: 130 }} /></label>
-          <label className="campo" style={{ justifyContent: "flex-end" }}><span><input type="checkbox" checked={existe} onChange={(e) => setExiste(e.target.checked)} /> DIAN simulada: el CUFE existe</span></label>
+          <label className="campo" style={{ justifyContent: "flex-end" }}><span><input type="checkbox" checked={existe} onChange={(e) => setExiste(e.target.checked)} /> Respuesta de la DIAN (demo): el CUFE existe</span></label>
         </div>
         <div className="fila" style={{ alignItems: "center" }}>
           <span>Valor: <Cop v={(Number(cantidad) || 0) * (Number(precio) || 0)} /> · referencia <Cop v={item(codigo)?.precio ?? 0} /> por {item(codigo)?.unidad}</span>

@@ -22,6 +22,8 @@ export interface Columna<T> {
   orden?: (fila: T) => string | number;
   num?: boolean;
   ancho?: number | string;
+  /** En celular: "titulo" encabeza la ficha, "accion" va al pie sin rótulo, "oculta" no se muestra. */
+  movil?: "titulo" | "accion" | "oculta";
 }
 
 const comparar = (a: unknown, b: unknown) =>
@@ -59,7 +61,7 @@ export function TablaDatos<T extends RowData>({ filas, columnas, clave, vacio = 
   return (
     <div className="tabla-caja">
       <div className="tabla-desliza">
-        <table className="tabla" aria-label={rotulo}>
+        <table className="tabla tabla-apilable" aria-label={rotulo}>
           <thead>
             <tr>
               {tabla.getHeaderGroups()[0]?.headers.map((h) => {
@@ -81,7 +83,10 @@ export function TablaDatos<T extends RowData>({ filas, columnas, clave, vacio = 
           <tbody>
             {filasVisibles.map((fila) => (
               <tr key={fila.id}>
-                {columnas.map((c) => <td key={c.id} className={c.num ? "num" : undefined}>{c.celda(fila.original)}</td>)}
+                {columnas.map((c) => (
+                  <td key={c.id} className={[c.num ? "num" : "", c.movil ? `celda-${c.movil}` : ""].join(" ").trim() || undefined}
+                    data-titulo={typeof c.titulo === "string" && c.titulo ? c.titulo : undefined}>{c.celda(fila.original)}</td>
+                ))}
               </tr>
             ))}
             {filas.length === 0 && <tr><td colSpan={columnas.length} className="tabla-vacia">{vacio}</td></tr>}

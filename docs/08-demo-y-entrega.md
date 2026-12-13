@@ -9,7 +9,7 @@ Decirlo de frente suma: muestra que el equipo sabe qué datos existen.
 | Real | Simulado |
 |---|---|
 | Contratos del sismo en SECOP: el 77 % por urgencia manifiesta | Facturas de la emergencia: no son públicas, y para consultarlas en la DIAN hacen falta su CUFE y sus datos |
-| Proveedores consultados en el RUES y SECOP, en vivo vía Croma | Entregas en terreno y recibidos |
+| Verificación de un NIT real en el RUES y SECOP, en vivo vía Croma, desde la pantalla de Proveedores (necesita `CROMA_API_KEY` en Vercel) | Entregas en terreno y recibidos |
 | Verificación de una factura electrónica en la DIAN, en vivo | Pagos: SIIF no tiene datos abiertos |
 | Normas de emergencia citadas del texto oficial | Proveedores, asignaciones y precios de la hoja (NIT 999...) |
 

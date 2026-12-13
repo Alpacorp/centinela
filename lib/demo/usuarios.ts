@@ -17,6 +17,13 @@ export const USUARIOS: UsuarioDemo[] = [
 
 export const usuarioPorId = (id: string) => USUARIOS.find((u) => u.id === id);
 
+/** Nombre para mostrar de quien hizo algo. Un contratista sin usuario de demo se nombra por su empresa. */
+export function nombreDeUsuario(id: string, nombreProveedor: (p: string) => string): string {
+  const u = usuarioPorId(id);
+  if (u) return u.nombre;
+  return id.startsWith("contratista-") ? `Contratista · ${nombreProveedor(id.slice("contratista-".length))}` : id;
+}
+
 export const NOMBRE_ROL: Record<Rol, string> = {
   coordinadora: "Coordinadora",
   operador: "Operador",

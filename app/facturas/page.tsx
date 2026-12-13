@@ -20,11 +20,11 @@ export default function Facturas() {
   const columnas: Columna<Fila>[] = [
     { id: "id", titulo: "Factura", ancho: 96, orden: (f) => f.id, celda: (f) => <Link href={`/facturas/${f.id}`} className="ficha">{f.id}</Link> },
     { id: "fecha", titulo: "Fecha", ancho: 112, orden: (f) => f.fecha, celda: (f) => <span className="mono">{f.fecha}</span> },
-    { id: "proveedor", titulo: "Proveedor", orden: (f) => nombreProveedor(f.proveedor), celda: (f) => <><strong>{nombreProveedor(f.proveedor)}</strong><div className="sec celda-sub">{item(f.item)?.item} · {f.rubro}</div></> },
+    { id: "proveedor", titulo: "Proveedor", movil: "titulo", orden: (f) => nombreProveedor(f.proveedor), celda: (f) => <><strong>{nombreProveedor(f.proveedor)}</strong><div className="sec celda-sub">{item(f.item)?.item} · {f.rubro}</div></> },
     { id: "valor", titulo: "Valor", num: true, ancho: 130, orden: (f) => f.evaluacion.valor, celda: (f) => <Cop v={f.evaluacion.valor} /> },
-    { id: "puntaje", titulo: "Puntaje", num: true, ancho: 96, orden: (f) => f.evaluacion.puntaje, celda: (f) => <span className="mono">{f.evaluacion.puntaje}</span> },
+    { id: "puntaje", titulo: "Riesgo", num: true, ancho: 96, orden: (f) => f.evaluacion.puntaje, celda: (f) => <span className="mono">{f.evaluacion.puntaje}</span> },
     { id: "estado", titulo: "Estado", ancho: 170, orden: (f) => f.flujo.estado, celda: (f) => <><Sem palabra={f.flujo.estado} />{f.flujo.viaUrgente && <> <span className="marca-urgente">Vía urgente</span></>}</> },
-    { id: "porque", titulo: "Por qué", celda: (f) => <span className="sec">{f.evaluacion.explicacion}</span> },
+    { id: "porque", titulo: "Por qué (puntos)", celda: (f) => <span className="sec">{f.evaluacion.explicacion}</span> },
   ];
   return (
     <Pagina titulo="Facturas" sub={<><span className="mono">{datos.facturas.length}</span> facturas · cada una con su puntaje, su semáforo y el porqué</>} roles={["coordinadora", "control_interno", "pagos"]}>

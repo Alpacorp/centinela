@@ -17,11 +17,11 @@ Si el código y un documento no coinciden, avisa y propón cuál corregir. No ca
 ## Reglas de trabajo
 
 - Responde y escribe la interfaz en español de Colombia.
-- El motor de reglas son funciones puras en `lib/reglas/`, con pruebas en Vitest a partir de los casos (35 facturas y 19 asignaciones) y de las pruebas U1 a U8 de `docs/07-casos-de-prueba.md`. Ninguna regla se da por hecha sin su prueba.
+- El motor de reglas son funciones puras en `lib/reglas/`, con pruebas en Vitest a partir de los casos (35 facturas y 19 asignaciones) y de las pruebas U1 a U8 de `docs/07-casos-de-prueba.md`. Ninguna regla se da por hecha sin su prueba. `npm run test:mutacion` (Stryker) debe quedar por encima de 85 %: una regla que se puede quitar sin que falle una prueba no está probada.
 - Ningún umbral va escrito en el código: todos salen de la tabla `parametros`.
 - Usa aritmética exacta (enteros en centavos o decimales) para montos y porcentajes, y redondea la mitad hacia arriba.
 - Las tablas de movimientos, decisiones y auditoría solo admiten inserciones.
-- Las llamadas a Croma salen solo del servidor, con la llave en la variable de entorno `CROMA_API_KEY`. Toda respuesta pasa por la caché. Nunca escribas la llave en el código, en los registros ni en una respuesta.
+- Las llamadas a Croma salen solo del servidor (`lib/croma/servidor.ts` es el único archivo que lee la llave), con la llave en la variable de entorno `CROMA_API_KEY`. Toda respuesta pasa por la caché y descuenta de un tope de créditos. Nunca escribas la llave en el código, en los registros ni en una respuesta.
 - No pongas en el repositorio nombres ni NIT de empresas reales señaladas por una alerta, ni cédulas. El repositorio es público.
 - Las alertas dicen «revisar», nunca «fraude» ni «corrupción».
 
@@ -31,7 +31,7 @@ Usa estas restricciones en cada pantalla. No son sugerencias.
 
 - Aspecto de plataforma institucional: encabezado fijo en marino `#0A2240` con un filo tricolor, menú lateral del rol y tarjetas blancas `#FFFFFF` sobre fondo gris claro `#F3F5F8`. Tinta `#0B0D10`, texto secundario `#4A5261`, líneas `#DDE2EA` de 1 px, acento azul institucional `#0B55B8` solo para acciones, enlaces y la sección activa del menú. El amarillo `#FFD100` es la señal sobre marino (frase del titular), nunca un estado. Sin tonos morados.
 - Semáforo: rojo `#C8102E` sobre `#FFE1E4`, ámbar `#8A5000` sobre `#FFE7A3`, verde `#086B35` sobre `#D5F2DF`. Píldora con punto y siempre con su palabra (Retenida, En revisión, Para pago, Bloqueada, Aprobada), nunca solo el color.
-- Archivo para el texto: condensada y pesada en titulares y en la cifra protagonista, de ancho normal en el cuerpo. Spline Sans Mono con números tabulares para cifras, NIT, CUFE y códigos.
+- Montserrat para el texto: seminegra (peso 650) en titulares y en la cifra protagonista, normal en el cuerpo; la negrita del cuerpo es 600, nunca más pesada. Spline Sans Mono con números tabulares para cifras, NIT, CUFE y códigos.
 - Esquinas de 8 px en tarjetas y tablas y de 6 px en controles; sombra leve solo en tarjetas y tablas. Sin degradados, sin vidrio, sin Inter, sin emojis, sin textos de relleno. Íconos de línea solo donde nombran algo (menú, buscador, orden, flecha de acción).
 - Los datos tabulares van en tablas dentro de una tarjeta, no en mosaicos de tarjetas: encabezado en banda, códigos como fichas, orden y paginación con `TablaDatos` (`components/tabla.tsx`) en las listas largas. Pesos colombianos con punto de miles, alineados a la derecha.
 - La marca es el escudo de `components/iconos.tsx` (original; no copia el escudo nacional ni el de ninguna entidad).

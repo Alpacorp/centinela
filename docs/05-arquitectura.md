@@ -46,7 +46,8 @@ flowchart TB
 
 - **El motor de reglas no conoce la base de datos.** Recibe datos y parámetros y devuelve alertas, puntaje, semáforo y la explicación. Así se prueba con los casos de la hoja.
 - **El adaptador de fuentes** tiene dos modos detrás de la misma interfaz: simulado (por defecto, con los datos de la hoja, como pide el reto) y Croma en vivo. Ver D4 en [10-plan-de-trabajo.md](10-plan-de-trabajo.md).
-- **El cliente de Croma** es un módulo: busca en caché, si no hay llama a Croma, guarda la respuesta y la normaliza. Para trabajos en cola, consulta `/jobs/<id>` hasta que terminan.
+- **El cliente de Croma** (`lib/croma/`) es un módulo sin Next ni variables de entorno: recibe la llave, la caché y `fetch`, así que se prueba sin red. Busca en caché; si no hay, revisa el tope de créditos, llama a Croma, guarda la respuesta y la devuelve con su fecha. Para trabajos en cola, consulta `/jobs/<id>` hasta que terminan. Si una fuente no responde, lo recuerda dos minutos para no hacer esperar otra vez a quien consulta lo mismo. `proveedor.ts` convierte las respuestas de RUES y SECOP en los datos que piden las reglas y usa la misma función del motor para las alertas; `servidor.ts` es el único archivo que lee la llave. La ruta `POST /api/croma/proveedor` verifica un NIT.
+- **Caché de Croma, hoy:** en memoria, por instancia del servidor, con un tope de créditos por instancia (`CROMA_TOPE_CREDITOS`, 240 por defecto). Falta pasarla a la tabla `cache_croma` para que sobreviva a un reinicio; la interfaz `CacheCroma` ya lo permite sin tocar el cliente.
 - **La llave de Croma** es la variable de entorno `CROMA_API_KEY`, configurada en Vercel. Nunca se escribe en el repositorio.
 
 ### Dónde entra la IA
@@ -127,13 +128,17 @@ Los saldos no se guardan: se calculan. Tope, comprometido, facturado, para pago 
 │   └── api/
 ├── lib/
 │   ├── reglas/           ← proveedor.ts, asignacion.ts, factura.ts, puntaje.ts
-│   ├── croma/            ← cliente.ts, cache.ts, normalizar.ts
+│   ├── croma/            ← cliente.ts (caché, tope, errores), proveedor.ts (de RUES y SECOP a las reglas), servidor.ts (la llave)
 │   └── db/
 ├── supabase/
 │   ├── migrations/
 │   └── seed.sql          ← datos de demo, desde la hoja
 └── tests/
-    └── reglas.test.ts    ← los casos de la hoja
+    ├── reglas.test.ts    ← los casos de la hoja
+    ├── bordes.test.ts    ← cada regla justo antes y justo después de su umbral
+    ├── guardas.test.ts   ← quién puede hacer qué, por su mensaje de rechazo
+    ├── croma.test.ts     ← cliente de Croma sin red, con respuestas ficticias
+    └── croma.vivo.test.ts ← contra Croma real; solo corre con CROMA_API_KEY
 ```
 
 ## Orden de construcción en las 24 horas

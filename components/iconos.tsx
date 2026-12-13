@@ -17,6 +17,12 @@ const TRAZOS: Record<string, ReactNode> = {
   arriba: <polyline points="6 15 12 9 18 15" />,
   abajo: <polyline points="6 9 12 15 18 9" />,
   orden: <><polyline points="8 10 12 6 16 10" /><polyline points="8 14 12 18 16 14" /></>,
+  firma: <><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z" /></>,
+  pago: <><rect x="2" y="6" width="20" height="12" rx="2" /><circle cx="12" cy="12" r="2.5" /><path d="M6 12h.01M18 12h.01" /></>,
+  dian: <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><path d="m9 15 2 2 4-4" /></>,
+  reloj: <><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></>,
+  atras: <><path d="M19 12H5" /><polyline points="11 18 5 12 11 6" /></>,
+  listo: <polyline points="20 6 9 17 4 12" />,
   flecha: <><path d="M5 12h14" /><polyline points="13 6 19 12 13 18" /></>,
 };
 

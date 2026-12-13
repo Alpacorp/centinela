@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Archivo, Spline_Sans_Mono } from "next/font/google";
+import { Montserrat, Spline_Sans_Mono } from "next/font/google";
 import { ProveedorDemo } from "@/lib/demo/estado";
 import "./globals.css";
 
-// Archivo para todo el texto: condensada y pesada en titulares, de ancho normal en el cuerpo.
+// Montserrat para todo el texto: seminegra en titulares, normal en el cuerpo. No tiene eje de ancho: los titulares se ajustan por tamaño y espaciado.
 // Spline Sans Mono para cifras, NIT, CUFE y códigos: cero limpio, sin barra, para que los montos no se ensucien.
-const texto = Archivo({ variable: "--font-texto", subsets: ["latin"], axes: ["wdth"] });
+const texto = Montserrat({ variable: "--font-texto", subsets: ["latin"] });
 const cifras = Spline_Sans_Mono({ variable: "--font-cifras", subsets: ["latin"] });
 
 export const metadata: Metadata = {

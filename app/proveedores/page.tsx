@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { Cop, Pagina, Sem } from "@/components/ui";
 import { TablaDatos, type Columna } from "@/components/tabla";
+import { VerificarNit } from "@/components/verificar-nit";
 import { useDemo } from "@/lib/demo/estado";
 import { semilla } from "@/lib/demo/datos";
 import { NOMBRES_ALERTA_PROVEEDOR } from "@/lib/reglas";
@@ -13,7 +14,7 @@ export default function Proveedores() {
   const alertas = (p: Fila) => (Object.keys(p.alertas) as (keyof typeof p.alertas)[]).filter((k) => p.alertas[k]).map((k) => NOMBRES_ALERTA_PROVEEDOR[k]);
   const columnas: Columna<Fila>[] = [
     { id: "id", titulo: "Código", ancho: 90, orden: (p) => p.id, celda: (p) => <Link href={`/proveedores/${p.id}`} className="ficha">{p.id}</Link> },
-    { id: "nombre", titulo: "Proveedor", orden: (p) => base(p).nombre ?? "", celda: (p) => <><strong>{base(p).nombre}</strong><div className="sec celda-sub mono">NIT {base(p).nit}</div></> },
+    { id: "nombre", titulo: "Proveedor", movil: "titulo", orden: (p) => base(p).nombre ?? "", celda: (p) => <><strong>{base(p).nombre}</strong><div className="sec celda-sub mono">NIT {base(p).nit}</div></> },
     { id: "limite", titulo: "Límite", num: true, ancho: 150, orden: (p) => p.limite, celda: (p) => <Cop v={p.limite} /> },
     { id: "comprometido", titulo: "Comprometido", num: true, ancho: 150, orden: (p) => p.comprometido, celda: (p) => <Cop v={p.comprometido} /> },
     { id: "alertas", titulo: "Alertas", orden: (p) => alertas(p).length, celda: (p) => (alertas(p).length ? alertas(p).join(", ") : <span className="sec">Ninguna</span>) },
@@ -24,6 +25,7 @@ export default function Proveedores() {
       roles={["coordinadora", "control_interno"]}>
       <TablaDatos filas={datos.proveedores} columnas={columnas} clave={(p) => p.id} porPagina={0} rotulo="Proveedores" />
       <p className="sec" style={{ fontSize: 12 }}>Rojo: sancionado, conflicto de interés o dos alertas o más. Amarillo: una alerta. Las facturas de un proveedor en rojo suman 50 puntos.</p>
+      <VerificarNit />
     </Pagina>
   );
 }

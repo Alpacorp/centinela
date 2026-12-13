@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Cop, Pagina, Sem } from "@/components/ui";
+import { Icono } from "@/components/iconos";
 import { useDemo } from "@/lib/demo/estado";
 import { parametros as par, semilla } from "@/lib/demo/datos";
 import { diasEntre, pesos } from "@/lib/reglas/numeros";
@@ -27,14 +28,14 @@ export default function Ficha() {
   const fact = datos.facturas.filter((f) => f.proveedor === id);
   return (
     <Pagina titulo={p.nombre ?? p.id} sub={<>NIT <span className="mono">{p.nit}</span> (ficticio) · CIIU <span className="mono">{p.ciiu}</span> · inscrito en Centinela el {p.inscripcion}{p.zonaAfectada ? " · de la zona afectada" : ""}</>}
-      acciones={<Link href="/proveedores">Volver</Link>}>
+      acciones={<Link className="btn btn-sec" href="/proveedores"><Icono nombre="atras" tam={16} />Volver a proveedores</Link>}>
       <section className="panel fila" style={{ alignItems: "center", gap: 28 }}>
         <div><div className="sec" style={{ fontSize: 12 }}>Semáforo</div><Sem palabra={e.semaforo} /></div>
         <div><div className="sec" style={{ fontSize: 12 }}>Límite</div><Cop v={e.limite} /></div>
         <div><div className="sec" style={{ fontSize: 12 }}>Comprometido</div><Cop v={e.comprometido} /></div>
         <div className="sec" style={{ marginLeft: "auto", fontSize: 13 }}>
-          Datos de la demo: ficticios. En vivo salen de Croma; el botón Refrescar se conecta en el bloque de integración.
-          <button className="btn btn-sec" disabled style={{ marginLeft: 8 }}>Refrescar</button>
+          Proveedor ficticio de la demo: sus datos son de ejemplo y no se consultan.{" "}
+          <Link href="/proveedores#verificar-nit">Verificar un NIT real</Link> en RUES y SECOP.
         </div>
       </section>
       <div className="tabla-caja"><div className="tabla-desliza"><table className="tabla">

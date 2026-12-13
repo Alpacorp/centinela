@@ -41,6 +41,16 @@ Este archivo registra lo que el equipo ya decidió y por qué, para no volver a 
 | 2026-12-12 | Demo con datos mixtos: cifras del sismo en SECOP y validación en vivo de un NIT, reales; proveedores (NIT 999…), asignaciones y facturas de la demo, simulados | Las facturas de la emergencia no son públicas, y el repositorio no nombra empresas reales |
 | 2026-12-12 | Pagos manuales o por CSV en el MVP | SIIF Nación no está en Croma ni tiene datos abiertos conocidos |
 | 2026-12-12 | Centinela se presenta como complemento de Colombia Compra y la Contraloría, no como competencia | Cubre el hueco del pago. Muestra que el equipo conoce el ecosistema |
+| 2026-12-12 | «Supera lo asignado» cuenta lo que ya está para pago **o pagado** | Una factura pagada ya gastó cupo; con solo «para pago», lo pagado dejaba de contar |
+| 2026-12-12 | Las ventanas de compra partida y de compra duplicada solo miran hacia atrás | El doc 03 dice «desde 15 días antes de su fecha hasta esta factura»; una factura fechada después no debe contar |
+| 2026-12-12 | Rechazar siempre pide nota, también desde «En revisión» | Había dos formas de rechazar y una no la pedía |
+| 2026-12-12 | El cuadre separa pagado, para pago, en revisión o retenido y rechazado; lo rechazado no suma a lo facturado | Lo pagado aparecía como retenido y lo rechazado seguía contando |
+| 2026-12-12 | «Entregado con constancia» no cuenta una factura rechazada ni una repetida sin liberar | La entrega de una repetida ya está en la factura original: se contaba dos veces |
+| 2026-12-12 | El motor rechaza montos, cantidades y precios que no sean enteros mayores que cero, fechas que no sean AAAA-MM-DD y parámetros que no sean enteros | Antes un monto negativo liberaba cupo y una fecha mal escrita apagaba una alerta en silencio |
+| 2026-12-12 | La liberación con dos firmas queda a nombre de quien pone la segunda | Es quien la ejecuta; la nota guarda las dos firmas |
+| 2026-12-12 | Pruebas con mutación (Stryker) sobre `lib/reglas` y `lib/croma`, mínimo 85 % | De 75 % a 98 %: una regla que se puede quitar sin que falle una prueba no está probada |
+| 2026-12-12 | Montserrat reemplaza a Archivo para el texto; Spline Sans Mono sigue para cifras y códigos | Se probó en todas las vistas: se ve más amable y se lee bien en tablas. Los titulares bajaron de tamaño porque es más ancha |
+| 2026-12-12 | Letra más liviana: titulares en 650 y negrita del cuerpo en 600 | La letra negra y muy condensada se veía pesada en pantallas de trabajo |
 | 2026-12-12 | Gobierno en tres papeles: entidad que usa, operador neutral que firma y código abierto | Nadie tiene todo el poder. Resiste los cambios de gobierno |
 | 2026-12-11 | Nombre: Centinela (antes Lupa Previa) | Lo propuso Carlos. Se integraron su compra partida y su puntaje de 0 a 100 |
 | 2026-12-11 | La constancia de recibido es el evento 032 de la DIAN | Es el evento oficial «recibo del bien o prestación del servicio» (Resolución DIAN 227 de 2025) |
@@ -122,13 +132,28 @@ Todo coincide. Queda lo siguiente; entre paréntesis va la recomendación.
 - [ ] ¿Hay créditos de Croma adicionales para los equipos?
 - [ ] ¿Quién se queda con el proyecto si gana? Las bases dicen que la propiedad intelectual es del equipo: confirmen qué pasa después.
 
+### Del motor (auditoría del 12 dic., sin resolver)
+
+Hallazgos de la revisión del motor contra el doc 03 que cambian comportamiento y necesitan decisión del equipo antes de tocar el código:
+
+- [ ] **El semáforo del proveedor es retroactivo.** Se calcula una vez con lo comprometido al final y se aplica a todas sus asignaciones y facturas. Una asignación nueva que lo ponga en rojo por tamaño atípico cambia, hacia atrás, asignaciones ya aprobadas y facturas que ya iban para pago. El doc 03 dice «lo recalcula en cada asignación». Propuesta: evaluar con lo comprometido hasta cada asignación y guardar la decisión.
+- [ ] **El estado inicial de una factura se recalcula con cada cambio** mientras nadie haya actuado sobre ella, y se congela en cuanto alguien actúa. Por eso una asignación nueva puede pasar sola una factura de «En revisión» a «Para pago», y una factura aprobada no vuelve a revisión si después llega una entrega parcial. Propuesta: guardar la evaluación al cargar y definir qué eventos reabren la revisión (la entrega, sí).
+- [ ] **La factura no está ligada a una asignación.** El doc 03 dice que el contratista elige la asignación y que el rubro y el municipio salen de ella; hoy se aceptan un rubro y un municipio cualesquiera.
+- [ ] **Los cambios de porcentaje no se validan** (deben sumar 100 % y no dejar un rubro en negativo), y no existen las firmas del §7 para cambiar porcentajes y parámetros.
+- [ ] **Avisos [nueva]** «Datos compartidos» y «Cuenta cambiada», y el paso a otra persona a las 48 horas: están en el doc 03 y no en el código. O se construyen, o se marcan fuera del MVP. «Sin datos financieros» ya sale en la verificación en vivo.
+- [ ] **Umbrales que siguen en el código:** «2 o más alertas → rojo» del proveedor y «2 o más facturas» de la compra partida. Pasarlos a `parametros`.
+- [ ] El municipio se busca por nombre y no por código DIVIPOLA (hay homónimos).
+
 ### Del producto
 
 - [ ] Acordar con el PNUD el umbral de tamaño atípico.
 - [ ] Probar la Procuraduría con la cédula de un representante legal.
 - [ ] Verificar si el RUES trae dirección, teléfono y cédula del representante (para «datos compartidos»).
 - [ ] Ver si Colombia Compra publica los precios del instrumento de Atención a Emergencias de la Tienda Virtual del Estado, para usarlos como referencia. Desde el sismo hubo 27 órdenes de compra por COP 1.333 millones.
-- [ ] Confirmar la ruta exacta y el costo de la consulta de factura electrónica de la DIAN en el OpenAPI de Croma.
+- [x] Confirmar la ruta exacta y el costo de la consulta de factura electrónica de la DIAN en el OpenAPI de Croma: `POST /co/dian/electronic-document/v1`, con `cufe` y `document_number`; puede responder 202 y quedar en cola.
+- [ ] Poner `CROMA_API_KEY` en Vercel para que «Verificar un NIT real» funcione en producción. Sin ella, la pantalla lo dice y la demo sigue igual.
+- [ ] Pasar la caché de Croma a la tabla `cache_croma` (hoy es en memoria, por instancia).
+- [ ] Probar la DIAN en vivo con un CUFE que se pueda usar, y conectar la carga de la factura del contratista.
 - [ ] Reportar a Croma lo de `added_value` en `secop/modifications-search`.
 
 ### Del tablero (frames 10 a 14 del Miro, 12 dic)
@@ -154,7 +179,7 @@ Lo que hay que cambiar en el lienzo para que cuadre con estos documentos. Revisa
 - [ ] **Precio de referencia.** Compara contra el P75 de SECOP; debe decir «mediana de SECOP» (decidido el 12 de diciembre, ver [03-logica-de-negocio.md](03-logica-de-negocio.md)).
 - [ ] **Firmas en rojo.** Dice «revisor de pagos 1 y 2». Según [03-logica-de-negocio.md](03-logica-de-negocio.md), firman control interno y pagos, nunca quien compró.
 - [ ] **Nombres de rol.** «Revisor de pagos» pasa a «Control interno». El revisor en terreno se queda como está.
-- [ ] **Estilo final.** El lienzo es un esquema en grises con la fuente del sistema. Al construir: las letras y la paleta del doc 06 (Archivo y Spline Sans Mono), colores del semáforo de [06-diseno.md](06-diseno.md) y su palabra (Retenida, En revisión, Para pago) en vez de «■ Rojo · 50». Sin flechas ni símbolos decorativos.
+- [ ] **Estilo final.** El lienzo es un esquema en grises con la fuente del sistema. Al construir: las letras y la paleta del doc 06 (Montserrat y Spline Sans Mono), colores del semáforo de [06-diseno.md](06-diseno.md) y su palabra (Retenida, En revisión, Para pago) en vez de «■ Rojo · 50». Sin flechas ni símbolos decorativos.
 - [ ] **Deshacer.** Los movimientos no se borran: «Deshacer» escribe un movimiento contrario.
 - [ ] **Otros detalles del lienzo.**
   - El rol «Compras» de la orden de compra es la coordinadora.

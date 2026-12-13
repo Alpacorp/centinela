@@ -10,7 +10,9 @@ Es el proyecto del equipo para el **reto 03 Reconstrucción** (PNUD y ClickHouse
 
 ```bash
 npm install
-npm test        # motor de reglas contra los casos de la hoja y las pruebas U1 a U8
+npm test        # motor de reglas contra los casos de la hoja, bordes, guardas y el cliente de Croma sin red
+npm run test:mutacion   # Stryker: cambia las reglas una por una y exige que alguna prueba falle (mínimo 85 %)
+CROMA_API_KEY=... CROMA_NIT_PRUEBA=... npm run test:croma   # contra Croma real, con el NIT de una entidad pública; gasta unos 14 créditos
 npm run dev     # aplicación en http://localhost:3000
 ```
 

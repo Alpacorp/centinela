@@ -4,7 +4,8 @@ import { useDemo } from "@/lib/demo/estado";
 import { EntradasPorRol, useEntrar } from "@/components/entradas";
 import { Armazon, Cop, Millones, Sem } from "@/components/ui";
 import { Icono } from "@/components/iconos";
-import { nombreProveedor } from "@/lib/demo/datos";
+import { nombreProveedor, parametros } from "@/lib/demo/datos";
+import { cifras, esPagada } from "@/lib/demo/resumen";
 
 export default function Portada() {
   const { reiniciar, datos } = useDemo();
@@ -16,6 +17,30 @@ export default function Portada() {
   const caso = retenidas.find((f) => f.evaluacion.alertas.repetida);
   const previas = caso ? datos.facturas.slice(0, datos.facturas.findIndex((x) => x.id === caso.id)) : [];
   const original = caso && previas.find((p) => p.cufe === caso.cufe || (p.nit === caso.nit && (p.numero === caso.numero || (p.evaluacion.valor === caso.evaluacion.valor && p.fecha === caso.fecha))));
+  // Cifras vivas para explicar el recorrido de un peso.
+  const c = cifras(datos);
+  const cuenta = (sem: string) => datos.facturas.filter((f) => f.evaluacion.semaforo === sem).length;
+  const enRevision = datos.facturas.filter((f) => f.flujo.estado === "En revisión").length;
+  const etapas: { icono: string; titulo: string; que: string; fuentes: string[]; cifra: string; detalle: string }[] = [
+    { icono: "proveedores", titulo: "Proveedor", que: "Antes de comprometer un peso se valida a quién se le va a comprar.", fuentes: ["RUES", "SECOP", "Procuraduría", "SIGEP"],
+      cifra: String(datos.proveedores.length), detalle: `validados · ${datos.proveedores.filter((p) => p.semaforo === "Rojo").length} en rojo` },
+    { icono: "asignaciones", titulo: "Asignación", que: "Cada compromiso debe caber en el tope del rubro, en el límite del proveedor y en una fuente con saldo.", fuentes: ["Tope del rubro", "Reporte 054"],
+      cifra: String(datos.asignaciones.length), detalle: `revisadas · ${datos.asignaciones.filter((a) => a.decisionActual === "Bloqueada").length} bloqueadas` },
+    { icono: "dian", titulo: "Factura", que: "Se contrasta con la DIAN, con el precio de referencia y con lo ya cargado, para detectar repetidas y compras partidas.", fuentes: ["DIAN", "Precios de referencia"],
+      cifra: String(datos.facturas.length), detalle: `contrastadas · ${retenidas.length} retenidas` },
+    { icono: "entregas", titulo: "Entrega", que: "Un revisor confirma en terreno cuánto llegó. Si llegó menos, la factura no pasa sola.", fuentes: ["Acta en terreno"],
+      cifra: String(datos.facturas.filter((f) => f.recibido).length), detalle: "con constancia de entrega" },
+    { icono: "firma", titulo: "Decisión", que: "Lo verde pasa solo. Lo ámbar lo revisa control interno. Lo rojo se retiene hasta tener dos firmas distintas.", fuentes: ["Control interno", "Pagos"],
+      cifra: String(retenidas.length + enRevision), detalle: "esperan una decisión" },
+    { icono: "publico", titulo: "Pago y tablero", que: "Solo se paga lo que pasó. Cada decisión cambia el tablero que ve la ciudadanía.", fuentes: ["Tablero público"],
+      cifra: String(datos.facturas.filter(esPagada).length), detalle: "pagadas hasta hoy" },
+  ];
+  const niveles: { tono: "verde" | "ambar" | "rojo"; palabra: string; rango: string; pasa: string; n: number }[] = [
+    { tono: "verde", palabra: "Verde", rango: "puntaje 0", pasa: "Ninguna regla se disparó. Pasa sola a pago.", n: cuenta("Verde") },
+    { tono: "ambar", palabra: "Ámbar", rango: `puntaje de 1 a ${parametros.puntaje_rojo - 1}`, pasa: "Queda En revisión: control interno la aprueba con nota, pide soporte o la rechaza.", n: cuenta("Ámbar") },
+    { tono: "rojo", palabra: "Rojo", rango: `puntaje de ${parametros.puntaje_rojo} o más`, pasa: "Queda Retenida: solo se libera con dos firmas de personas distintas, y nunca de quien la cargó.", n: cuenta("Rojo") },
+  ];
+
   const como = !caso || !original ? "" : original.cufe === caso.cufe ? "con el mismo CUFE" : original.numero === caso.numero ? "con el mismo NIT y número" : "con el mismo NIT, valor y fecha";
 
   return (
@@ -24,32 +49,26 @@ export default function Portada() {
         <div className="portada-rejilla">
           <section className="pila portada-entrada">
             <div>
-              <p className="antetitulo">Hackathon GovTech · reto 03 Reconstrucción</p>
-              <h1>Cada peso del fondo de la emergencia, revisado antes de pagarse</h1>
+              <p className="antetitulo">Fondo de la emergencia · Sismo del Eje Cafetero</p>
+              <h1>Cada peso del fondo, revisado antes de pagarse</h1>
               <p className="portada-bajada">
                 Centinela valida al proveedor, controla el tope de cada rubro y contrasta cada factura con la DIAN, el RUES y SECOP.
                 Lo que no cuadra se retiene hasta que dos personas distintas lo revisen y firmen.
               </p>
             </div>
-            <div className="fila" style={{ alignItems: "center", flexWrap: "wrap", gap: "8px 14px" }}>
-              <Link className="btn btn-grande" href="/simulacion"><Icono nombre="simulacion" />Simular la emergencia</Link>
-              <span className="sec">Once semanas del fondo en veinte segundos.</span>
+            <div className="fila portada-acciones">
+              <Link className="btn btn-grande" href="/simulacion"><Icono nombre="simulacion" />Ver la emergencia en 20 segundos</Link>
+              <a className="btn btn-sec btn-grande" href="#roles">Entrar con un rol</a>
             </div>
-            <section className="panel">
-              <div className="panel-cabeza">
-                <h2>Entra con un rol</h2>
-                <span className="sec panel-nota">sin contraseña: usuarios de demostración</span>
-              </div>
-              <EntradasPorRol />
-            </section>
-            <div className="fila" style={{ alignItems: "center", flexWrap: "wrap" }}>
-              <button className="btn btn-sec" onClick={() => reiniciar()}>Reiniciar la demo</button>
-              <span className="sec" style={{ fontSize: 13, flex: "1 1 260px" }}>Abre una corrida nueva con los datos de <Link href="/publico">la hoja</Link>: fondo de <Cop v={1_000_000_000} /> y <span className="mono">{datos.facturas.length}</span> facturas, todos ficticios.</span>
-            </div>
+            <dl className="portada-cifras">
+              <div><dt>Fondo disponible</dt><dd><Millones v={c.disponible} /></dd></div>
+              <div><dt>Retenido antes de pagarse</dt><dd className="cifra-roja"><Millones v={retenido} /></dd></div>
+              <div><dt>Facturas revisadas</dt><dd><span className="mono">{datos.facturas.length}</span></dd></div>
+            </dl>
           </section>
 
-          <section className="pila portada-muestra" aria-label="Un caso de la demo">
-            <p className="antetitulo">Un caso de la demo <span className="sec">/</span> carga → reglas → dos firmas</p>
+          <section className="pila portada-muestra" aria-label="Un caso real de la demo">
+            <p className="antetitulo">Un caso · la misma factura llegó dos veces</p>
             {caso && original ? (
               <>
                 <div className="titular">
@@ -57,7 +76,7 @@ export default function Portada() {
                   <span className="titular-frase">que no se pagaron dos veces</span>
                   <p className="titular-nota">
                     La factura <span className="mono">{caso.numero}</span> de {nombreProveedor(caso.proveedor)} llegó dos veces, {como}.
-                    Centinela retuvo la segunda antes del pago. Es una de las <span className="mono">{retenidas.length}</span> retenidas hoy, por <Cop v={retenido} />.
+                    Centinela retuvo la segunda antes del pago.
                   </p>
                 </div>
                 <div className="panel panel-lista">
@@ -73,7 +92,7 @@ export default function Portada() {
                     </div>
                   ))}
                   <button className="caso caso-enlace" onClick={() => entrar("ci-1", `/facturas/${caso.id}`)}>
-                    <span>Abrir el expediente <span className="mono">{caso.id}</span> como control interno</span>
+                    <span>Abrir este expediente como control interno</span>
                     <Icono nombre="flecha" tam={16} />
                   </button>
                 </div>
@@ -85,15 +104,69 @@ export default function Portada() {
                 <p className="titular-nota">En <span className="mono">{retenidas.length}</span> facturas que una regla marcó en rojo. Ninguna se paga hasta que dos personas distintas las revisen y firmen.</p>
               </div>
             )}
-            <section className="panel">
-              <div className="panel-cabeza"><h2>Cómo probarlo en dos minutos</h2></div>
-              <ol className="pasos-num">
-                <li><span>Entra como <strong>control interno</strong>: la bandeja trae primero lo rojo. Abre la factura F35 (entrega parcial).</span></li>
-                <li><span>Mira el porqué: cada regla con su dato y su fuente. Pide la nota crédito o usa la vía urgente.</span></li>
-                <li><span>Entra como <strong>coordinadora</strong> y crea una asignación: verás en vivo si cabe en el tope y quién la paga.</span></li>
-                <li><span>Abre el <strong>tablero público</strong>: el cuadre por rubro cambia con cada decisión.</span></li>
-              </ol>
-            </section>
+          </section>
+        </div>
+
+        <section className="bloque" aria-labelledby="como-funciona">
+          <div className="bloque-cabeza">
+            <h2 id="como-funciona">El recorrido de un peso</h2>
+            <p className="sec">Seis controles, en orden. Las cifras son las de esta demo y cambian con cada decisión.</p>
+          </div>
+          <ol className="recorrido-peso">
+            {etapas.map((e, i) => (
+              <li key={e.titulo} className="etapa">
+                <div className="etapa-cabeza">
+                  <span className="etapa-icono"><Icono nombre={e.icono} tam={20} /></span>
+                  <span className="etapa-num mono">{i + 1}</span>
+                </div>
+                <h3>{e.titulo}</h3>
+                <p>{e.que}</p>
+                <div className="etapa-fuentes">{e.fuentes.map((x) => <span key={x} className="soporte">{x}</span>)}</div>
+                <div className="etapa-cifra"><span className="mono">{e.cifra}</span> {e.detalle}</div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="bloque" aria-labelledby="semaforo">
+          <div className="bloque-cabeza">
+            <h2 id="semaforo">Qué pasa según el semáforo</h2>
+            <p className="sec">Cada regla que se dispara suma puntos, con su dato y su fuente a la vista. El motor propone; siempre decide una persona.</p>
+          </div>
+          <div className="niveles">
+            {niveles.map((n) => (
+              <div key={n.palabra} className={`nivel nivel-${n.tono}`}>
+                <div className="nivel-cabeza"><span className={`sem sem-${n.tono}`}>{n.palabra}</span><span className="sec mono">{n.rango}</span></div>
+                <p>{n.pasa}</p>
+                <div className="nivel-cifra"><span className="mono">{n.n}</span> de <span className="mono">{datos.facturas.length}</span> facturas</div>
+                <div className="uso" aria-hidden="true"><span style={{ width: `${datos.facturas.length ? (n.n * 100) / datos.facturas.length : 0}%` }} /></div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="bloque" id="roles" aria-labelledby="roles-titulo">
+          <div className="bloque-cabeza">
+            <h2 id="roles-titulo">Entra con un rol</h2>
+            <p className="sec">Sin contraseña: son usuarios de demostración. Cada uno abre en lo que tiene pendiente hoy.</p>
+          </div>
+          <EntradasPorRol conPendientes />
+        </section>
+
+        <div className="columnas">
+          <section className="panel" style={{ flex: "3 1 420px" }}>
+            <div className="panel-cabeza"><h2>Cómo probarlo en dos minutos</h2></div>
+            <ol className="pasos-num">
+              <li><span>Entra como <strong>control interno</strong>: la bandeja trae primero lo rojo. Abre la factura F35 (entrega parcial).</span></li>
+              <li><span>Mira el porqué: cada regla con su dato y su fuente. Pide la nota crédito o usa la vía urgente.</span></li>
+              <li><span>Entra como <strong>coordinadora</strong> y crea una asignación: verás en vivo si cabe en el tope y quién la paga.</span></li>
+              <li><span>Abre el <strong>tablero público</strong>: el cuadre por rubro cambia con cada decisión.</span></li>
+            </ol>
+          </section>
+          <section className="panel pila" style={{ flex: "2 1 300px", gap: 10 }}>
+            <h2 style={{ margin: 0 }}>Datos de la demo</h2>
+            <p className="sec" style={{ margin: 0 }}>Proveedores, NIT, facturas y cifras son ficticios: un fondo de <Cop v={1_000_000_000} /> y <span className="mono">{datos.facturas.length}</span> facturas. Tus decisiones se guardan en una corrida propia.</p>
+            <div><button className="btn btn-sec" onClick={() => reiniciar()}>Reiniciar la demo</button></div>
           </section>
         </div>
       </main>
