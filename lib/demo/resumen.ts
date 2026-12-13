@@ -139,7 +139,7 @@ export function pendientesCoordinadora(d: Calculo): FilaPendiente[] {
       clave: r.nombre, orden: r.estado === "Abierto" ? 9 : r.comprometido >= r.tope ? 0 : 1, nivel: r.estado,
       titulo: `${r.nombre} al ${r.tope ? Math.round((r.comprometido * 100) / r.tope) : 0} % del tope`,
       detalle: `Comprometido de un tope de COP ${r.tope.toLocaleString("es-CO")} · ${holgado ? `reasignación posible desde ${holgado.nombre} (saldo COP ${holgado.saldo.toLocaleString("es-CO")})` : "sin rubros con saldo"}`,
-      valor: r.comprometido, firmas: "1 ahora, 1 después", plazo: "Hoy", enlace: "/presupuesto", accion: "Ver rubros",
+      valor: r.comprometido, firmas: "1 ahora, 1 después", plazo: "Hoy", enlace: "/presupuesto/repartos", accion: "Reasignar",
     }));
   for (const a of d.asignaciones) {
     if (a.decisionActual !== "En revisión") continue;

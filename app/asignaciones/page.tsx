@@ -39,7 +39,7 @@ function NuevaAsignacion() {
 
   return (
     <section className="panel pila" style={{ gap: 14 }} aria-labelledby="nueva-asignacion">
-      <div>
+      <div className="panel-cabeza">
         <h2 id="nueva-asignacion" style={{ margin: 0 }}>Nueva asignación<Ayuda de="Asignación" termino="asignacion" /></h2>
         <p className="sec" style={{ margin: "4px 0 0" }}>
           Una asignación compromete plata del fondo con un proveedor: es la orden de compra. Mientras llenas los datos, Centinela la revisa sola y te dice, antes de comprometer, si cabe y por qué.

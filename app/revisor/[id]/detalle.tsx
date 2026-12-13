@@ -60,7 +60,9 @@ export default function Detalle() {
 
       <div className="fila">
         <section className="panel" style={{ flex: "1 1 360px" }} aria-labelledby="datos-entrega">
-          <h2 id="datos-entrega">Lo que confirmaste</h2>
+          <div className="panel-cabeza">
+            <h2 id="datos-entrega">Lo que confirmaste</h2>
+          </div>
           <dl className="pares">
             <div><dt>Qué llegó</dt><dd>{item(f.item)?.item}</dd></div>
             <div><dt>Rubro</dt><dd><EtqRubro rubro={f.rubro} /></dd></div>
@@ -76,7 +78,9 @@ export default function Detalle() {
           </dl>
         </section>
         <section className="panel pila" style={{ flex: "1 1 360px", gap: 10 }} aria-labelledby="fotos-entrega">
-          <h2 id="fotos-entrega" style={{ margin: 0 }}>Fotos de la entrega</h2>
+          <div className="panel-cabeza">
+            <h2 id="fotos-entrega" style={{ margin: 0 }}>Fotos de la entrega</h2>
+          </div>
           {fotos.length === 0 ? (
             <p className="sec" style={{ margin: 0 }}>Sin foto: esta entrega se confirmó desde la demo, donde no hay cámara.</p>
           ) : (
@@ -99,8 +103,10 @@ export default function Detalle() {
       </div>
 
       <section className="panel pila" style={{ gap: 10 }} aria-labelledby="firmas-entrega">
-        <h2 id="firmas-entrega" style={{ margin: 0 }}>Firmas del acta <span className="conteo">3 de 3</span></h2>
-        <p className="sec" style={{ margin: 0 }}>El acta de la entrega lleva tres firmas: la del revisor, la del representante del proveedor en el sitio y la de quien recibe por la comunidad. Con las tres queda la constancia; después no se cambian.</p>
+        <div className="panel-cabeza">
+          <h2 id="firmas-entrega" style={{ margin: 0 }}>Firmas del acta <span className="conteo">3 de 3</span></h2>
+          <p className="sec" style={{ margin: 0 }}>El acta de la entrega lleva tres firmas: la del revisor, la del representante del proveedor en el sitio y la de quien recibe por la comunidad. Con las tres queda la constancia; después no se cambian.</p>
+        </div>
         {propia ? (
           <div className="firmas-vistas">
             <FirmaVista rotulo="Revisor" firma={{ nombre: nombreDeUsuario(propia.revisor, nombreProveedor), trazo: "" }} />
@@ -118,7 +124,9 @@ export default function Detalle() {
       </section>
 
       <section className="panel pila" style={{ gap: 10 }} aria-labelledby="que-paso">
-        <h2 id="que-paso" style={{ margin: 0 }}>Qué pasó después con la factura</h2>
+        <div className="panel-cabeza">
+          <h2 id="que-paso" style={{ margin: 0 }}>Qué pasó después con la factura</h2>
+        </div>
         <p style={{ margin: 0 }}>
           Va en <strong>{etapa.nombre}</strong> <span className="sec">(paso {paso} de {etapas.length} · {etapa.detalle})</span>.{" "}
           {leToca ? `Le toca a ${leToca}.` : f.flujo.estado === "Pagada" ? "Ya se pagó." : "Ya no hay nada que decidir."}

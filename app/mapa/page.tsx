@@ -58,7 +58,7 @@ export default function Mapa() {
         </dl>
 
         <section className="panel pila mapa-panel" aria-labelledby="mapa-titulo">
-          <div className="mapa-barra">
+          <div className="mapa-barra panel-cabeza">
             <h2 id="mapa-titulo" style={{ margin: 0 }}>Municipios y epicentro</h2>
             <Filtros valor={filtro} onCambio={setFiltro} opciones={[
               { id: "todos", texto: "Todos", n: cuenta("todos") },
@@ -84,7 +84,7 @@ export default function Mapa() {
         </section>
 
         <section className="panel pila" aria-labelledby="mapa-tabla">
-          <div>
+          <div className="panel-cabeza">
             <h2 id="mapa-tabla" style={{ margin: 0 }}>Los mismos datos, en tabla <span className="conteo">{visibles.length}</span></h2>
             <p className="sec" style={{ margin: "4px 0 0" }}>Es la alternativa accesible del mapa: trae lo mismo que los marcadores. Pulsa una fila para ubicarla en el mapa.</p>
           </div>

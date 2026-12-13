@@ -33,12 +33,21 @@ export const GUIAS: Record<string, Guia> = {
     hacer: { coordinadora: "seguir el gasto y saltar a lo que necesita atención.", control_interno: "seguir el gasto y abrir lo que está retenido para revisarlo.", pagos: "ver qué está para pago y qué sigue frenado.", otro: SOLO_CONSULTA },
   },
   "/presupuesto": {
-    ver: "el cuadre del fondo, cada rubro contra su tope, las entradas y salidas en orden y el historial de repartos entre rubros",
+    ver: "el cuadre del fondo, cada rubro contra su tope y las entradas y salidas en orden. Para reasignar entre rubros hay una subsección propia en el menú",
     hacer: {
-      coordinadora: "repartir porcentajes entre rubros, con justificación: aplica al instante y otra persona lo revisa después.",
-      control_interno: "revisar los cambios de porcentaje que hizo la coordinadora.",
-      operador: "revisar los cambios de porcentaje que hizo la coordinadora.",
+      coordinadora: "seguir cada rubro contra su tope y, en «Reasignar entre rubros», pasar puntos de uno a otro.",
+      control_interno: "seguir cada rubro y, en «Reasignar entre rubros», revisar los cambios de porcentaje.",
+      operador: "seguir cada rubro y, en «Reasignar entre rubros», revisar los cambios de porcentaje.",
       otro: SOLO_CONSULTA,
+    },
+  },
+  "/presupuesto/repartos": {
+    ver: "cómo se reparte el fondo entre los rubros y el historial de cada cambio de porcentaje, con quién lo aplicó y quién lo revisó",
+    hacer: {
+      coordinadora: "pasar puntos de un rubro a otro, con justificación: aplica al instante y otra persona lo revisa después.",
+      control_interno: "revisar los cambios de porcentaje que hizo la coordinadora. Quien aplicó un cambio no lo revisa.",
+      operador: "revisar los cambios de porcentaje que hizo la coordinadora. Quien aplicó un cambio no lo revisa.",
+      otro: "consultar los repartos sin cambiar nada: los decide la coordinadora y los revisa otra persona.",
     },
   },
   "/movimientos": {
@@ -121,6 +130,7 @@ export const GUIAS: Record<string, Guia> = {
 export function claveGuia(ruta: string): string | null {
   const partes = ruta.split("/").filter(Boolean);
   if (partes.length === 0) return null;
+  if (GUIAS[ruta]) return ruta;
   const clave = partes.length === 1 ? `/${partes[0]}` : `/${partes[0]}/[id]`;
   return GUIAS[clave] ? clave : null;
 }

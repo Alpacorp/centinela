@@ -116,10 +116,12 @@ export default function Inscripcion() {
 
       {puedeInscribir ? (
         <section className="panel pila" style={{ gap: 14 }} aria-labelledby="inscribir">
+          <div className="panel-cabeza">
+            <h2 id="inscribir" style={{ margin: 0 }}>{esEmpresa ? "Inscribir tu empresa" : "Registrar un proveedor nuevo"}</h2>
+            <p className="sec" style={{ margin: 0 }}>{esEmpresa ? "Escribe el NIT de tu empresa: Centinela lo valida en las fuentes y, si está en el SECOP, queda inscrita." : "Escribe el NIT: Centinela lo valida en las fuentes y, si está en el SECOP, lo registras aquí."}</p>
+          </div>
           <div className="insc-arriba">
             <div className="pila" style={{ gap: 12, minWidth: 0 }}>
-              <h2 id="inscribir" style={{ margin: 0 }}>{esEmpresa ? "Inscribir tu empresa" : "Registrar un proveedor nuevo"}</h2>
-              {!esEmpresa && <p className="sec" style={{ margin: 0 }}>Escribe el NIT: Centinela lo valida en las fuentes y, si está en el SECOP, lo registras aquí.</p>}
               <form className="fila verificar-forma" onSubmit={enviar}>
                 <label className="campo">NIT sin dígito de verificación
                   <input className="mono" inputMode="numeric" value={nit} onChange={(e) => setNit(limpio(e.target.value))} placeholder="Ej. 999200001" />
@@ -193,9 +195,11 @@ export default function Inscripcion() {
         </section>
       ) : (
         <section className="panel insc-otro" aria-labelledby="inscribe-contratista">
+          <div className="panel-cabeza">
+            <h2 id="inscribe-contratista" style={{ margin: 0 }}>Desde tu rol solo se consulta</h2>
+          </div>
           <div className="insc-arriba">
             <div className="pila" style={{ gap: 10, minWidth: 0 }}>
-              <h2 id="inscribe-contratista" style={{ margin: 0 }}>Desde tu rol solo se consulta</h2>
               <p className="sec" style={{ margin: 0 }}>Registran proveedores el contratista, la coordinadora y control interno: quien paga no da de alta al proveedor. Aquí sigues el estado de las inscripciones.</p>
               <div><button type="button" className="btn" onClick={() => entrar("coord-1", "/inscripcion")}>Registrar como coordinadora<Icono nombre="flecha" tam={16} /></button></div>
             </div>
@@ -224,7 +228,7 @@ export default function Inscripcion() {
                     <td data-titulo="Semáforo">{e && <Sem palabra={e.semaforo} />}</td>
                     <td data-titulo="Límite" className="num">{e && <Cop v={e.limite} />}</td>
                     <td data-titulo="Estado">{e && <span className={`sem sem-${e.semaforo === "Verde" ? "verde" : "ambar"}`}>{estadoInscripcion(e.semaforo)}</span>}</td>
-                    <td><Link href={`/proveedores/${p.id}`} className="accion" aria-label={`Ver la ficha de ${p.nombre}`}>Ver ficha<Icono nombre="flecha" tam={14} /></Link></td>
+                    <td><Link href={`/proveedores/${p.id}`} className="accion" aria-label={`Ver ficha de ${p.nombre}`}>Ver ficha<Icono nombre="flecha" tam={14} /></Link></td>
                   </tr>
                 );
               })}

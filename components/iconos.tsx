@@ -22,6 +22,7 @@ const TRAZOS: Record<string, ReactNode> = {
   pago: <><rect x="2" y="6" width="20" height="12" rx="2" /><circle cx="12" cy="12" r="2.5" /><path d="M6 12h.01M18 12h.01" /></>,
   dian: <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><path d="m9 15 2 2 4-4" /></>,
   reloj: <><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></>,
+  repartir: <><path d="M4 8h13" /><polyline points="14 5 17 8 14 11" /><path d="M20 16H7" /><polyline points="10 13 7 16 10 19" /></>,
   movimientos: <><path d="M7 20V5" /><polyline points="3 9 7 5 11 9" /><path d="M17 4v15" /><polyline points="13 15 17 19 21 15" /></>,
   mapa: <><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21 3 6" /><line x1="9" y1="3" x2="9" y2="18" /><line x1="15" y1="6" x2="15" y2="21" /></>,
   inscripcion: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><line x1="19" y1="8" x2="19" y2="14" /><line x1="22" y1="11" x2="16" y2="11" /></>,

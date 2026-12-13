@@ -68,7 +68,7 @@ function Registrar() {
 
   return (
     <section className="panel pila" style={{ gap: 14 }} aria-labelledby="registrar-movimiento">
-      <div>
+      <div className="panel-cabeza">
         <h2 id="registrar-movimiento" style={{ margin: 0 }}>Registrar un movimiento</h2>
         <p className="sec" style={{ margin: "4px 0 0" }}>
           Aquí se anota la plata que llega al fondo o que sale de él. Con cada movimiento Centinela recalcula sola el presupuesto y el tope de cada rubro: abajo ves el efecto antes de registrarlo.

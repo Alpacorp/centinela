@@ -170,7 +170,9 @@ export default function Detalle() {
 
       {v && (
         <section className="panel">
-          <h2>Vía urgente</h2>
+          <div className="panel-cabeza">
+            <h2>Vía urgente</h2>
+          </div>
           <p style={{ margin: 0 }}>
             Activada por {nombreUsuario(v.activadaPor)} · justificación pública: «{v.justificacion}». Debe revisarla otra persona de control interno antes de{" "}
             <span className="mono">{venceViaUrgente(v, parametros).slice(0, 16).replace("T", " ")}</span> UTC.
@@ -181,7 +183,9 @@ export default function Detalle() {
       )}
 
       <section className="panel pila" style={{ gap: 10 }}>
-        <h2 style={{ margin: 0 }}>Decisión</h2>
+        <div className="panel-cabeza">
+          <h2 style={{ margin: 0 }}>Decisión</h2>
+        </div>
         {firma1 && <div className="aviso">Firma 1 de 2 de {nombreUsuario(firma1.revisa)}: «{firma1.justificacion}». Falta la firma de pagos.</div>}
         {acciones.length === 0 ? (
           <p className="sec" style={{ margin: 0 }}>
@@ -218,7 +222,9 @@ export default function Detalle() {
       </section>
 
       <section className="panel">
-        <h2>Historial</h2>
+        <div className="panel-cabeza">
+          <h2>Historial</h2>
+        </div>
         {historial.length === 0 ? <p className="sec" style={{ margin: 0 }}>Cargada por {nombreUsuario(f.flujo.cargadaPor)}. Sin decisiones todavía.</p> : (
           <div className="tabla-caja"><div className="tabla-desliza" tabIndex={0} role="group" aria-label="Tabla: se desliza con las flechas si no cabe"><table className="tabla" style={{ border: 0 }}>
             <thead><tr><th>Cuándo</th><th>Quién</th><th>Acción</th><th>Nota</th></tr></thead>

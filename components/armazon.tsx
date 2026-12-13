@@ -11,12 +11,16 @@ import { cuantosPendientes } from "@/lib/demo/resumen";
 import { Icono, Logo } from "./iconos";
 import { GuiaVista, reiniciarGuias } from "./guia";
 
-interface Enlace { href: string; texto: string; icono: string }
+interface Enlace { href: string; texto: string; icono: string; hijos?: Enlace[] }
+
+/** «Presupuesto» con su subsección «Reasignar entre rubros» (el deslizador y el historial de repartos). */
+const PRESUPUESTO: Enlace = { href: "/presupuesto", texto: "Presupuesto", icono: "presupuesto",
+  hijos: [{ href: "/presupuesto/repartos", texto: "Reasignar entre rubros", icono: "repartir" }] };
 
 const GOBIERNO = (pendientes: string): Enlace[] => [
   { href: pendientes, texto: "Pendientes", icono: "bandeja" },
   { href: "/control", texto: "Control del gasto", icono: "control" },
-  { href: "/presupuesto", texto: "Presupuesto", icono: "presupuesto" },
+  PRESUPUESTO,
   { href: "/movimientos", texto: "Movimientos", icono: "movimientos" },
   { href: "/asignaciones", texto: "Asignaciones", icono: "asignaciones" },
   { href: "/facturas", texto: "Facturas", icono: "facturas" },
@@ -49,11 +53,11 @@ const NAV: Record<Rol, Enlace[]> = {
   pagos: [
     { href: "/pagos", texto: "Pendientes", icono: "bandeja" },
     { href: "/control", texto: "Control del gasto", icono: "control" },
-    { href: "/presupuesto", texto: "Presupuesto", icono: "presupuesto" },
+    PRESUPUESTO,
     { href: "/movimientos", texto: "Movimientos", icono: "movimientos" },
     { href: "/facturas", texto: "Facturas", icono: "facturas" },
   ],
-  operador: [{ href: "/presupuesto", texto: "Presupuesto", icono: "presupuesto" }, { href: "/movimientos", texto: "Movimientos", icono: "movimientos" }],
+  operador: [PRESUPUESTO, { href: "/movimientos", texto: "Movimientos", icono: "movimientos" }],
   contratista: [{ href: "/contratista", texto: "Mis facturas", icono: "facturas" }, { href: "/inscripcion", texto: "Inscripción", icono: "inscripcion" }],
   revisor: [{ href: "/revisor", texto: "Mis entregas", icono: "entregas" }],
   publico: [],
@@ -213,11 +217,20 @@ export function Armazon({ children, sinMenu, completa }: { children: ReactNode; 
           <nav className="lateral-nav" aria-label="Principal">
             <p className="lateral-grupo lateral-texto">Trabajo</p>
             {nav.map((x) => (
-              <Link key={x.href} href={x.href} className="lateral-item" title={x.texto} aria-current={activa(x.href) ? "page" : undefined}>
-                <Icono nombre={x.icono} />
-                <span className="lateral-texto">{x.texto}</span>
-                {x.href === inicio && n !== null && n > 0 && <span className="conteo conteo-fuerte">{n}</span>}
-              </Link>
+              <Fragment key={x.href}>
+                <Link href={x.href} className="lateral-item" title={x.texto}
+                  aria-current={activa(x.href) && !x.hijos?.some((h) => activa(h.href)) ? "page" : undefined}>
+                  <Icono nombre={x.icono} />
+                  <span className="lateral-texto">{x.texto}</span>
+                  {x.href === inicio && n !== null && n > 0 && <span className="conteo conteo-fuerte">{n}</span>}
+                </Link>
+                {x.hijos?.map((h) => (
+                  <Link key={h.href} href={h.href} className="lateral-item lateral-sub" title={h.texto} aria-current={activa(h.href) ? "page" : undefined}>
+                    <Icono nombre={h.icono} tam={16} />
+                    <span className="lateral-texto">{h.texto}</span>
+                  </Link>
+                ))}
+              </Fragment>
             ))}
           </nav>
         )}

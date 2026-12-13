@@ -47,8 +47,10 @@ export default function Detalle() {
 
       {!m.respaldoVerificado && (
         <section className="panel pila" style={{ gap: 10 }} aria-labelledby="verificar-respaldo">
-          <h2 id="verificar-respaldo" style={{ margin: 0 }}>Verificar el respaldo</h2>
-          <p className="sec" style={{ margin: 0 }}>Cuando alguien comprueba el soporte (el acto administrativo o el certificado de la transferencia), el aporte empieza a sumar desde ese día. Quien lo registró no lo verifica.</p>
+          <div className="panel-cabeza">
+            <h2 id="verificar-respaldo" style={{ margin: 0 }}>Verificar el respaldo</h2>
+            <p className="sec" style={{ margin: 0 }}>Cuando alguien comprueba el soporte (el acto administrativo o el certificado de la transferencia), el aporte empieza a sumar desde ese día. Quien lo registró no lo verifica.</p>
+          </div>
           {verifica ? (
             <>
               <label className="campo" style={{ maxWidth: 520 }}>Soporte que comprobaste<input value={soporte} maxLength={200} placeholder="Certificado de transferencia o acto administrativo" onChange={(e) => setSoporte(e.target.value)} /></label>
@@ -61,7 +63,9 @@ export default function Detalle() {
 
       <div className="fila">
         <section className="panel" style={{ flex: "1 1 360px" }} aria-labelledby="datos-movimiento">
-          <h2 id="datos-movimiento">Datos del movimiento</h2>
+          <div className="panel-cabeza">
+            <h2 id="datos-movimiento">Datos del movimiento</h2>
+          </div>
           <dl className="pares">
             <div><dt>Monto</dt><dd><Cop v={m.monto} /></dd></div>
             <div><dt>Fecha</dt><dd className="mono">{m.fecha}{m.anunciado !== m.fecha ? ` (anunciado el ${m.anunciado})` : ""}</dd></div>
@@ -75,7 +79,9 @@ export default function Detalle() {
           </dl>
         </section>
         <section className="panel" style={{ flex: "1 1 360px" }} aria-labelledby="traza-movimiento">
-          <h2 id="traza-movimiento">Traza</h2>
+          <div className="panel-cabeza">
+            <h2 id="traza-movimiento">Traza</h2>
+          </div>
           {traza.length === 0 ? <p className="sec" style={{ margin: 0 }}>Este movimiento viene en la hoja de la demo. No tiene más pasos en esta sesión.</p> : (
             <ol className="traza">
               {traza.map((d, i) => (

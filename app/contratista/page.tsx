@@ -50,8 +50,10 @@ export default function Contratista() {
   return (
     <Pagina miga="Mis facturas" titulo={`Mis facturas · ${nombreProveedor(PROVEEDOR)}`} sub={<>NIT <Copiable valor={nit} de="NIT" /> (ficticio). Cada factura dice en qué paso va y, si está frenada, por qué. El detalle trae la traza completa.</>} roles={["contratista"]}>
       <section className="panel pila" style={{ gap: 12 }}>
-        <h2 style={{ margin: 0 }}>Cargar factura</h2>
-        <p className="sec" style={{ margin: 0, fontSize: 13 }}>En la aplicación se sube el XML o se escribe el CUFE y Centinela llena el resto desde la DIAN. En esta demo se escriben los datos.</p>
+        <div className="panel-cabeza">
+          <h2 style={{ margin: 0 }}>Cargar factura</h2>
+          <p className="sec" style={{ margin: 0, fontSize: 13 }}>En la aplicación se sube el XML o se escribe el CUFE y Centinela llena el resto desde la DIAN. En esta demo se escriben los datos.</p>
+        </div>
         <div className="fila" style={{ flexWrap: "wrap", gap: 12 }}>
           <label className="campo">Asignación<select value={asig} onChange={(e) => setAsig(e.target.value)}>{asignaciones.map((x) => <option key={x.id} value={x.id}>{x.id} · {x.rubro} · {x.municipio}</option>)}</select></label>
           <label className="campo">Ítem<select value={codigo} onChange={(e) => { setCodigo(e.target.value); setPrecio(String(item(e.target.value)?.precio ?? 0)); }}>{items.map((p) => <option key={p.codigo} value={p.codigo}>{p.codigo} · {p.item}</option>)}</select></label>

@@ -60,6 +60,8 @@ Este archivo registra lo que el equipo ya decidió y por qué, para no volver a 
 | 2026-12-12 | Montserrat reemplaza a Archivo para el texto; Spline Sans Mono sigue para cifras y códigos | Se probó en todas las vistas: se ve más amable y se lee bien en tablas. Los titulares bajaron de tamaño porque es más ancha |
 | 2026-12-12 | Letra más liviana: titulares en 650 y negrita del cuerpo en 600 | La letra negra y muy condensada se veía pesada en pantallas de trabajo |
 | 2026-12-13 | La simulación es una sola vista: indicadores y el gráfico de presupuesto, asignado y facturado; sale la pantalla de carga marino | Lo pidió Alejandro tras revisar el rediseño: menos texto y más gráficos fáciles de explicar |
+| 2026-12-13 | Las tarjetas con título llevan la cabecera en una banda gris separada del contenido; en la portada, la factura va a la izquierda del recorrido y el titular del caso dice «Control eficiente sobre los recursos» | Lo pidió Alejandro |
+| 2026-12-13 | Reasignar entre rubros y el historial de repartos van en su propia página, como subsección de «Presupuesto» en el menú | Lo pidió Alejandro |
 | 2026-12-13 | La coordinadora y control interno también registran proveedores desde el NIT, en la vista de inscripciones; pagos y el operador no | Lo pidió Alejandro: ahí se validan y se registran. Quien paga no da de alta al proveedor. Cambia docs/03 §7 |
 | 2026-12-13 | La asignación dice con un enlace dónde comprobar lo que la bloqueó (presupuesto, mapa del Reporte 054, ficha del proveedor o aporte); el sello de estado va sin punto; la inscripción, con menos texto | Lo pidió Alejandro |
 | 2026-12-13 | Portada: el recorrido de un peso en bento y los aliados con las fuentes oficiales al final | Lo pidió Alejandro, para distribuir mejor la información |

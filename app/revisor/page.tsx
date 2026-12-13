@@ -101,7 +101,7 @@ export default function Revisor() {
       </section>
 
       <section className="panel whatsapp" aria-labelledby="por-whatsapp">
-        <div className="whatsapp-cabeza">
+        <div className="whatsapp-cabeza panel-cabeza">
           <h2 id="por-whatsapp" style={{ margin: 0 }}>Sin señal en terreno: reporte por WhatsApp</h2>
           <Etiqueta tono="cielo">En la hoja de ruta · aún no conectado</Etiqueta>
         </div>

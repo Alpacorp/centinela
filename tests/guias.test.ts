@@ -7,6 +7,7 @@ describe("guía de cada vista", () => {
     expect(claveGuia("/facturas")).toBe("/facturas");
     expect(claveGuia("/")).toBeNull();
     expect(claveGuia("/no-existe")).toBeNull();
+    expect(claveGuia("/presupuesto/repartos")).toBe("/presupuesto/repartos");
   });
 
   it("cada rol ve lo suyo, y quien no tiene texto propio solo consulta", () => {

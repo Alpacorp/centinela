@@ -70,8 +70,10 @@ export default function Detalle() {
 
       {decide && (
         <section className="panel pila" style={{ gap: 10 }} aria-labelledby="decidir">
-          <h2 id="decidir" style={{ margin: 0 }}>Te toca decidir</h2>
-          <p className="sec" style={{ margin: 0 }}>Pasó las cuatro comprobaciones, pero el proveedor está en rojo. Mira sus alertas en la ficha del proveedor y deja una nota con el motivo.</p>
+          <div className="panel-cabeza">
+            <h2 id="decidir" style={{ margin: 0 }}>Te toca decidir</h2>
+            <p className="sec" style={{ margin: 0 }}>Pasó las cuatro comprobaciones, pero el proveedor está en rojo. Mira sus alertas en la ficha del proveedor y deja una nota con el motivo.</p>
+          </div>
           <label className="campo" style={{ maxWidth: 520 }}>Nota de la decisión<textarea rows={2} value={nota} onChange={(e) => setNota(e.target.value)} /></label>
           {porConfirmar ? (
             <div className="confirmar" role="alertdialog" aria-label="Confirmar la decisión">
@@ -91,7 +93,9 @@ export default function Detalle() {
 
       <div className="fila">
         <section className="panel" style={{ flex: "1 1 360px" }} aria-labelledby="datos-asignacion">
-          <h2 id="datos-asignacion">Qué se comprometió</h2>
+          <div className="panel-cabeza">
+            <h2 id="datos-asignacion">Qué se comprometió</h2>
+          </div>
           <dl className="pares">
             <div><dt>Proveedor</dt><dd><Link href={`/proveedores/${a.proveedor}`}>{nombreProveedor(a.proveedor)}</Link> <Sem palabra={a.semaforoProveedor} /></dd></div>
             <div><dt>Rubro</dt><dd><EtqRubro rubro={a.rubro} /></dd></div>
@@ -103,7 +107,9 @@ export default function Detalle() {
           </dl>
         </section>
         <section className="panel" style={{ flex: "1 1 360px" }} aria-labelledby="traza-asignacion">
-          <h2 id="traza-asignacion">Traza</h2>
+          <div className="panel-cabeza">
+            <h2 id="traza-asignacion">Traza</h2>
+          </div>
           {traza.length === 0 ? (
             <p className="sec" style={{ margin: 0 }}>Esta asignación viene en la hoja de la demo, ya revisada. No tiene más movimientos en esta sesión.</p>
           ) : (

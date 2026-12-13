@@ -111,7 +111,7 @@ export default function Portada() {
         </section>
 
         <section className="editorial" aria-labelledby="caso-titulo">
-          <h2 className="editorial-titulo" id="caso-titulo">{caso ? <>La factura<br />que llegó<br />dos veces</> : <>Lo que se<br />retuvo</>}</h2>
+          <h2 className="editorial-titulo" id="caso-titulo">Control<br />eficiente<br />sobre los<br />recursos</h2>
           <div className="pila portada-muestra" aria-label="Un caso real de la demo">
             <p className="antetitulo">Un caso · la misma factura llegó dos veces</p>
             {caso && original ? (

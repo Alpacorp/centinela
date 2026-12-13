@@ -135,7 +135,9 @@ export default function Simulacion() {
           <LibroEnElTiempo linea={linea} hasta={i} />
         </section>
         <section className="panel pila" style={{ gap: 20 }}>
-          <h2 style={{ margin: 0 }}>Qué pasó con cada registro</h2>
+          <div className="panel-cabeza">
+            <h2 style={{ margin: 0 }}>Qué pasó con cada registro</h2>
+          </div>
           <Reparto titulo="Facturas cargadas" partes={[
             { palabra: "Para pago", n: ac.pasaron, color: color("pago") },
             { palabra: "En revisión", n: ac.enRevision, color: color("revision") },
