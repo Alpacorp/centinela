@@ -49,6 +49,7 @@ Este archivo registra lo que el equipo ya decidió y por qué, para no volver a 
 | 2026-12-12 | El motor rechaza montos, cantidades y precios que no sean enteros mayores que cero, fechas que no sean AAAA-MM-DD y parámetros que no sean enteros | Antes un monto negativo liberaba cupo y una fecha mal escrita apagaba una alerta en silencio |
 | 2026-12-12 | La liberación con dos firmas queda a nombre de quien pone la segunda | Es quien la ejecuta; la nota guarda las dos firmas |
 | 2026-12-12 | Pruebas con mutación (Stryker) sobre `lib/reglas` y `lib/croma`, mínimo 85 % | De 75 % a 98 %: una regla que se puede quitar sin que falle una prueba no está probada |
+| 2026-12-13 | La portada muestra los logos del evento y, sin logo, las fuentes del Estado | Los logos del hackathon (tomados de su sitio y del de la universidad) dan contexto al jurado. Las fuentes van con su nombre para no sugerir que avalan la herramienta. El del PNUD va como texto: su sitio no dejó descargarlo |
 | 2026-12-12 | Montserrat reemplaza a Archivo para el texto; Spline Sans Mono sigue para cifras y códigos | Se probó en todas las vistas: se ve más amable y se lee bien en tablas. Los titulares bajaron de tamaño porque es más ancha |
 | 2026-12-12 | Letra más liviana: titulares en 650 y negrita del cuerpo en 600 | La letra negra y muy condensada se veía pesada en pantallas de trabajo |
 | 2026-12-12 | Gobierno en tres papeles: entidad que usa, operador neutral que firma y código abierto | Nadie tiene todo el poder. Resiste los cambios de gobierno |

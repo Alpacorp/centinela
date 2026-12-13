@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { useDemo } from "@/lib/demo/estado";
 import { EntradasPorRol, useEntrar } from "@/components/entradas";
@@ -6,6 +7,23 @@ import { Armazon, Cop, Millones, Sem } from "@/components/ui";
 import { Icono } from "@/components/iconos";
 import { nombreProveedor, parametros } from "@/lib/demo/datos";
 import { cifras, esPagada } from "@/lib/demo/resumen";
+
+// Quién convoca el reto y qué registros contrasta Centinela. Los logos son de sus dueños y solo van los del evento;
+// las fuentes del Estado van con su nombre, porque se consultan y no avalan la herramienta.
+const EVENTO: { papel: string; nombre: string; url: string; logo?: { src: string; ancho: number; alto: number } }[] = [
+  { papel: "Evento", nombre: "GovTech Summit, por Colombiatech", url: "https://hack.usecroma.com/", logo: { src: "/aliados/govtech-summit.png", ancho: 960, alto: 142 } },
+  { papel: "Entidad del reto", nombre: "PNUD · SIGOB", url: "https://www.undp.org/es/colombia" },
+  { papel: "Sponsor del reto", nombre: "ClickHouse", url: "https://clickhouse.com/", logo: { src: "/aliados/clickhouse.png", ancho: 474, alto: 89 } },
+  { papel: "Datos del Estado", nombre: "Croma", url: "https://usecroma.com/", logo: { src: "/aliados/croma.svg", ancho: 1786, alto: 318 } },
+  { papel: "Lugar", nombre: "Universidad del Rosario", url: "https://urosario.edu.co/", logo: { src: "/aliados/universidad-del-rosario.svg", ancho: 169, alto: 55 } },
+];
+const FUENTES: { sigla: string; que: string; quien: string; url: string }[] = [
+  { sigla: "DIAN", que: "Factura electrónica y sus eventos", quien: "Dirección de Impuestos y Aduanas Nacionales", url: "https://www.dian.gov.co/" },
+  { sigla: "RUES", que: "Matrícula, renovación e ingresos", quien: "Cámaras de comercio", url: "https://www.rues.org.co/" },
+  { sigla: "SECOP", que: "Contratos y sanciones", quien: "Colombia Compra Eficiente", url: "https://www.colombiacompra.gov.co/secop" },
+  { sigla: "Procuraduría", que: "Antecedentes disciplinarios", quien: "Procuraduría General de la Nación", url: "https://www.procuraduria.gov.co/" },
+  { sigla: "SIGEP", que: "Servidores públicos", quien: "Función Pública", url: "https://www.funcionpublica.gov.co/sigep2" },
+];
 
 export default function Portada() {
   const { reiniciar, datos } = useDemo();
@@ -106,6 +124,48 @@ export default function Portada() {
             )}
           </section>
         </div>
+
+        <section className="aliados" aria-labelledby="aliados">
+          <div className="aliados-fila">
+            <div className="aliados-rotulo">
+              <p className="antetitulo">GovTech Hackathon 2026</p>
+              <h2 id="aliados">Hecho para el reto 03, Reconstrucción</h2>
+              <p className="sec">Bogotá, 12 y 13 de diciembre de 2026. El reto pide revisar el gasto del fondo de una emergencia antes de pagarlo.</p>
+            </div>
+            <ul className="aliados-lista">
+              {EVENTO.map((e) => (
+                <li key={e.nombre}>
+                  <a className="aliado" href={e.url} target="_blank" rel="noopener noreferrer" title={`Abrir el sitio de ${e.nombre} en otra pestaña`}>
+                    <span className="aliado-marca">
+                      {e.logo
+                        ? <Image src={e.logo.src} alt={e.nombre} width={e.logo.ancho} height={e.logo.alto} unoptimized />
+                        : <span className="aliado-nombre">{e.nombre}</span>}
+                    </span>
+                    <span className="aliado-papel">{e.papel}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="aliados-fila">
+            <div className="aliados-rotulo">
+              <p className="antetitulo">Fuentes oficiales</p>
+              <h2>Contra qué se contrasta cada peso</h2>
+              <p className="sec">Registros públicos, consultados por medio de Croma. En la demo van simulados, salvo la verificación de un NIT real. Estas entidades no avalan la herramienta.</p>
+            </div>
+            <ul className="aliados-lista">
+              {FUENTES.map((f) => (
+                <li key={f.sigla}>
+                  <a className="aliado aliado-fuente" href={f.url} target="_blank" rel="noopener noreferrer" title={`Abrir el sitio de ${f.quien} en otra pestaña`}>
+                    <span className="aliado-nombre">{f.sigla}</span>
+                    <span className="aliado-que">{f.que}</span>
+                    <span className="aliado-papel">{f.quien}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
 
         <section className="bloque" aria-labelledby="como-funciona">
           <div className="bloque-cabeza">

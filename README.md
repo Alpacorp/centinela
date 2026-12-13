@@ -60,6 +60,10 @@ python3 -I herramientas/extraer_fixtures.py datos/centinela_datos_demo.xlsx test
 | [docs/10-plan-de-trabajo.md](docs/10-plan-de-trabajo.md) | Plan consolidado con el Miro: decisiones congeladas, roles, bloques por hora y lista de requisitos. | Todo el equipo, al arrancar |
 | [docs/00-reto-oficial.md](docs/00-reto-oficial.md) | El texto oficial del reto. | Todo el equipo |
 
+## Marcas de terceros
+
+Los logos de `public/aliados/` (GovTech Summit, ClickHouse, Croma y Universidad del Rosario) son de sus dueños y se usan solo para señalar el evento y el reto. Las entidades del Estado que se consultan aparecen con su nombre, sin logo: no avalan esta herramienta.
+
 ## Reglas del evento que condicionan el repositorio
 
 - No se puede llegar con código hecho, solo con la idea. El jurado evalúa lo construido en el evento. Antes de subir esta carpeta, confirmen con la organización que la investigación y los documentos previos están permitidos. Ver [docs/09-decisiones-y-pendientes.md](docs/09-decisiones-y-pendientes.md).
