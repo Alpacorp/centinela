@@ -32,8 +32,15 @@ export default function Revisor() {
             return (
               <section key={f.id} className="celular-entrega pila" style={{ gap: 8 }} aria-label={`Entrega de la factura ${f.id}`}>
                 <div><strong>{item(f.item)?.item}</strong> · {f.municipio}</div>
-                <div className="sec" style={{ fontSize: 13 }}>{nombreProveedor(f.proveedor)} · factura <span className="mono">{f.id}</span> · esperado <span className="mono">{f.cantidad.toLocaleString("es-CO")}</span> {item(f.item)?.unidad}</div>
+                <div className="sec" style={{ fontSize: 13 }}>{nombreProveedor(f.proveedor)} · factura <span className="mono">{f.id}</span></div>
+                <div className="celular-esperado"><span>Cantidad esperada</span><strong><span className="mono">{f.cantidad.toLocaleString("es-CO")}</span> {item(f.item)?.unidad}</strong></div>
                 <label className="campo">Cantidad recibida<input className="mono" inputMode="numeric" value={q} onChange={(e) => setCant({ ...cant, [f.id]: e.target.value.replace(/\D/g, "") })} style={{ fontSize: 18 }} /></label>
+                {falta && (
+                  <div className="celular-falta" role="status">
+                    <Icono nombre="alerta" tam={18} />
+                    <span><strong>No llegó lo esperado: faltan <span className="mono">{(f.cantidad - Number(q)).toLocaleString("es-CO")}</span> {item(f.item)?.unidad}.</strong> Llegaron <span className="mono">{Number(q).toLocaleString("es-CO")}</span> de <span className="mono">{f.cantidad.toLocaleString("es-CO")}</span>. Escribe qué pasó: la factura pasa a revisión y no se paga lo que no llegó.</span>
+                  </div>
+                )}
                 {falta && <label className="campo">Observación (obligatoria si falta algo)<textarea rows={2} value={obs[f.id] ?? ""} onChange={(e) => setObs({ ...obs, [f.id]: e.target.value })} /></label>}
                 <fieldset className="firmas">
                   <legend>Firmas del acta <span className="mono">{1 + Number(!!firmasDe(f.id).entrega.nombre.trim()) + Number(!!firmasDe(f.id).recibe.nombre.trim())} de 3</span></legend>

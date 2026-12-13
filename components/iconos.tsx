@@ -29,6 +29,7 @@ const TRAZOS: Record<string, ReactNode> = {
   copiar: <><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></>,
   atras: <><path d="M19 12H5" /><polyline points="11 18 5 12 11 6" /></>,
   listo: <polyline points="20 6 9 17 4 12" />,
+  alerta: <><path d="M12 3 2 20h20L12 3z" /><line x1="12" y1="10" x2="12" y2="14" /><line x1="12" y1="17" x2="12.01" y2="17" /></>,
   menu: <><path d="M4 7h16" /><path d="M4 12h16" /><path d="M4 17h16" /></>,
   cerrar: <><path d="M6 6l12 12" /><path d="M18 6L6 18" /></>,
   flecha: <><path d="M5 12h14" /><polyline points="13 6 19 12 13 18" /></>,
