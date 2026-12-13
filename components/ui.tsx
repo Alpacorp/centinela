@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { pesos } from "@/lib/reglas/numeros";
-import type { BarraRubro, FilaPendiente } from "@/lib/demo/resumen";
+import type { FilaPendiente } from "@/lib/demo/resumen";
 import { Icono } from "./iconos";
 import { TablaDatos, type Columna } from "./tabla";
 
@@ -80,7 +80,7 @@ export function Titular({ valor, frase, nota }: { valor: number; frase: string; 
   );
 }
 
-export interface Termino { rotulo: string; valor: number; nota?: ReactNode; op?: "−" | "="; aparte?: boolean; /** Si es un conteo y no pesos. */ conteo?: boolean }
+export interface Termino { rotulo: string; valor: number; nota?: ReactNode; op?: "−" | "="; aparte?: boolean; /** Fondo de la tarjeta de cifra. */ tinte?: "azul" | "amarillo"; /** Si es un conteo y no pesos. */ conteo?: boolean }
 
 /** Línea contable: los términos se leen como una cuenta (disponible − comprometido = saldo). */
 export function LineaContable({ terminos }: { terminos: Termino[] }) {
@@ -89,7 +89,7 @@ export function LineaContable({ terminos }: { terminos: Termino[] }) {
       {terminos.map((t) => (
         <Fragment key={t.rotulo}>
           {t.op && <span className="op" aria-hidden="true">{t.op}</span>}
-          <div className={`termino ${t.aparte ? "aparte" : ""}`}>
+          <div className={`termino ${t.aparte ? "aparte" : ""} ${t.tinte ? `tinte-${t.tinte}` : ""}`}>
             <dt>{t.rotulo}</dt>
             <dd>{t.conteo ? t.valor.toLocaleString("es-CO") : <Millones v={t.valor} />}</dd>
             {t.nota && <div className="nota">{t.nota}</div>}
@@ -101,35 +101,6 @@ export function LineaContable({ terminos }: { terminos: Termino[] }) {
 }
 
 export const pct = (parte: number, total: number) => (total ? `${Math.round((parte * 100) / total)} % del disponible` : "—");
-
-/** Una barra por rubro, todas en la misma escala: comprometido, girado, entregado y la marca del tope. */
-export function BarrasRubro({ filas }: { filas: BarraRubro[] }) {
-  const m = (v: number) => (v / 1_000_000).toLocaleString("es-CO", { maximumFractionDigits: 1 });
-  const max = Math.max(1, ...filas.map((r) => Math.max(r.tope, r.comprometido, r.girado + r.conActaPorPagar)));
-  const w = (v: number) => `${(v * 100) / max}%`;
-  return (
-    <div>
-      {filas.map((r) => (
-        <div key={r.nombre} className="rubro">
-          <span>{r.nombre}</span>
-          <div className="rubro-pista" role="img"
-            aria-label={`${r.nombre}: tope ${m(r.tope)} millones, comprometido ${m(r.comprometido)}, girado ${m(r.girado)}, entregado con constancia ${m(r.girado + r.conActaPorPagar)}`}>
-            <span className="rubro-base" style={{ width: w(r.tope) }} />
-            <span className="rubro-comp" style={{ width: w(r.comprometido) }} />
-            <span className="rubro-girado" style={{ width: w(r.girado) }} />
-            <span className="rubro-acta" style={{ width: w(r.girado + r.conActaPorPagar) }} />
-            <span className="rubro-tope" style={{ left: w(r.tope) }} />
-          </div>
-          <span className="mono rubro-cifra">{m(r.comprometido)} de {m(r.tope)} M · {r.tope ? Math.round((r.comprometido * 100) / r.tope) : 0} %</span>
-          {r.estado !== "Abierto" ? <Sem palabra={r.estado} /> : <span />}
-        </div>
-      ))}
-      <p className="clave">
-        <b>Barra oscura</b>: comprometido. <b>Azul</b>: girado. <b>Línea fina</b>: entregado con constancia. <b>Marca vertical</b>: tope del rubro. Todos los rubros en la misma escala.
-      </p>
-    </div>
-  );
-}
 
 /** Botones de filtro con su conteo (lienzo: «Todos (7)», «Con alerta»…). */
 export function Filtros<T extends string>({ opciones, valor, onCambio }: {

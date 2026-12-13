@@ -97,7 +97,7 @@ export default function Asignaciones() {
                 {a.decisionActual === "En revisión" && usuario && (usuario.rol === "control_interno" || usuario.rol === "coordinadora") && (
                   <div className="pila" style={{ gap: 4, marginTop: 6 }}>
                     <input aria-label={`Nota para ${a.id}`} placeholder="Nota" value={nota[a.id] ?? ""} onChange={(e) => setNota({ ...nota, [a.id]: e.target.value })}
-                      style={{ font: "inherit", fontSize: 13, border: "1px solid var(--linea)", borderRadius: 2, padding: "3px 6px" }} />
+                      style={{ font: "inherit", fontSize: 13, border: "1px solid var(--linea-fuerte)", borderRadius: "var(--r-campo)", padding: "3px 8px" }} />
                     <div className="fila" style={{ gap: 4 }}>
                       <button className="btn" style={{ padding: "3px 8px", fontSize: 12 }} onClick={() => setError({ ...error, [a.id]: decidir(a.id, "aprobar", nota[a.id] ?? "") })}>Aprobar</button>
                       <button className="btn btn-sec" style={{ padding: "3px 8px", fontSize: 12 }} onClick={() => setError({ ...error, [a.id]: decidir(a.id, "rechazar", nota[a.id] ?? "") })}>Rechazar</button>

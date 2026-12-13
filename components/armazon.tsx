@@ -40,7 +40,7 @@ function DondeSeGuarda({ corrida }: { corrida: string | null }) {
   if (guardadoEn === "cargando" || !corrida) return null;
   const donde = guardadoEn === "supabase" ? (pendientes > 0 ? `guardando en la base de datos (${pendientes})` : "guardada en la base de datos") : "guardada en este navegador";
   return (
-    <span className="tope-dato" title={`Corrida ${corrida}: tus decisiones quedan ${donde}. «Reiniciar la demo», en la portada, abre una corrida nueva.`}>
+    <span className="tope-dato" title={`Corrida ${corrida}: tus decisiones quedan ${donde}. «Reiniciar la demo», en la página de entrada, abre una corrida nueva.`}>
       Demo <span className="mono">{corrida.slice(0, 8)}</span> · {donde}
     </span>
   );
@@ -49,7 +49,7 @@ function DondeSeGuarda({ corrida }: { corrida: string | null }) {
 const iniciales = (nombre: string) => nombre.split(/[^A-Za-zÁÉÍÓÚÑáéíóúñ0-9]+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join("").toUpperCase();
 
 /** Armazón de la plataforma: encabezado fijo, menú lateral del rol y el contenido. */
-export function Armazon({ children, sinMenu }: { children: ReactNode; sinMenu?: boolean }) {
+export function Armazon({ children, sinMenu, completa }: { children: ReactNode; sinMenu?: boolean; completa?: boolean }) {
   const { usuario, entrarComo, aviso, datos, guardado, corrida, listo } = useDemo();
   const ruta = usePathname();
   const router = useRouter();
@@ -67,18 +67,77 @@ export function Armazon({ children, sinMenu }: { children: ReactNode; sinMenu?: 
   const inicio = usuario ? INICIO_ROL[usuario.rol] : "/";
   const activa = (href: string) => ruta === href || ruta.startsWith(href + "/");
   return (
-    <div className="app" data-plegado={plegado ? "" : undefined} data-sin-menu={conMenu ? undefined : ""}>
+    <div className="app" data-plegado={plegado && !completa ? "" : undefined} data-completa={completa ? "" : undefined}>
       <a className="saltar" href="#contenido">Saltar al contenido</a>
-      <header className="tope">
-        <Link href="/" className="tope-marca" aria-label="Centinela, inicio">
-          <Logo tam={30} />
-          <span><span className="marca">CENTINELA</span><span className="tope-lema">Control del gasto de emergencia</span></span>
-        </Link>
-        <span className="tope-caso">Sismo del Eje Cafetero</span>
-        <div className="tope-der">
-          <span className="tope-dato">Corte <span className="mono">{CORTE_DEMO}</span></span>
-          <DondeSeGuarda corrida={listo ? corrida : null} />
-          {conUsuario ? (
+      {completa && (
+        <header className="franja">
+          <Link href="/" className="franja-marca" aria-label="Centinela, inicio">
+            <Logo tam={28} />
+            <span className="marca">CENTINELA</span>
+          </Link>
+          <nav className="franja-nav" aria-label="Principal">
+            <Link href="/">Portada</Link>
+            <Link href="/simulacion">Simulación</Link>
+            {conUsuario ? <Link href={inicio} className="franja-btn">Volver a mi trabajo</Link> : <Link href="/entrar" className="franja-btn">Entrar con un rol</Link>}
+          </nav>
+        </header>
+      )}
+      {!completa && <aside className="lateral" aria-label="Menú lateral">
+        <div className="lateral-cabeza">
+          <Link href="/" className="lateral-marca" aria-label="Centinela, inicio">
+            <Logo tam={30} />
+            <span className="lateral-texto"><span className="marca">CENTINELA</span><span className="lateral-lema">Control del gasto de emergencia</span></span>
+          </Link>
+          <button type="button" className="lateral-plegar" aria-label={plegado ? "Desplegar menú" : "Plegar menú"} aria-expanded={!plegado} onClick={plegar}>
+            <Icono nombre="plegar" tam={16} />
+          </button>
+        </div>
+        <span className="filo" aria-hidden="true" />
+        {conMenu && (
+          <nav className="lateral-nav" aria-label="Principal">
+            <p className="lateral-grupo lateral-texto">Trabajo</p>
+            {nav.map((x) => (
+              <Link key={x.href} href={x.href} className="lateral-item" title={x.texto} aria-current={activa(x.href) ? "page" : undefined}>
+                <Icono nombre={x.icono} />
+                <span className="lateral-texto">{x.texto}</span>
+                {x.href === inicio && n !== null && n > 0 && <span className="conteo conteo-fuerte">{n}</span>}
+              </Link>
+            ))}
+          </nav>
+        )}
+        <div className="lateral-pie">
+          <p className="lateral-grupo lateral-texto">Demo</p>
+          {!conUsuario && (
+            <Link href="/" className="lateral-item" title="Portada" aria-current={ruta === "/" ? "page" : undefined}>
+              <Icono nombre="bandeja" /><span className="lateral-texto">Portada</span>
+            </Link>
+          )}
+          {!conUsuario && (
+            <Link href="/entrar" className="lateral-item" title="Entrar con un rol" aria-current={activa("/entrar") ? "page" : undefined}>
+              <Icono nombre="salir" /><span className="lateral-texto">Entrar con un rol</span>
+            </Link>
+          )}
+          <Link href="/publico" className="lateral-item" title="Tablero público" aria-current={activa("/publico") ? "page" : undefined}>
+            <Icono nombre="publico" /><span className="lateral-texto">Tablero público</span>
+          </Link>
+          <Link href="/simulacion" className="lateral-item" title="Simulación de la emergencia" aria-current={activa("/simulacion") ? "page" : undefined}>
+            <Icono nombre="simulacion" /><span className="lateral-texto">Simulación</span>
+          </Link>
+          {conUsuario && (
+            <button type="button" className="lateral-item" title="Cambiar de rol" onClick={() => { entrarComo(null); router.push("/entrar"); }}>
+              <Icono nombre="salir" /><span className="lateral-texto">Cambiar de rol</span>
+            </button>
+          )}
+        </div>
+      </aside>}
+      <div className="cuerpo">
+        <div className="barra">
+          <div className="barra-izq">
+            <span className="barra-caso">Sismo del Eje Cafetero</span>
+            <span className="tope-dato">Corte <span className="mono">{CORTE_DEMO}</span></span>
+            <DondeSeGuarda corrida={listo ? corrida : null} />
+          </div>
+          {conUsuario && !completa ? (
             <div className="usuario">
               <span className="avatar" aria-hidden="true">{iniciales(usuario!.nombre)}</span>
               <span className="usuario-datos">
@@ -96,38 +155,6 @@ export function Armazon({ children, sinMenu }: { children: ReactNode; sinMenu?: 
             <span className="usuario-rol">{ruta === "/publico" ? "Portal ciudadano · sin registro" : "Demostración · datos ficticios"}</span>
           )}
         </div>
-      </header>
-      {conMenu && (
-        <aside className="lateral" aria-label="Menú lateral">
-          <div className="lateral-cabeza">
-            <span className="lateral-texto">Fondo de la emergencia</span>
-            <button type="button" className="lateral-plegar" aria-label={plegado ? "Desplegar menú" : "Plegar menú"} aria-expanded={!plegado} onClick={plegar}>
-              <Icono nombre="plegar" tam={16} />
-            </button>
-          </div>
-          <nav className="lateral-nav" aria-label="Principal">
-            {nav.map((x) => (
-              <Link key={x.href} href={x.href} className="lateral-item" title={x.texto} aria-current={activa(x.href) ? "page" : undefined}>
-                <Icono nombre={x.icono} />
-                <span className="lateral-texto">{x.texto}</span>
-                {x.href === inicio && n !== null && n > 0 && <span className="conteo conteo-fuerte">{n}</span>}
-              </Link>
-            ))}
-          </nav>
-          <div className="lateral-pie">
-            <Link href="/publico" className="lateral-item" title="Tablero público" aria-current={activa("/publico") ? "page" : undefined}>
-              <Icono nombre="publico" /><span className="lateral-texto">Tablero público</span>
-            </Link>
-            <Link href="/simulacion" className="lateral-item" title="Simulación de la emergencia">
-              <Icono nombre="simulacion" /><span className="lateral-texto">Simulación</span>
-            </Link>
-            <button type="button" className="lateral-item" title="Cambiar de rol" onClick={() => { entrarComo(null); router.push("/"); }}>
-              <Icono nombre="salir" /><span className="lateral-texto">Cambiar de rol</span>
-            </button>
-          </div>
-        </aside>
-      )}
-      <div className="cuerpo">
         {aviso && <div className="aviso aviso-tope" role="status">{aviso}</div>}
         {children}
       </div>
@@ -212,7 +239,7 @@ export function Pagina({ titulo, sub, roles, acciones, children }: {
         ) : (
           <div className="aviso">
             Esta pantalla es de {roles!.map((r) => NOMBRE_ROL[r]).join(" o ")}.{" "}
-            {usuario ? <Link href={INICIO_ROL[usuario.rol]}>Ir a tu inicio</Link> : <Link href="/">Elige un rol en la portada</Link>}
+            {usuario ? <Link href={INICIO_ROL[usuario.rol]}>Ir a tu inicio</Link> : <Link href="/entrar">Elige un rol</Link>}
           </div>
         )}
       </main>

@@ -17,11 +17,11 @@ Frase para el video: «Las cifras del sismo y la validación del NIT son reales.
 
 ## Cómo entra el jurado
 
-1. **Portada con botones por rol.** Un clic y está adentro, sin contraseña. Son usuarios de demo en una emergencia de demo.
+1. **Página de entrada con botones por rol** (`/entrar`, enlazada desde la portada). Un clic y está adentro, sin contraseña. Son usuarios de demo en una emergencia de demo.
 2. **Datos ya cargados:** la semilla de [07-casos-de-prueba.md](07-casos-de-prueba.md), con alertas en todos los estados.
 3. **Validación en vivo de un NIT real,** leída de caché si ya se consultó. Ningún clic del jurado gasta créditos.
 4. **Botón «Reiniciar la demo»,** por si un jurado aprueba todo y deja el escenario vacío.
-5. **«Cómo probarlo en dos minutos»** en la portada y en el texto de la entrega.
+5. **«Cómo probarlo en dos minutos»** en el texto de la entrega (ya no va en la portada: decidido el 13 de diciembre de 2026).
 
 Texto para la entrega, junto al link:
 

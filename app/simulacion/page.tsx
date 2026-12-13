@@ -4,12 +4,13 @@ import { useEffect, useMemo, useState } from "react";
 import { Armazon, Cop, LineaContable, Sem, Titular } from "@/components/ui";
 import { Icono } from "@/components/iconos";
 import { EntradasPorRol } from "@/components/entradas";
+import { LibroEnElTiempo } from "@/components/graficos";
 import { FECHA_SISMO, lineaDeTiempo, type Acumulado, type Suceso } from "@/lib/demo/simulacion";
 import { diasEntre } from "@/lib/reglas/numeros";
 
 const CERO: Acumulado = { vigente: 0, comprometido: 0, bloqueadas: 0, pasaron: 0, enRevision: 0, retenidas: 0, retenido: 0, facturas: 0 };
 const PASO_MS = 320;
-const RENGLONES = 8;
+const RENGLONES = 5;
 
 // Qué se está cargando en cada momento, dicho para quien nunca vio la plataforma.
 type Paso = "plata" | "asignacion" | "factura";
@@ -82,7 +83,12 @@ export default function Simulacion() {
   const libro = (
       <section className="panel">
         <div className="panel-cabeza">
-          <h2>El libro, renglón por renglón</h2>
+          <h2>El libro en el tiempo</h2>
+          <span className="sec" style={{ fontSize: 12 }}>pasa el cursor por cada día o cada punto para ver la cifra</span>
+        </div>
+        <LibroEnElTiempo linea={linea} hasta={i} />
+        <div className="panel-cabeza" style={{ marginTop: 22 }}>
+          <h2>Los últimos renglones</h2>
           <span className="sec mono" style={{ fontSize: 12 }}>{i} de {n}</span>
         </div>
         <div className="sim-libro">
@@ -139,8 +145,8 @@ export default function Simulacion() {
       <Titular valor={ac.retenido} frase="retenidos antes de pagarse"
         nota={<><span className="mono">{ac.retenidas}</span> facturas retenidas de <span className="mono">{ac.facturas}</span> cargadas. Ninguna se paga hasta que dos personas distintas la revisen y firmen. Además, <span className="mono">{ac.bloqueadas}</span> asignaciones se bloquearon antes de comprometer cupo.</>} />
       <LineaContable terminos={[
-        { rotulo: "Fondo vigente", valor: ac.vigente, nota: "entradas con respaldo" },
-        { rotulo: "Comprometido", valor: ac.comprometido, nota: "asignaciones que caben", op: "−" },
+        { rotulo: "Fondo vigente", tinte: "azul", valor: ac.vigente, nota: "entradas con respaldo" },
+        { rotulo: "Comprometido", tinte: "amarillo", valor: ac.comprometido, nota: "asignaciones que caben", op: "−" },
         { rotulo: "Saldo por asignar", valor: ac.vigente - ac.comprometido, op: "=" },
         { rotulo: "Pasaron solas a pago", valor: ac.pasaron, nota: "facturas sin alertas", conteo: true, aparte: true },
         { rotulo: "En revisión", valor: ac.enRevision, nota: "facturas en ámbar", conteo: true, aparte: true },

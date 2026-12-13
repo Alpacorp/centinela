@@ -1,7 +1,8 @@
 "use client";
 // Tablero ciudadano (lienzo «Público»): sin registro, sin datos personales, las mismas cifras del gobierno.
 import { useState } from "react";
-import { Armazon, BarrasRubro, Cop, Filtros, LineaContable, Panel, Sem, Titular, pct, useBusqueda } from "@/components/ui";
+import { Armazon, Cop, Filtros, Panel, Sem, Titular, useBusqueda } from "@/components/ui";
+import { FacturasEnElTiempo, FondoBarra, PuntosFacturas, ProveedoresBarras, RubrosGrafico } from "@/components/graficos";
 import { TablaDatos } from "@/components/tabla";
 import { useDemo } from "@/lib/demo/estado";
 import { nombreProveedor, semilla } from "@/lib/demo/datos";
@@ -48,7 +49,16 @@ export default function Publico() {
   const rubros = [...new Set(contratos.map((x) => x.rubro))];
   const visibles = contratos.filter((x) => rubro === "todos" || x.rubro === rubro).filter((x) => coincide(x.proveedor, x.nit, x.rubro));
 
-  const abiertas = datos.facturas.filter((f) => f.flujo.estado === "Retenida" || f.flujo.estado === "En revisión").length;
+  const barras = barrasRubro(datos);
+  const fechadas = datos.facturas.map((f) => ({ id: f.id, rubro: f.rubro, valor: f.evaluacion.valor, estado: f.flujo.estado, fecha: f.fecha }));
+  const puntos = fechadas;
+  const porProveedor = new Map<string, { clave: string; nombre: string; valor: number; semaforo: string }>();
+  for (const x of contratos) {
+    const prev = porProveedor.get(x.nit);
+    if (prev) prev.valor += x.asignado;
+    else porProveedor.set(x.nit, { clave: x.nit, nombre: x.proveedor, valor: x.asignado, semaforo: x.semaforo });
+  }
+  const proveedores = [...porProveedor.values()];
   const lasRetenidas = datos.facturas.filter((f) => f.flujo.estado === "Retenida");
   const retenidas = lasRetenidas.length;
   const retenido = lasRetenidas.reduce((t, f) => t + f.evaluacion.valor, 0);
@@ -65,7 +75,7 @@ export default function Publico() {
   };
 
   return (
-    <Armazon>
+    <Armazon completa>
       <main className="contenido pila" id="contenido">
         <div className="cabeza">
           <div>
@@ -79,31 +89,34 @@ export default function Publico() {
 
         <Titular valor={retenido} frase="retenidos antes de pagarse"
           nota={<>En <span className="mono">{retenidas}</span> facturas que una regla marcó en rojo. Ninguna se paga hasta que dos personas distintas las revisen y firmen.</>} />
-        <LineaContable terminos={[
-          { rotulo: "Disponible", valor: c.disponible, nota: "fondos confirmados" },
-          { rotulo: "Comprometido", valor: c.comprometido, nota: pct(c.comprometido, c.disponible), op: "−" },
-          { rotulo: "Saldo por asignar", valor: c.disponible - c.comprometido, nota: pct(c.disponible - c.comprometido, c.disponible), op: "=" },
-          { rotulo: "Entregado con constancia", valor: c.conActa, nota: pct(c.conActa, c.disponible), aparte: true },
-          { rotulo: "Girado a proveedores", valor: c.girado, nota: pct(c.girado, c.disponible), aparte: true },
-        ]} />
+        <Panel titulo="Cómo va el fondo" nota="pasa el cursor por cada parte para ver la cifra" fuente="las mismas asignaciones, entregas y pagos que ve el gobierno">
+          <FondoBarra filas={barras} disponible={c.disponible} />
+        </Panel>
 
         <div className="columnas">
-          <Panel titulo="En qué se gasta" nota="millones de pesos" fuente="las mismas asignaciones, entregas y pagos que ve el gobierno" style={{ flex: "2 1 560px" }}>
-            <BarrasRubro filas={barrasRubro(datos)} />
+          <Panel titulo="En qué se gasta" nota="cada rubro contra su tope" fuente="asignaciones aprobadas y entregas confirmadas" style={{ flex: "2 1 560px" }}>
+            <RubrosGrafico filas={barras} />
           </Panel>
-          <Panel titulo="Alertas de control" style={{ flex: "1 1 300px" }}>
-            <dl className="pares">
-              <div><dt>Abiertas</dt><dd className="mono">{abiertas}</dd></div>
-              <div><dt>Pagos retenidos</dt><dd className="mono">{retenidas}</dd></div>
-              <div><dt>Resueltas con explicación</dt><dd className="mono">{resueltas}</dd></div>
-              <div><dt>Vía urgente usada</dt><dd className="mono">{urgentes.length}</dd></div>
-            </dl>
+          <Panel titulo="Cómo va cada factura" nota="un punto por factura" style={{ flex: "1 1 300px" }}>
+            <PuntosFacturas facturas={puntos} />
+            <p className="sec" style={{ fontSize: 12, margin: "12px 0 0" }}>
+              {resueltas > 0 && <><span className="mono">{resueltas}</span> {resueltas === 1 ? "decisión publicada" : "decisiones publicadas"} con su explicación. </>}
+              Una alerta pide revisar: no es una acusación.
+            </p>
             {urgentes.length > 0 && (
-              <ul className="sec" style={{ fontSize: 12, paddingLeft: 18, margin: "8px 0 0" }}>
-                {urgentes.map((f) => <li key={f.id}>{f.id}: «{f.flujo.viaUrgente!.justificacion}»</li>)}
+              <ul className="sec" style={{ fontSize: 12, paddingLeft: 18, margin: "6px 0 0" }}>
+                {urgentes.map((f) => <li key={f.id}>Vía urgente en {f.id}: «{f.flujo.viaUrgente!.justificacion}»</li>)}
               </ul>
             )}
-            <p className="sec" style={{ fontSize: 12, margin: "8px 0 0" }}>Cada decisión se publica con su explicación. Una alerta pide revisar: no es una acusación.</p>
+          </Panel>
+        </div>
+
+        <div className="columnas">
+          <Panel titulo="A quién se le asigna" nota="proveedores por monto asignado" fuente="asignaciones aprobadas" style={{ flex: "1 1 460px" }}>
+            <ProveedoresBarras items={proveedores} />
+          </Panel>
+          <Panel titulo="Facturas en el tiempo" nota="valor por día, según su estado" fuente="facturas cargadas en Centinela" style={{ flex: "1 1 420px" }}>
+            <FacturasEnElTiempo facturas={fechadas} />
           </Panel>
         </div>
 
