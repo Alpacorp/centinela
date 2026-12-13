@@ -5,7 +5,7 @@ describe("guía de cada vista", () => {
   it("los detalles usan la guía de su lista y la portada no lleva guía", () => {
     expect(claveGuia("/facturas/F08")).toBe("/facturas/[id]");
     expect(claveGuia("/facturas")).toBe("/facturas");
-    expect(claveGuia("/")).toBeNull();
+    expect(claveGuia("/")).toBe("/");
     expect(claveGuia("/no-existe")).toBeNull();
     expect(claveGuia("/presupuesto/repartos")).toBe("/presupuesto/repartos");
   });

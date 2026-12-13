@@ -6,6 +6,7 @@ import { useEntrar } from "@/components/entradas";
 import { Cop, Millones, Sem } from "@/components/ui";
 import { Icono, Logo } from "@/components/iconos";
 import { DistintivoEmergencia, PiePlataforma } from "@/components/armazon";
+import { GuiaVista } from "@/components/guia";
 import { nombreProveedor, parametros } from "@/lib/demo/datos";
 import { cifras, esPagada } from "@/lib/demo/resumen";
 
@@ -67,6 +68,7 @@ export default function Portada() {
   return (
     <div className="landing">
       <a className="saltar" href="#contenido">Saltar al contenido</a>
+      <GuiaVista flotante />
       <header className="heroe">
         <Image className="heroe-foto" src="/portada/paisaje-cafetero.webp" alt="" fill priority sizes="100vw" />
         <span className="heroe-velo" aria-hidden="true" />
@@ -160,13 +162,16 @@ export default function Portada() {
           <div className="recorrido">
             <aside className="recorrido-semaforo" aria-labelledby="recorrido-semaforo">
               <h3 id="recorrido-semaforo">El semáforo de las facturas</h3>
-              <p>Cada factura sale con un color según las reglas que se disparan. Lo verde pasa solo, lo ámbar lo revisa control interno y lo rojo se retiene hasta tener dos firmas.</p>
-              <ul className="etapa-semaforo" aria-label="Cómo quedaron las facturas">
-                {niveles.map((n) => (
-                  <li key={n.palabra}>
-                    <span className={`sem sem-${n.tono}`}>{n.palabra}</span>
-                    <span className="etapa-semaforo-que">{n.tono === "verde" ? "pasaron solas" : n.tono === "ambar" ? "a revisión" : "retenidas"}</span>
-                    <span className="mono">{n.n}</span>
+              <p>Cada factura sale con un color según las reglas que se disparan. Así quedaron las de esta demo:</p>
+              {/* Un semáforo de verdad: la caja marina con sus tres luces, de arriba abajo rojo, ámbar y verde. Cada luz lleva su cifra y, al lado, su palabra: nada se entiende solo por el color. */}
+              <ul className="semaforo-luces" aria-label="Cómo quedaron las facturas">
+                {[...niveles].reverse().map((n) => (
+                  <li key={n.palabra} className={`luz luz-${n.tono}`}>
+                    <span className="luz-foco mono" aria-hidden="true">{n.n}</span>
+                    <span className="luz-texto">
+                      <span className="luz-cabeza"><span className={`sem sem-${n.tono}`}>{n.palabra}</span><strong><span className="mono">{n.n}</span> {n.tono === "verde" ? "pasaron solas" : n.tono === "ambar" ? "a revisión" : "retenidas"}</strong></span>
+                      <span className="luz-que">{n.tono === "verde" ? "Ninguna regla se disparó: pasan solas a pago." : n.tono === "ambar" ? "Control interno las revisa antes de pagar: aprueba con nota, pide soporte o rechaza." : "Se retienen hasta tener dos firmas de personas distintas, nunca de quien las cargó."}</span>
+                    </span>
                   </li>
                 ))}
               </ul>

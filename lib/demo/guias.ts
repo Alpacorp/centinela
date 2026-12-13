@@ -16,6 +16,13 @@ const SOLO_CONSULTA = "consultar todo sin cambiar nada: las decisiones de esta v
 const ENTRA = "mirar. Para actuar, entra con un rol desde el selector de arriba a la derecha.";
 
 export const GUIAS: Record<string, Guia> = {
+  "/": {
+    ver: "de qué se trata Centinela: la emergencia que se atiende, un caso real de la demo, el semáforo de las facturas y el recorrido de un peso en seis controles",
+    hacer: {
+      sin_rol: "ver la emergencia en 20 segundos o entrar con un rol (coordinadora, control interno, pagos, contratista o revisor) para usar la plataforma.",
+      otro: "volver a tu trabajo con «Entrar con un rol», ver la simulación o abrir el tablero público.",
+    },
+  },
   "/coordinadora": {
     ver: "lo que te toca hoy, ordenado por riesgo: los rubros en alerta o bloqueados y las últimas asignaciones que Centinela frenó",
     hacer: { coordinadora: "crear una asignación con «Nueva asignación»: Centinela revisa el tope del rubro, el municipio, el límite del proveedor y el aporte que la paga antes de comprometer. Las asignaciones a un proveedor en rojo las decide control interno, no tú." },
@@ -129,7 +136,7 @@ export const GUIAS: Record<string, Guia> = {
 /** La clave de la guía para una ruta: los detalles comparten la suya («/facturas/F08» → «/facturas/[id]»). */
 export function claveGuia(ruta: string): string | null {
   const partes = ruta.split("/").filter(Boolean);
-  if (partes.length === 0) return null;
+  if (partes.length === 0) return GUIAS["/"] ? "/" : null;
   if (GUIAS[ruta]) return ruta;
   const clave = partes.length === 1 ? `/${partes[0]}` : `/${partes[0]}/[id]`;
   return GUIAS[clave] ? clave : null;
