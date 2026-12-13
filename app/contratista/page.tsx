@@ -39,14 +39,17 @@ export default function Contratista() {
   const [cufe, setCufe] = useState("cufe-a7b1");
   const [existe, setExiste] = useState(true);
   const [creada, setCreada] = useState<string | null>(null);
+  const [errorCarga, setErrorCarga] = useState<string | null>(null);
   const a = asignaciones.find((x) => x.id === asig);
   const nit = semilla.proveedores.find((p) => p.id === PROVEEDOR)!.nit;
   const cargar = () => {
     if (!a) return;
-    setCreada(cargarFactura({
+    const r = cargarFactura({
       fecha: HOY_DEMO, proveedor: PROVEEDOR, nit, numero, rubro: a.rubro, item: codigo, cantidad: Number(cantidad) || 0,
       precioUnitario: Number(precio) || 0, municipio: a.municipio, entidad: "UNGRD (coordinador)", cufe,
-    }, existe));
+    }, existe);
+    setCreada("id" in r ? r.id : null);
+    setErrorCarga("error" in r ? r.error : null);
   };
   return (
     <Pagina titulo={`Mis facturas · ${nombreProveedor(PROVEEDOR)}`} sub={<>NIT <span className="mono">{nit}</span> (ficticio). Cada factura dice en qué paso va y, si está frenada, por qué.</>} roles={["contratista"]}>
@@ -66,6 +69,7 @@ export default function Contratista() {
           <span>Valor: <Cop v={(Number(cantidad) || 0) * (Number(precio) || 0)} /> · referencia <Cop v={item(codigo)?.precio ?? 0} /> por {item(codigo)?.unidad}</span>
           <button className="btn" style={{ marginLeft: "auto" }} onClick={cargar} disabled={!a}>Cargar</button>
         </div>
+        {errorCarga && <div className="error" role="alert">{errorCarga}</div>}
         {creada && <div className="aviso" role="status" style={{ color: "var(--verde)", background: "var(--verde-fondo)" }}>Cargada como {creada}. Abajo ves en qué paso va.</div>}
       </section>
       <table className="tabla">

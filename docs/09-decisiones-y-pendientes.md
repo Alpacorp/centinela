@@ -6,6 +6,9 @@ Este archivo registra lo que el equipo ya decidió y por qué, para no volver a 
 
 | Fecha | Decisión | Por qué |
 |---|---|---|
+| 2026-12-12 | Las decisiones se guardan como eventos en `decisiones` (Supabase), una corrida por navegador. El estado se reconstruye con el motor; nada se guarda calculado | Es lo que pide el doc 05: solo inserciones y saldos calculados. Con una corrida por navegador, dos jurados probando a la vez no se pisan, y reiniciar no borra nada |
+| 2026-12-12 | Solo el servidor escribe en Supabase y vuelve a aplicar las reglas antes de guardar. Sin Supabase configurado, la demo guarda en el navegador | Así una llamada directa a la API no salta la separación de funciones. Mientras no haya autenticación, el «quién» lo declara el botón de rol de la portada (usuarios de demo sin contraseña) |
+| 2026-12-12 | Validaciones nuevas al guardar: la cantidad recibida no pasa de la facturada, una entrega se confirma una sola vez, y cada contratista carga solo facturas de su proveedor y con su NIT | No estaban escritas en el doc 03. Sin ellas, un evento podía dejar la demo en un estado imposible |
 | 2026-12-12 | El tope del sobreprecio (50), el medio punto por punto porcentual y el puntaje máximo (100) son parámetros, no números en el código | Ningún umbral va en el código. Estaban en el texto y en la fórmula de la hoja, no como filas |
 | 2026-12-12 | Los mensajes de la asignación escriben «COP» en todos los montos | El ejemplo del límite del proveedor no lo llevaba; el código lo pone siempre |
 | 2026-12-12 | Una asignación En revisión que control interno rechaza queda «Rechazada» y libera el cupo y el saldo de la fuente | El documento decía que se liberaba, pero no nombraba el estado |

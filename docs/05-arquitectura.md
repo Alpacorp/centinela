@@ -95,10 +95,10 @@ erDiagram
 | `municipios` | código DIVIPOLA, nombre, departamento, en el Reporte 054 | La muestra de la demo es simulada |
 | `precios_referencia` | código, ítem, unidad, rubro, precio (mediana de SECOP II), número de contratos, actividades CIIU que corresponden, fuente del precio | Base del sobreprecio y de «actividad no corresponde» |
 | `alertas` | factura o proveedor, tipo, puntos, explicación, estado | |
-| `decisiones` | alerta, factura o asignación, acción, nota, quién, cuándo | Aprobar, pedir soporte, rechazar, liberar, activar o revisar la vía urgente |
+| `decisiones` | corrida, posición, objeto (factura o asignación), id del objeto, acción, nota, quién, cuándo, evento completo (JSON) | Cada acción de la demo es un evento: aprobar, pedir soporte, rechazar, liberar (firma 1 y 2), activar o revisar la vía urgente, pagar, asignar, decidir una asignación, cargar factura y confirmar entrega. Solo se agregan filas; el estado se reconstruye pasando los eventos, en orden, por el motor de reglas. El servidor vuelve a aplicar las reglas antes de guardar. Una corrida por navegador; «Reiniciar la demo» abre otra sin borrar nada |
 | `pagos` | factura, fecha, monto, cuenta | En el MVP, manual o por CSV |
 | `cache_croma` | clave, respuesta, as_of, consultado_en, créditos | |
-| `auditoria` | tabla, id, acción, antes, después, quién, cuándo, hash anterior, hash | Solo se agregan filas. Registro encadenado con SHA-256 (D12): cambiar una fila rompe la cadena |
+| `auditoria` | tabla, id, acción, antes, después, quién, cuándo, hash anterior, hash | Solo se agregan filas. Registro encadenado con SHA-256 (D12): cambiar una fila rompe la cadena. La llena un disparador al insertar en `decisiones`; `verificar_auditoria()` recorre la cadena y devuelve las filas que no cuadran |
 
 Los saldos no se guardan: se calculan. Tope, comprometido, facturado, para pago y retenido salen de los movimientos, las asignaciones y las facturas.
 
@@ -106,7 +106,7 @@ Los saldos no se guardan: se calculan. Tope, comprometido, facturado, para pago 
 
 | Riesgo | Control |
 |---|---|
-| Alguien edita o borra un registro | Las tablas de movimientos, decisiones y auditoría solo admiten `INSERT`, con políticas de Supabase (RLS) y un disparador que rechaza `UPDATE` y `DELETE` |
+| Alguien edita o borra un registro | Las tablas de movimientos, decisiones y auditoría solo admiten `INSERT`, con políticas de Supabase (RLS) y un disparador que rechaza `UPDATE`, `DELETE` y `TRUNCATE`. Hoy solo el servidor escribe, con la llave secreta en `SUPABASE_SECRET_KEY`; el navegador no tiene acceso directo (RLS sin políticas para `anon` ni `authenticated`) |
 | Un rol hace lo que no le toca | RLS por rol, según la tabla de separación de funciones de [03-logica-de-negocio.md](03-logica-de-negocio.md) |
 | Cambio silencioso de parámetros | Un cambio queda propuesto hasta la segunda firma, y se publica |
 | Reasignación de porcentajes sin control | Aplica al instante con la firma de quien coordina, queda publicada con su justificación y entra a la bandeja del operador para revisión. Quien la aplicó no puede revisarla |

@@ -14,10 +14,23 @@ npm test        # motor de reglas contra los casos de la hoja y las pruebas U1 a
 npm run dev     # aplicación en http://localhost:3000
 ```
 
+### Guardar las decisiones en Supabase
+
+Sin configurar nada, la demo guarda en el navegador. Para guardar en Supabase:
+
+1. Crea un proyecto en Supabase y, en el editor SQL, corre `supabase/migrations/20261212000000_decisiones.sql`.
+2. Copia `.env.example` como `.env.local` y pon `SUPABASE_URL` y `SUPABASE_SECRET_KEY` (Project Settings → API). En Vercel van en las variables de entorno del proyecto.
+3. Reinicia `npm run dev`. La barra de arriba dice «Guardado en Supabase».
+
+Para revisar la bitácora, en el editor SQL: `select * from verificar_auditoria();` (vacío quiere decir que la cadena está intacta).
+
 | Carpeta | Qué tiene |
 |---|---|
 | `docs/` | La fuente de verdad: reglas, casos, arquitectura y diseño. Si el código y un documento no coinciden, se corrige uno de los dos en el mismo commit |
 | `lib/reglas/` | El motor de reglas: funciones puras, sin base de datos ni red |
+| `lib/demo/` | Estado de la demo: usuarios, eventos y su reconstrucción con el motor |
+| `lib/db/` y `app/api/decisiones/` | Guardado en Supabase desde el servidor, que vuelve a aplicar las reglas |
+| `supabase/migrations/` | Tablas `decisiones` y `auditoria`: solo inserciones, cadena SHA-256 y RLS |
 | `tests/` | Pruebas en Vitest. `tests/fixtures/` sale de la hoja con `herramientas/extraer_fixtures.py` |
 | `datos/centinela_datos_demo.xlsx` | La hoja con los datos de demo y el resultado esperado de cada caso (todos los NIT son ficticios) |
 | `herramientas/` | El generador de la hoja y el extractor de casos (Python: `pip install -r herramientas/requirements.txt`) |
@@ -59,4 +72,4 @@ python3 -I herramientas/extraer_fixtures.py datos/centinela_datos_demo.xlsx test
 | Reglas de negocio | Especificadas y probadas en la hoja: 35 de 35 facturas y las 19 asignaciones dan el resultado esperado |
 | Consultas a Croma | Probadas en vivo: SECOP, RUES, Procuraduría, SIGEP, DIAN (factura electrónica) y SIDN (normas) |
 | Normas de emergencia | Verificadas en el texto oficial (Ley 80, Ley 1523, resoluciones DIAN) |
-| Código de la aplicación | Motor de reglas en `lib/reglas/` con 107 pruebas en verde, y pantallas por rol conectadas al motor con estado de demo en el navegador (12 de diciembre). Base de datos (Supabase), Croma, carga de XML y foto en terreno: pendientes |
+| Código de la aplicación | Motor de reglas en `lib/reglas/`, pantallas por rol y decisiones guardadas como eventos en Supabase (o en el navegador si no está configurado), con 121 pruebas en verde (12 de diciembre). Croma, carga de XML y foto en terreno: pendientes |

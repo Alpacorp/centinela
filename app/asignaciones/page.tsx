@@ -14,6 +14,7 @@ function NuevaAsignacion() {
   const [fecha, setFecha] = useState(HOY_DEMO);
   const [fuenteElegida, setFuenteElegida] = useState<string>("");
   const [creada, setCreada] = useState<string | null>(null);
+  const [errorAsignar, setErrorAsignar] = useState<string | null>(null);
 
   const m = Math.max(0, Math.round(Number(monto.replace(/\D/g, "")) || 0));
   const propuesta = proponerFuente(m, fecha, semilla.movimientos, datos.reservas);
@@ -62,9 +63,14 @@ function NuevaAsignacion() {
         <Sem palabra={decision} />
         <span>{revision.porQue}</span>
         <button className="btn" style={{ marginLeft: "auto" }} disabled={!puede || m <= 0}
-          onClick={() => setCreada(asignar({ fecha, rubro, proveedor, monto: m, municipio, fuente }))}>Asignar</button>
+          onClick={() => {
+            const r = asignar({ fecha, rubro, proveedor, monto: m, municipio, fuente });
+            setCreada("id" in r ? r.id : null);
+            setErrorAsignar("error" in r ? r.error : null);
+          }}>Asignar</button>
       </div>
       {!puede && <p className="sec" style={{ margin: 0, fontSize: 12 }}>Solo la coordinadora asigna. Puedes probar la revisión.</p>}
+      {errorAsignar && <div className="error" role="alert">{errorAsignar}</div>}
       {creada && <div className="aviso" role="status" style={{ color: "var(--verde)", background: "var(--verde-fondo)" }}>Quedó registrada como {creada}. Mírala abajo en la lista.</div>}
     </section>
   );

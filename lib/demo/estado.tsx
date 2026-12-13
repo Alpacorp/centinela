@@ -1,294 +1,233 @@
 "use client";
-// Estado de la demo en el navegador: quién entró y las decisiones tomadas.
-// Todo se recalcula con el motor de reglas. Cuando entre Supabase, las decisiones van a la tabla `decisiones`.
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+// Estado de la demo: quién entró y la lista de eventos (decisiones) de esta corrida.
+// El estado se rehace con el motor desde los eventos. Si el servidor tiene Supabase, cada evento se guarda allí
+// (el servidor lo vuelve a validar); si no, la corrida vive en este navegador.
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import type { FacturaEntrada, SolicitudAsignacion } from "@/lib/reglas";
 import {
-  activarViaUrgente, cuadreRubros, decidirAsignacionEnRevision, decidirFacturaEnRevision, liberarRetenida, pedirSoporte,
-  procesar, rechazarFactura, registrarPago, reservaCupo, resumenAportes, revisarViaUrgente,
-  type AsignacionFlujo, type Decision, type FacturaEntrada, type FacturaFlujo, type Reserva, type Resultado, type Rol, type SolicitudAsignacion,
-  type Usuario,
-} from "@/lib/reglas";
-import { parametros, semilla } from "./datos";
+  aplicarEvento, calcular, reconstruir, type AccionFactura, type Calculo, type EstadoDemo, type Evento, type EventoSinFirma,
+} from "./eventos";
+import { usuarioPorId, type UsuarioDemo } from "./usuarios";
 
-export interface UsuarioDemo extends Usuario {
-  nombre: string;
-}
+export { INICIO_ROL, NOMBRE_ROL, USUARIOS, cargadaPor, type UsuarioDemo } from "./usuarios";
+export type { AccionFactura, AsignacionDemo, Calculo, FacturaDemo } from "./eventos";
 
-export const USUARIOS: UsuarioDemo[] = [
-  { id: "coord-1", rol: "coordinadora", nombre: "Coordinadora de la emergencia" },
-  { id: "ci-1", rol: "control_interno", nombre: "Control interno 1" },
-  { id: "ci-2", rol: "control_interno", nombre: "Control interno 2" },
-  { id: "pagos-1", rol: "pagos", nombre: "Pagos (ordenador del gasto)" },
-  { id: "contratista-P06", rol: "contratista", nombre: "Contratista · Suministros Médicos La Cumbre" },
-  { id: "revisor-1", rol: "revisor", nombre: "Revisor en terreno" },
-  { id: "publico", rol: "publico", nombre: "Ciudadanía" },
-];
-
-export const NOMBRE_ROL: Record<Rol, string> = {
-  coordinadora: "Coordinadora",
-  operador: "Operador",
-  contratista: "Contratista",
-  revisor: "Revisor",
-  control_interno: "Control interno",
-  pagos: "Pagos",
-  publico: "Público",
-};
-
-export const INICIO_ROL: Record<Rol, string> = {
-  coordinadora: "/coordinadora",
-  operador: "/presupuesto",
-  contratista: "/contratista",
-  revisor: "/revisor",
-  control_interno: "/control",
-  pagos: "/pagos",
-  publico: "/publico",
-};
-
-interface Liberacion {
-  factura: string;
-  revisa: string;
-  justificacion: string;
-  cuando: string;
-}
-
-interface Guardado {
-  version: 1;
+interface Local {
+  version: 2;
   usuario: string | null;
-  facturas: Record<string, FacturaFlujo>;
-  asignaciones: Record<string, { decision: AsignacionFlujo["decision"]; liberadaDesde?: number }>;
-  nuevas: (SolicitudAsignacion & { asignadaPor: string })[];
-  liberaciones: Liberacion[];
-  decisiones: Decision[];
-  /** Facturas cargadas en la demo por el contratista. */
-  facturasNuevas: FacturaEntrada[];
-  /** CUFE que la DIAN simulada no reconoce (se elige al cargar). */
-  noExistenDian: string[];
-  /** Entregas confirmadas en terreno: cantidad recibida por factura. */
-  entregas: Record<string, { cantidad: number; observacion: string; revisor: string }>;
+  corrida: string;
+  eventos: Evento[];
 }
 
-const VACIO: Guardado = {
-  version: 1, usuario: null, facturas: {}, asignaciones: {}, nuevas: [], liberaciones: [], decisiones: [],
-  facturasNuevas: [], noExistenDian: [], entregas: {},
-};
-const CLAVE = "centinela-demo-v1";
+const CLAVE = "centinela-demo-v2";
 const ahora = () => new Date().toISOString();
+const nuevaCorrida = () => crypto.randomUUID();
+/** Compara eventos sin importar el orden de las claves (el servidor las puede devolver en otro orden). */
+const estable = (v: unknown): string =>
+  v && typeof v === "object" && !Array.isArray(v)
+    ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${estable((v as Record<string, unknown>)[k])}`).join(",")}}`
+    : JSON.stringify(v);
 
-export const cargadaPor = (proveedor: string) => `contratista-${proveedor}`;
-
-function calcular(g: Guardado) {
-  const rechazadas = new Map(
-    Object.entries(g.asignaciones)
-      .filter(([, v]) => v.decision === "Rechazada")
-      .map(([id, v]) => [id, v.liberadaDesde ?? Number.MAX_SAFE_INTEGER] as [string, number]),
-  );
-  const todas = [...semilla.asignaciones, ...g.nuevas];
-  const facturasEntrada = [...semilla.facturas, ...g.facturasNuevas].map((f) => {
-    const e = g.entregas[f.id];
-    return e ? { ...f, recibido: true, cantidadRecibida: e.cantidad } : f;
-  });
-  const noExisten = new Set(g.noExistenDian);
-  const r = procesar({ ...semilla, asignaciones: todas, facturas: facturasEntrada }, parametros, {
-    rechazadas, existeEnDian: (cufe) => !noExisten.has(cufe),
-  });
-  const asignaciones = r.asignaciones.map((a) => ({
-    ...a,
-    decisionActual: (g.asignaciones[a.id]?.decision ?? a.decision) as AsignacionFlujo["decision"],
-    asignadaPor: g.nuevas.find((n) => n.id === a.id)?.asignadaPor ?? "coord-1",
-  }));
-  const facturas = r.facturas.map((f) => {
-    const flujo: FacturaFlujo = g.facturas[f.id] ?? {
-      id: f.id, estado: f.evaluacion.estado, semaforo: f.evaluacion.semaforo, cargadaPor: cargadaPor(f.proveedor),
-      viaUrgente: null, recobroPendiente: false,
-    };
-    return { ...f, flujo };
-  });
-  const reservas: Reserva[] = asignaciones
-    .filter((a) => a.revision.reservaCupo && reservaCupo(a.decisionActual))
-    .map((a) => ({ rubro: a.rubro, proveedor: a.proveedor, monto: a.monto, fuente: a.fuente }));
-  const cuadre = cuadreRubros(
-    semilla.movimientos, semilla.rubros, semilla.cambios, reservas,
-    facturas.map((f) => ({ rubro: f.rubro, valor: f.evaluacion.valor, estado: f.flujo.estado })), parametros,
-  );
-  return { ...r, asignaciones, facturas, reservas, cuadre, aportes: resumenAportes(semilla.movimientos, reservas) };
-}
-
-export type Calculo = ReturnType<typeof calcular>;
-export type FacturaDemo = Calculo["facturas"][number];
-export type AsignacionDemo = Calculo["asignaciones"][number];
+export type GuardadoEn = "cargando" | "navegador" | "supabase";
 
 interface Contexto {
   listo: boolean;
   usuario: UsuarioDemo | null;
   datos: Calculo;
-  guardado: Guardado;
+  guardado: EstadoDemo;
+  corrida: string;
+  guardadoEn: GuardadoEn;
+  /** Eventos que todavía no confirmó el servidor. */
+  pendientes: number;
+  aviso: string | null;
   entrarComo: (id: string | null) => void;
   reiniciar: () => void;
   /** Devuelve el error de la regla, o null si se aplicó. */
   facturaAccion: (id: string, accion: AccionFactura) => string | null;
   decidirAsignacion: (id: string, accion: "aprobar" | "rechazar", nota: string) => string | null;
-  asignar: (s: Omit<SolicitudAsignacion, "id">) => string;
-  cargarFactura: (f: Omit<FacturaEntrada, "id" | "recibido" | "cantidadRecibida">, existeEnDian: boolean) => string;
+  /** Devuelve el id nuevo, o el error de la regla. */
+  asignar: (s: Omit<SolicitudAsignacion, "id">) => { id: string } | { error: string };
+  cargarFactura: (f: Omit<FacturaEntrada, "id" | "recibido" | "cantidadRecibida">, existeEnDian: boolean) => { id: string } | { error: string };
   confirmarEntrega: (id: string, cantidad: number, observacion: string) => string | null;
 }
 
-export type AccionFactura =
-  | { tipo: "aprobar" | "rechazar" | "soporte"; nota: string }
-  | { tipo: "via_urgente"; justificacion: string }
-  | { tipo: "revisar_via_urgente"; resultado: "confirmada" | "rechazada"; nota: string }
-  | { tipo: "firmar_liberacion"; justificacion: string }
-  | { tipo: "pagar" };
-
 const Ctx = createContext<Contexto | null>(null);
 
-export function ProveedorDemo({ children }: { children: ReactNode }) {
-  const [g, setG] = useState<Guardado>(VACIO);
-  const [listo, setListo] = useState(false);
+type Pendiente = { corrida: string; posicion: number; evento: Evento };
 
-  useEffect(() => {
+export function ProveedorDemo({ children }: { children: ReactNode }) {
+  const [usuarioId, setUsuarioId] = useState<string | null>(null);
+  const [corrida, setCorrida] = useState("");
+  const [eventos, setEventos] = useState<Evento[]>([]);
+  const [listo, setListo] = useState(false);
+  const [guardadoEn, setGuardadoEn] = useState<GuardadoEn>("cargando");
+  const [aviso, setAviso] = useState<string | null>(null);
+  const [pendientes, setPendientes] = useState(0);
+
+  // Referencias para que dos clics seguidos no trabajen sobre un estado viejo.
+  const eventosRef = useRef<Evento[]>([]);
+  const cola = useRef<Pendiente[]>([]);
+  const enviando = useRef(false);
+
+  const fijarEventos = useCallback((e: Evento[]) => {
+    eventosRef.current = e;
+    setEventos(e);
+  }, []);
+
+  const recargar = useCallback(async (c: string, mensaje: string | null) => {
     try {
+      const r = await fetch(`/api/decisiones?corrida=${c}`, { cache: "no-store" });
+      const j = (await r.json()) as { modo?: string; eventos?: Evento[]; error?: string };
+      if (j.modo === "supabase" && j.eventos) fijarEventos(j.eventos);
+      setAviso(mensaje ?? j.error ?? null);
+    } catch {
+      setAviso("Sin conexión con el servidor: las decisiones quedan en este navegador.");
+    }
+  }, [fijarEventos]);
+
+  const vaciarCola = useCallback(async () => {
+    if (enviando.current) return;
+    enviando.current = true;
+    try {
+      while (cola.current.length > 0) {
+        const p = cola.current[0];
+        let r: Response;
+        try {
+          r = await fetch("/api/decisiones", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(p) });
+        } catch {
+          setAviso("No se pudo guardar en Supabase. Queda en este navegador y se reintenta con la próxima decisión.");
+          break;
+        }
+        const j = (await r.json().catch(() => ({}))) as { ok?: boolean; error?: string; eventos?: Evento[] };
+        if (r.ok && j.ok) {
+          cola.current.shift();
+          setAviso(null);
+          setPendientes(cola.current.length);
+          continue;
+        }
+        if (r.status === 409 && j.eventos) {
+          // Otra pestaña o persona escribió en la misma corrida: manda lo guardado.
+          cola.current = [];
+          setPendientes(0);
+          fijarEventos(j.eventos);
+          setAviso(j.error ?? "Se recargaron las decisiones guardadas.");
+          break;
+        }
+        if (r.status === 422 || r.status === 400) {
+          // El servidor no aceptó el evento: se descarta y se vuelve a lo guardado.
+          cola.current = [];
+          setPendientes(0);
+          await recargar(p.corrida, `El servidor no guardó la decisión: ${j.error ?? "no pasó las reglas"}.`);
+          break;
+        }
+        setAviso(`No se pudo guardar en Supabase (${j.error ?? r.status}). Queda en este navegador y se reintenta con la próxima decisión.`);
+        break;
+      }
+    } finally {
+      enviando.current = false;
+    }
+  }, [fijarEventos, recargar]);
+
+  // Al montar: se lee lo local y se pregunta al servidor si guarda en Supabase.
+  useEffect(() => {
+    let local: Local | null = null;
+    try {
+      localStorage.removeItem("centinela-demo-v1"); // formato anterior, sin eventos
       const t = localStorage.getItem(CLAVE);
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- se lee una sola vez al montar
-      if (t) setG({ ...VACIO, ...(JSON.parse(t) as Guardado) });
+      if (t) local = JSON.parse(t) as Local;
     } catch {
       /* estado dañado: se empieza de cero */
     }
+    const c = local?.corrida && /^[0-9a-f-]{36}$/i.test(local.corrida) ? local.corrida : nuevaCorrida();
+    const propios = Array.isArray(local?.eventos) ? local.eventos : [];
+    /* eslint-disable react-hooks/set-state-in-effect -- se lee una sola vez al montar */
+    setUsuarioId(local?.usuario ?? null);
+    setCorrida(c);
+    fijarEventos(propios);
     setListo(true);
-  }, []);
+    /* eslint-enable react-hooks/set-state-in-effect */
+
+    (async () => {
+      try {
+        const r = await fetch(`/api/decisiones?corrida=${c}`, { cache: "no-store" });
+        const j = (await r.json()) as { modo?: string; eventos?: Evento[]; error?: string };
+        if (j.modo !== "supabase" || !j.eventos) {
+          setGuardadoEn("navegador");
+          if (j.error) setAviso(j.error);
+          return;
+        }
+        setGuardadoEn("supabase");
+        const servidor = j.eventos;
+        const esPrefijo = servidor.length <= propios.length && servidor.every((e, i) => estable(e) === estable(propios[i]));
+        if (esPrefijo && propios.length > servidor.length) {
+          // Decisiones tomadas antes de conectar o sin red: se suben en orden.
+          cola.current = propios.slice(servidor.length).map((evento, k) => ({ corrida: c, posicion: servidor.length + k, evento }));
+          setPendientes(cola.current.length);
+          void vaciarCola();
+        } else if (!esPrefijo) {
+          fijarEventos(servidor);
+        }
+      } catch {
+        setGuardadoEn("navegador");
+      }
+    })();
+  }, [fijarEventos, vaciarCola]);
 
   useEffect(() => {
-    if (listo) localStorage.setItem(CLAVE, JSON.stringify(g));
-  }, [g, listo]);
+    if (!listo) return;
+    const l: Local = { version: 2, usuario: usuarioId, corrida, eventos };
+    localStorage.setItem(CLAVE, JSON.stringify(l));
+  }, [usuarioId, corrida, eventos, listo]);
 
-  const datos = useMemo(() => calcular(g), [g]);
-  const usuario = USUARIOS.find((u) => u.id === g.usuario) ?? null;
+  const { estado: guardado, error: errorReconstruir } = useMemo(() => reconstruir(eventos), [eventos]);
+  const datos = useMemo(() => calcular(guardado), [guardado]);
+  const usuario = usuarioPorId(usuarioId ?? "") ?? null;
 
-  const aplicar = useCallback(
-    <T,>(r: Resultado<T>, cambio: (g: Guardado, v: T) => Guardado): string | null => {
-      if (!r.ok) return r.error;
-      setG((prev) => ({ ...cambio(prev, r.valor), decisiones: [...prev.decisiones, r.decision] }));
-      return null;
-    },
-    [],
-  );
-
-  const facturaAccion = useCallback(
-    (id: string, a: AccionFactura): string | null => {
-      if (!usuario) return "Entra con un rol.";
-      const f = datos.facturas.find((x) => x.id === id);
-      if (!f) return "Factura desconocida.";
-      const t = ahora();
-      const guardar = (gg: Guardado, v: FacturaFlujo) => ({ ...gg, facturas: { ...gg.facturas, [id]: v } });
-      switch (a.tipo) {
-        case "aprobar":
-          return aplicar(decidirFacturaEnRevision(f.flujo, usuario, "aprobar", a.nota, t), guardar);
-        case "rechazar":
-          return aplicar(rechazarFactura(f.flujo, usuario, a.nota, t), guardar);
-        case "soporte":
-          return aplicar(pedirSoporte(f.flujo, usuario, a.nota, t), guardar);
-        case "via_urgente":
-          return aplicar(activarViaUrgente(f.flujo, usuario, a.justificacion, t), guardar);
-        case "revisar_via_urgente":
-          return aplicar(revisarViaUrgente(f.flujo, usuario, a.resultado, a.nota, t), guardar);
-        case "pagar":
-          return aplicar(registrarPago(f.flujo, usuario, t), guardar);
-        case "firmar_liberacion": {
-          const pendiente = g.liberaciones.find((l) => l.factura === id);
-          if (!pendiente) {
-            // Firma 1: control interno.
-            if (usuario.rol !== "control_interno") return "La primera firma es de control interno.";
-            if (usuario.id === f.flujo.cargadaPor) return "Separación de funciones: quien cargó la factura no la libera.";
-            if (f.flujo.estado !== "Retenida") return "La factura no está Retenida.";
-            if (!a.justificacion.trim()) return "Liberar una factura retenida pide justificación.";
-            setG((prev) => ({
-              ...prev,
-              liberaciones: [...prev.liberaciones, { factura: id, revisa: usuario.id, justificacion: a.justificacion.trim(), cuando: t }],
-              decisiones: [...prev.decisiones, { objeto: "factura", id, accion: "liberar:firma_1", nota: a.justificacion.trim(), quien: usuario.id, cuando: t }],
-            }));
-            return null;
-          }
-          // Firma 2: pagos.
-          const revisa = USUARIOS.find((u) => u.id === pendiente.revisa)!;
-          return aplicar(liberarRetenida(f.flujo, revisa, usuario, pendiente.justificacion, t), (gg, v) => ({
-            ...guardar(gg, v),
-            liberaciones: gg.liberaciones.filter((l) => l.factura !== id),
-          }));
-        }
+  /** Aplica un evento con las reglas; si pasa, lo agrega y lo manda al servidor. */
+  const ejecutar = useCallback(
+    (parcial: EventoSinFirma): { ok: true; id: string } | { ok: false; error: string } => {
+      if (!usuario) return { ok: false, error: "Entra con un rol." };
+      const evento = { ...parcial, quien: usuario.id, cuando: ahora() } as Evento;
+      const actuales = eventosRef.current;
+      const base = actuales === eventos ? guardado : reconstruir(actuales).estado;
+      const r = aplicarEvento(base, evento, actuales === eventos ? datos : undefined);
+      if (!r.ok) return r;
+      fijarEventos([...actuales, evento]);
+      if (guardadoEn === "supabase") {
+        cola.current.push({ corrida, posicion: actuales.length, evento });
+        setPendientes(cola.current.length);
+        void vaciarCola();
       }
+      return { ok: true, id: r.id };
     },
-    [usuario, datos, g.liberaciones, aplicar],
+    [usuario, eventos, guardado, datos, guardadoEn, corrida, fijarEventos, vaciarCola],
   );
 
-  const decidirAsignacion = useCallback(
-    (id: string, accion: "aprobar" | "rechazar", nota: string): string | null => {
-      if (!usuario) return "Entra con un rol.";
-      const a = datos.asignaciones.find((x) => x.id === id);
-      if (!a) return "Asignación desconocida.";
-      const flujo: AsignacionFlujo = { id, decision: a.decisionActual, asignadaPor: a.asignadaPor };
-      return aplicar(decidirAsignacionEnRevision(flujo, usuario, accion, nota, ahora()), (gg, v) => ({
-        ...gg,
-        asignaciones: {
-          ...gg.asignaciones,
-          [id]: { decision: v.decision, liberadaDesde: semilla.asignaciones.length + gg.nuevas.length },
-        },
-      }));
-    },
-    [usuario, datos, aplicar],
-  );
-
-  const asignar = useCallback(
-    (s: Omit<SolicitudAsignacion, "id">): string => {
-      const id = `A${String(semilla.asignaciones.length + g.nuevas.length + 1).padStart(2, "0")}`;
-      const quien = usuario?.id ?? "coord-1";
-      setG((prev) => ({
-        ...prev,
-        nuevas: [...prev.nuevas, { ...s, id, asignadaPor: quien }],
-        decisiones: [...prev.decisiones, { objeto: "asignacion", id, accion: "asignar", nota: "", quien, cuando: ahora() }],
-      }));
-      return id;
-    },
-    [usuario, g.nuevas.length],
-  );
-
-  const cargarFactura = useCallback(
-    (f: Omit<FacturaEntrada, "id" | "recibido" | "cantidadRecibida">, existeEnDian: boolean): string => {
-      const id = `F${String(semilla.facturas.length + g.facturasNuevas.length + 1).padStart(2, "0")}`;
-      const quien = usuario?.id ?? cargadaPor(f.proveedor);
-      setG((prev) => ({
-        ...prev,
-        facturasNuevas: [...prev.facturasNuevas, { ...f, id, recibido: false, cantidadRecibida: null }],
-        noExistenDian: existeEnDian ? prev.noExistenDian : [...prev.noExistenDian, f.cufe],
-        decisiones: [...prev.decisiones, { objeto: "factura", id, accion: "cargar", nota: `CUFE ${f.cufe}`, quien, cuando: ahora() }],
-      }));
-      return id;
-    },
-    [usuario, g.facturasNuevas.length],
-  );
-
-  const confirmarEntrega = useCallback(
-    (id: string, cantidad: number, observacion: string): string | null => {
-      if (!usuario) return "Entra con un rol.";
-      if (usuario.rol !== "revisor") return "Solo el revisor en terreno confirma la entrega.";
-      const f = datos.facturas.find((x) => x.id === id);
-      if (!f) return "Factura desconocida.";
-      if (usuario.id === f.flujo.cargadaPor) return "Separación de funciones: el contratista no confirma su propia entrega.";
-      if (!Number.isInteger(cantidad) || cantidad < 0) return "La cantidad recibida debe ser un número entero.";
-      if (cantidad < f.cantidad && !observacion.trim()) return "Si falta algo, escribe la observación.";
-      setG((prev) => ({
-        ...prev,
-        entregas: { ...prev.entregas, [id]: { cantidad, observacion: observacion.trim(), revisor: usuario.id } },
-        decisiones: [...prev.decisiones, { objeto: "factura", id, accion: "confirmar_entrega", nota: `${cantidad} de ${f.cantidad}${observacion ? ` · ${observacion}` : ""}`, quien: usuario.id, cuando: ahora() }],
-      }));
-      return null;
-    },
-    [usuario, datos],
-  );
+  const err = (r: { ok: boolean; error?: string }) => (r.ok ? null : r.error ?? "Error");
 
   const valor: Contexto = {
-    listo, usuario, datos, guardado: g,
-    entrarComo: (id) => setG((prev) => ({ ...prev, usuario: id })),
-    reiniciar: () => setG({ ...VACIO, usuario: g.usuario }),
-    facturaAccion, decidirAsignacion, asignar, cargarFactura, confirmarEntrega,
+    listo, usuario, datos, guardado, corrida, guardadoEn, pendientes,
+    aviso: aviso ?? (errorReconstruir ? `Hay decisiones guardadas que ya no pasan las reglas: ${errorReconstruir}` : null),
+    entrarComo: (id) => setUsuarioId(id),
+    reiniciar: () => {
+      // No se borra nada: se abre una corrida nueva y la anterior queda guardada.
+      cola.current = [];
+      setPendientes(0);
+      setAviso(null);
+      setCorrida(nuevaCorrida());
+      fijarEventos([]);
+    },
+    facturaAccion: (id, accion) => err(ejecutar({ tipo: "factura", id, accion })),
+    decidirAsignacion: (id, accion, nota) => err(ejecutar({ tipo: "decidir_asignacion", id, accion, nota })),
+    asignar: (solicitud) => {
+      const r = ejecutar({ tipo: "asignar", solicitud });
+      return r.ok ? { id: r.id } : { error: r.error };
+    },
+    cargarFactura: (factura, existeEnDian) => {
+      const r = ejecutar({ tipo: "cargar_factura", factura, existeEnDian });
+      return r.ok ? { id: r.id } : { error: r.error };
+    },
+    confirmarEntrega: (id, cantidad, observacion) => err(ejecutar({ tipo: "confirmar_entrega", id, cantidad, observacion })),
   };
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;
 }

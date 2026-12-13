@@ -61,8 +61,17 @@ const NAV: Record<Rol, { href: string; texto: string }[]> = {
   publico: [{ href: "/publico", texto: "Tablero público" }],
 };
 
+function DondeSeGuarda() {
+  const { guardadoEn, pendientes } = useDemo();
+  if (guardadoEn === "cargando") return null;
+  const texto = guardadoEn === "supabase"
+    ? pendientes > 0 ? `Guardando en Supabase (${pendientes})` : "Guardado en Supabase"
+    : "Guardado en este navegador";
+  return <span className="sec" style={{ fontSize: 12, whiteSpace: "nowrap" }} title="Dónde quedan las decisiones de esta corrida">{texto}</span>;
+}
+
 export function Barra() {
-  const { usuario, entrarComo } = useDemo();
+  const { usuario, entrarComo, aviso } = useDemo();
   const ruta = usePathname();
   const router = useRouter();
   const nav = usuario ? NAV[usuario.rol] : NAV.publico;
@@ -100,7 +109,9 @@ export function Barra() {
           · <button className="sec" style={{ textDecoration: "underline", background: "none", border: 0, cursor: "pointer", font: "inherit" }}
             onClick={() => { entrarComo(null); router.push("/"); }}>Cambiar de rol</button>
         </span>
+        <DondeSeGuarda />
       </div>
+      {aviso && <div className="aviso" role="status" style={{ borderRadius: 0, textAlign: "center" }}>{aviso}</div>}
     </header>
   );
 }

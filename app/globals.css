@@ -39,8 +39,8 @@ h2 { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
 .barra { background: var(--superficie); border-bottom: 1px solid var(--linea); }
 .barra-in { max-width: 1240px; margin: 0 auto; padding: 0 28px; min-height: 52px; display: flex; align-items: center; gap: 4px 28px; flex-wrap: wrap; }
 .marca { font-weight: 700; letter-spacing: 0.08em; color: var(--tinta); text-decoration: none; }
-.nav { display: flex; gap: 20px; flex: 1; flex-wrap: wrap; }
-.nav a { white-space: nowrap; color: var(--secundario); text-decoration: none; padding: 15px 0 13px; border-bottom: 2px solid transparent; }
+.nav { display: flex; gap: 4px 20px; flex: 1 1 460px; flex-wrap: wrap; min-width: 0; }
+.nav a { white-space: nowrap; color: var(--secundario); text-decoration: none; padding: 14px 0 12px; border-bottom: 2px solid transparent; }
 .nav a[aria-current="page"] { color: var(--tinta); border-bottom-color: var(--tinta); font-weight: 600; }
 .nav a:hover { color: var(--tinta); }
 

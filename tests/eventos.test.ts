@@ -1,0 +1,124 @@
+import { describe, expect, it } from "vitest";
+import { aplicarEvento, calcular, ESTADO_INICIAL, reconstruir, type Evento } from "@/lib/demo/eventos";
+import { registrarEvento, repositorioEnMemoria } from "@/lib/db/registro";
+
+const T0 = "2026-12-12T15:00:00.000Z";
+const CORRIDA = "6f1c2a7e-3b4d-4e5f-8a9b-0c1d2e3f4a5b";
+type SinHora = Evento extends infer E ? (E extends Evento ? Omit<E, "cuando"> & { cuando?: string } : never) : never;
+const ev = (e: SinHora) => ({ cuando: T0, ...e }) as Evento;
+
+const firma1 = ev({ tipo: "factura", id: "F08", quien: "ci-1", accion: { tipo: "firmar_liberacion", justificacion: "Paz y salvo presentado" } });
+const firma2 = ev({ tipo: "factura", id: "F08", quien: "pagos-1", accion: { tipo: "firmar_liberacion", justificacion: "" } });
+
+describe("eventos de la demo", () => {
+  it("sin eventos, el estado es la semilla de la hoja", () => {
+    const d = calcular(ESTADO_INICIAL);
+    expect(d.cuadre.total.paraPago).toBe(399_000_000);
+    expect(d.facturas.filter((f) => f.flujo.estado === "Retenida")).toHaveLength(13);
+  });
+
+  it("liberar F08 con dos firmas la pasa a Para pago y el cuadre se recalcula", () => {
+    const { estado, error } = reconstruir([firma1, firma2]);
+    expect(error).toBeNull();
+    const d = calcular(estado);
+    expect(d.facturas.find((f) => f.id === "F08")!.flujo.estado).toBe("Para pago");
+    expect(d.cuadre.total.paraPago).toBe(435_000_000);
+    expect(estado.decisiones.map((x) => x.accion)).toEqual(["liberar:firma_1", "liberar"]);
+  });
+
+  it("pagos no puede poner la primera firma", () => {
+    const r = aplicarEvento(ESTADO_INICIAL, firma2);
+    expect(r).toEqual({ ok: false, error: "La primera firma es de control interno." });
+  });
+
+  it("un usuario que no es de la demo no decide nada", () => {
+    const r = aplicarEvento(ESTADO_INICIAL, { ...firma1, quien: "intruso" });
+    expect(r.ok).toBe(false);
+  });
+
+  it("solo la coordinadora asigna, y la asignación nueva toma el id siguiente", () => {
+    const solicitud = { fecha: "2026-10-27", rubro: "Salud", proveedor: "P06", monto: 10_000_000, municipio: "Pereira", fuente: "M02" };
+    expect(aplicarEvento(ESTADO_INICIAL, ev({ tipo: "asignar", quien: "ci-1", solicitud })).ok).toBe(false);
+    const r = aplicarEvento(ESTADO_INICIAL, ev({ tipo: "asignar", quien: "coord-1", solicitud }));
+    expect(r.ok && r.id).toBe("A20");
+  });
+
+  it("cada contratista carga solo sus facturas y con su NIT", () => {
+    const factura = {
+      fecha: "2026-10-27", proveedor: "P06", nit: "999100006", numero: "SM-1001", rubro: "Salud", item: "R09", cantidad: 10,
+      precioUnitario: 120_000, municipio: "Cali", entidad: "UNGRD (coordinador)", cufe: "cufe-prueba",
+    };
+    expect(aplicarEvento(ESTADO_INICIAL, ev({ tipo: "cargar_factura", quien: "contratista-P06", existeEnDian: true, factura: { ...factura, proveedor: "P01" } })).ok).toBe(false);
+    expect(aplicarEvento(ESTADO_INICIAL, ev({ tipo: "cargar_factura", quien: "contratista-P06", existeEnDian: true, factura: { ...factura, nit: "999100001" } })).ok).toBe(false);
+    const r = aplicarEvento(ESTADO_INICIAL, ev({ tipo: "cargar_factura", quien: "contratista-P06", existeEnDian: false, factura }));
+    expect(r.ok && r.id).toBe("F36");
+    const f = calcular((r as { estado: typeof ESTADO_INICIAL }).estado).facturas.find((x) => x.id === "F36")!;
+    expect(f.evaluacion.alertas.noExisteDian).toBe(true);
+    expect(f.flujo.estado).toBe("Retenida");
+  });
+
+  it("la entrega se confirma una vez y no pasa de lo facturado", () => {
+    const d = calcular(ESTADO_INICIAL);
+    const f = d.facturas.find((x) => !x.recibido)!;
+    expect(aplicarEvento(ESTADO_INICIAL, ev({ tipo: "confirmar_entrega", id: f.id, quien: "revisor-1", cantidad: f.cantidad + 1, observacion: "" })).ok).toBe(false);
+    const r = aplicarEvento(ESTADO_INICIAL, ev({ tipo: "confirmar_entrega", id: f.id, quien: "revisor-1", cantidad: f.cantidad, observacion: "" }));
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(aplicarEvento(r.estado, ev({ tipo: "confirmar_entrega", id: f.id, quien: "revisor-1", cantidad: f.cantidad, observacion: "" })).ok).toBe(false);
+  });
+});
+
+describe("registro en el servidor", () => {
+  const ahora = new Date(T0);
+
+  it("guarda un evento válido en la posición siguiente", async () => {
+    const repo = repositorioEnMemoria();
+    const r = await registrarEvento(repo, { corrida: CORRIDA, posicion: 0, evento: firma1 }, ahora);
+    expect(r).toEqual({ estado: 200, cuerpo: { ok: true, id: "F08", posicion: 0 } });
+    expect(repo.filas[0]).toMatchObject({ corrida: CORRIDA, posicion: 0, objeto: "factura", objeto_id: "F08", accion: "liberar:firma_1", quien: "ci-1" });
+  });
+
+  it("vuelve a aplicar las reglas: no guarda lo que el motor rechaza", async () => {
+    const repo = repositorioEnMemoria();
+    const r = await registrarEvento(repo, { corrida: CORRIDA, posicion: 0, evento: firma2 }, ahora);
+    expect(r.estado).toBe(422);
+    expect(repo.filas).toHaveLength(0);
+  });
+
+  it("si otra pestaña escribió antes, responde 409 con lo guardado", async () => {
+    const repo = repositorioEnMemoria();
+    await registrarEvento(repo, { corrida: CORRIDA, posicion: 0, evento: firma1 }, ahora);
+    const r = await registrarEvento(repo, { corrida: CORRIDA, posicion: 0, evento: firma1 }, ahora);
+    expect(r.estado).toBe(409);
+    expect(r.cuerpo.ok === false && r.cuerpo.eventos).toHaveLength(1);
+  });
+
+  it("rechaza corridas, posiciones y eventos con forma inválida", async () => {
+    const repo = repositorioEnMemoria();
+    expect((await registrarEvento(repo, { corrida: "x", posicion: 0, evento: firma1 }, ahora)).estado).toBe(400);
+    expect((await registrarEvento(repo, { corrida: CORRIDA, posicion: -1, evento: firma1 }, ahora)).estado).toBe(400);
+    expect((await registrarEvento(repo, { corrida: CORRIDA, posicion: 0, evento: { ...firma1, tipo: "borrar" } }, ahora)).estado).toBe(400);
+    expect((await registrarEvento(repo, { corrida: CORRIDA, posicion: 0, evento: { ...firma1, accion: { tipo: "firmar_liberacion", justificacion: "x".repeat(501) } } }, ahora)).estado).toBe(400);
+    expect(repo.filas).toHaveLength(0);
+  });
+
+  it("si la hora del navegador está desfasada, usa la del servidor", async () => {
+    const repo = repositorioEnMemoria();
+    await registrarEvento(repo, { corrida: CORRIDA, posicion: 0, evento: { ...firma1, cuando: "2020-01-01T00:00:00.000Z" } }, ahora);
+    expect(repo.filas[0].cuando).toBe(T0);
+  });
+
+  it("la columna quien es quien ejecutó el evento (la firma 2 la pone pagos)", async () => {
+    const repo = repositorioEnMemoria();
+    await registrarEvento(repo, { corrida: CORRIDA, posicion: 0, evento: firma1 }, ahora);
+    await registrarEvento(repo, { corrida: CORRIDA, posicion: 1, evento: firma2 }, ahora);
+    expect(repo.filas.map((f) => [f.accion, f.quien])).toEqual([["liberar:firma_1", "ci-1"], ["liberar", "pagos-1"]]);
+  });
+
+  it("las corridas no se mezclan", async () => {
+    const repo = repositorioEnMemoria();
+    await registrarEvento(repo, { corrida: CORRIDA, posicion: 0, evento: firma1 }, ahora);
+    const otra = "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
+    expect((await registrarEvento(repo, { corrida: otra, posicion: 0, evento: firma2 }, ahora)).estado).toBe(422);
+    expect((await registrarEvento(repo, { corrida: CORRIDA, posicion: 1, evento: firma2 }, ahora)).estado).toBe(200);
+  });
+});
