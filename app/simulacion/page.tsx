@@ -2,13 +2,23 @@
 // Simulación de la emergencia: la semilla de la hoja en orden de fecha, con el resultado que dio el motor.
 import { useEffect, useMemo, useState } from "react";
 import { Armazon, Cop, LineaContable, Sem, Titular } from "@/components/ui";
+import { Icono } from "@/components/iconos";
 import { EntradasPorRol } from "@/components/entradas";
-import { FECHA_SISMO, lineaDeTiempo, type Acumulado } from "@/lib/demo/simulacion";
+import { FECHA_SISMO, lineaDeTiempo, type Acumulado, type Suceso } from "@/lib/demo/simulacion";
 import { diasEntre } from "@/lib/reglas/numeros";
 
 const CERO: Acumulado = { vigente: 0, comprometido: 0, bloqueadas: 0, pasaron: 0, enRevision: 0, retenidas: 0, retenido: 0, facturas: 0 };
 const PASO_MS = 320;
 const RENGLONES = 8;
+
+// Qué se está cargando en cada momento, dicho para quien nunca vio la plataforma.
+type Paso = "plata" | "asignacion" | "factura";
+const PASO_DE: Record<Suceso["clase"], Paso> = { sismo: "plata", movimiento: "plata", cambio: "plata", asignacion: "asignacion", factura: "factura" };
+const PASOS: { id: Paso; icono: string; titulo: string; que: string }[] = [
+  { id: "plata", icono: "presupuesto", titulo: "Entra la plata", que: "Solo cuenta la que tiene respaldo verificado." },
+  { id: "asignacion", icono: "asignaciones", titulo: "Se asigna a proveedores", que: "Debe caber en el tope del rubro y en el límite del proveedor." },
+  { id: "factura", icono: "facturas", titulo: "Llegan las facturas", que: "Se contrastan con la DIAN, el precio de referencia y lo ya cargado." },
+];
 
 export default function Simulacion() {
   const linea = useMemo(() => lineaDeTiempo(), []);
@@ -33,6 +43,41 @@ export default function Simulacion() {
   const ac = actual?.acumulado ?? CERO;
   const visibles = linea.slice(Math.max(0, i - RENGLONES), i).reverse();
   const dia = actual ? diasEntre(actual.fecha, FECHA_SISMO) + 1 : 0;
+  const pasoActual = actual && !fin ? PASO_DE[actual.clase] : null;
+  const cargados = useMemo(() => {
+    const c: Record<Paso, number> = { plata: 0, asignacion: 0, factura: 0 };
+    for (const s of linea.slice(0, i)) if (s.clase !== "sismo") c[PASO_DE[s.clase]] += 1;
+    return c;
+  }, [linea, i]);
+
+  const aviso = (
+      <section className={`sim-aviso${fin ? " sim-aviso-listo" : ""}`} aria-label="Qué está pasando">
+        <div className="sim-aviso-estado">
+          {fin ? <Icono nombre="listo" /> : corriendo ? <span className="cargando" aria-hidden="true" /> : <Icono nombre="reloj" />}
+          <div>
+            <strong role="status">
+              {fin ? "Listo: el libro quedó al día" : corriendo ? "Reconstruyendo el libro del fondo" : "En pausa"}
+            </strong>
+            <span>
+              {fin
+                ? <>Se cargaron los <span className="mono">{n}</span> registros de la emergencia, en orden de fecha. Así está el fondo al corte: entra con un rol para decidir sobre lo retenido.</>
+                : <>Registro <span className="mono">{i}</span> de <span className="mono">{n}</span>. Repasamos, en orden de fecha, todo lo que pasó con el fondo desde el sismo. Nadie decide aquí: cada resultado es el que dio el motor de reglas cuando llegó el dato.{!corriendo && " Pulsa «Seguir» para continuar."}</>}
+            </span>
+          </div>
+        </div>
+        <ol className="sim-pasos">
+          {PASOS.map((p) => (
+            <li key={p.id} className={pasoActual === p.id ? "activo" : undefined}>
+              <span className="sim-paso-icono"><Icono nombre={p.icono} /></span>
+              <div>
+                <strong>{p.titulo} <span className="conteo">{cargados[p.id]}</span></strong>
+                <span>{p.que}</span>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+  );
 
   const libro = (
       <section className="panel">
@@ -41,18 +86,18 @@ export default function Simulacion() {
           <span className="sec mono" style={{ fontSize: 12 }}>{i} de {n}</span>
         </div>
         <div className="sim-libro">
-          <div className="tabla-caja"><div className="tabla-desliza"><table className="tabla">
+          <div className="tabla-caja"><div className="tabla-desliza"><table className="tabla tabla-apilable">
             <thead><tr><th style={{ width: 110 }}>Fecha</th><th>Qué pasó</th><th className="num" style={{ width: 150 }}>Monto</th><th style={{ width: 150 }}>Resultado</th></tr></thead>
             <tbody>
               {visibles.map((s) => (
                 <tr key={s.clave}>
-                  <td className="mono">{s.fecha}</td>
-                  <td><strong>{s.que}</strong><div className="sec" style={{ fontSize: 13 }}>{s.detalle}</div></td>
-                  <td className="num">{s.monto === null ? "" : <Cop v={s.monto} />}</td>
-                  <td>{s.resultado ? <Sem palabra={s.resultado} /> : null}</td>
+                  <td className="mono" data-titulo="Fecha">{s.fecha}</td>
+                  <td className="celda-titulo"><strong>{s.que}</strong><div className="sec" style={{ fontSize: 13 }}>{s.detalle}</div></td>
+                  <td className={`num${s.monto === null ? " celda-oculta" : ""}`} data-titulo="Monto">{s.monto === null ? "" : <Cop v={s.monto} />}</td>
+                  <td className={s.resultado ? undefined : "celda-oculta"} data-titulo="Resultado">{s.resultado ? <Sem palabra={s.resultado} /> : null}</td>
                 </tr>
               ))}
-              {visibles.length === 0 && <tr><td colSpan={4} className="sec">El libro está en blanco.</td></tr>}
+              {visibles.length === 0 && <tr><td colSpan={4} className="sec tabla-vacia">El libro está en blanco.</td></tr>}
             </tbody>
           </table></div></div>
         </div>
@@ -77,7 +122,7 @@ export default function Simulacion() {
 
       <div className="cabeza">
         <div>
-          <h1 className="sim-fecha" aria-live="off">{actual ? actual.fecha : FECHA_SISMO}{actual && <span className="sec" style={{ fontSize: 14 }}> · día {dia} de la emergencia</span>}</h1>
+          <h1 className="sim-fecha" aria-live="off">{actual ? actual.fecha : FECHA_SISMO}{actual && <span className="sec sim-dia"> · día {dia} de la emergencia</span>}</h1>
           <div className="sec cabeza-sub">Once semanas del fondo en veinte segundos. Cada resultado es el que dio el motor de reglas al llegar el dato.</div>
         </div>
         <div className="cabeza-acciones">
@@ -89,6 +134,7 @@ export default function Simulacion() {
       <div className="sim-avance" role="progressbar" aria-valuemin={0} aria-valuemax={n} aria-valuenow={i} aria-label="Avance de la simulación">
         <span style={{ width: `${(i * 100) / n}%` }} />
       </div>
+      {aviso}
 
       <Titular valor={ac.retenido} frase="retenidos antes de pagarse"
         nota={<><span className="mono">{ac.retenidas}</span> facturas retenidas de <span className="mono">{ac.facturas}</span> cargadas. Ninguna se paga hasta que dos personas distintas la revisen y firmen. Además, <span className="mono">{ac.bloqueadas}</span> asignaciones se bloquearon antes de comprometer cupo.</>} />

@@ -31,7 +31,7 @@ Una interfaz se ve «hecha con IA» cuando todo queda con los valores por defect
 | Marca | Escudo amarillo con una «C» marino que hace de ojo vigía y un punto rojo, más la palabra CENTINELA en Montserrat negrita, en mayúsculas espaciadas. Es original: no copia el escudo nacional ni el de ninguna entidad. El mismo escudo es el favicon |
 | Espaciado | Múltiplos de 4 px. Filas de tabla de unos 46 px: holgadas, sin desperdiciar pantalla |
 | Cifras | Pesos con punto de miles (COP 1.250.000), alineadas a la derecha |
-| Movimiento | Solo para cambios de estado, en 150 ms o menos. Se respeta el movimiento reducido |
+| Movimiento | Solo para cambios de estado, en 150 ms o menos. Se respeta el movimiento reducido. Única excepción: el indicador de carga de la simulación, que gira mientras corre |
 | Textos | En español, con datos reales de la demo y verbos claros: «Asignar», «Retener factura», «Liberar con justificación». Nada de relleno |
 
 **El color nunca va solo.** Cada estado lleva su palabra:
@@ -61,6 +61,8 @@ Los roles y el flujo de las pantallas siguen el lienzo de Jean Pierre, [«Centin
 ### Simulación de la emergencia
 
 Para que un evaluador entienda el caso antes de entrar. Repasa en unos veinte segundos los datos de la hoja en orden de fecha, desde el sismo: la plata que entra y sale del fondo, cada asignación y cada factura, con el resultado que dio el motor (Para pago, En revisión, Retenida, Aprobada, Bloqueada). Arriba suben la cifra retenida y la línea contable. Se puede pausar, saltar al final y repetir; con movimiento reducido muestra de una vez el final. Al terminar ofrece la entrada por rol, con lo que cada rol tiene pendiente hoy. No guarda ni decide nada.
+
+Bajo la barra de avance va un aviso que dice qué está pasando: «Reconstruyendo el libro del fondo», con un indicador de carga, el registro que va («18 de 61») y una frase que aclara que nadie decide ahí. Debajo, los tres tipos de registro (entra la plata, se asigna a proveedores, llegan las facturas), cada uno con lo que Centinela revisa y cuántos van cargados; el que se está cargando queda resaltado. En pausa dice «En pausa» y al terminar, «Listo: el libro quedó al día». En celular el libro pasa a fichas.
 
 ### Inicio de cada rol: «Lo que tienes pendiente hoy»
 
@@ -108,6 +110,7 @@ Es una tabla, no un mosaico de tarjetas. Columnas: tope, comprometido, saldo, fa
 
 ### Presupuesto y fuentes
 
+- Tabla de rubros con tope, comprometido, saldo, facturado, pagado, para pago, en revisión o retenido y uso del tope. Es compacta para caber sin deslizarse desde 1280 px; el porcentaje del fondo va bajo el nombre del rubro y el estado (En alerta, Bloqueado) junto a la barra de uso. En celular cada rubro es una ficha.
 - Tabla de movimientos: fecha, tipo, monto, actor, registro, respaldo verificado y destino. Un aporte sin respaldo se ve en ámbar y no suma.
 - Por cada aporte: cuánto cuenta, cuánto se ha asignado con él, su saldo y la lista de asignaciones que financió. Responde «de dónde salió la plata».
 

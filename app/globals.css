@@ -139,6 +139,17 @@ h2 { font-size: 15px; font-weight: 600; margin: 0 0 10px; line-height: 1.3; }
 .celda-sub { font-size: 12.5px; margin-top: 1px; }
 .tabla-caja { background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r); box-shadow: var(--sombra); overflow: hidden; }
 .tabla-desliza { overflow-x: auto; }
+/* Tabla de muchas columnas de cifras (presupuesto): menos aire y encabezados que pueden partirse, para que quepa sin deslizar. */
+.tabla-compacta th, .tabla-compacta td { padding: 10px 7px; }
+.tabla-compacta th:first-child, .tabla-compacta td:first-child { padding-left: 16px; }
+.tabla-compacta th:last-child, .tabla-compacta td:last-child { padding-right: 16px; }
+.tabla-compacta thead th { white-space: normal; line-height: 1.25; vertical-align: bottom; font-size: 11px; letter-spacing: 0.03em; }
+.tabla-compacta td.num, .tabla-compacta td.num .mono { font-size: 12.5px; }
+.tabla-compacta .rubro-parte { font-size: 12px; white-space: nowrap; }
+.tabla-compacta .fila-total td { font-weight: 600; background: var(--banda); border-bottom: 0; }
+.uso-celda { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 78px; }
+.uso-celda .uso { flex: 1 1 40px; min-width: 40px; }
+.uso-celda .mono { font-size: 12px; }
 .tabla-caja .tabla { border: 0; border-radius: 0; box-shadow: none; }
 .tabla-caja .tabla thead th { border-radius: 0; }
 .tabla-vacia { text-align: center; padding: 30px 16px !important; color: var(--tenue); }
@@ -366,6 +377,28 @@ a.ficha:hover, .tabla td a.mono:hover { background: #D6E6FA; text-decoration: no
 .sim-fecha { font-size: 34px; }
 .sim-avance { height: 4px; background: var(--linea); border-radius: 999px; overflow: hidden; }
 .sim-avance span { display: block; height: 100%; background: var(--acento); transition: width 150ms linear; }
+/* Aviso de la simulación: qué se está cargando y por qué. El giro del indicador es la única animación continua. */
+.sim-aviso { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 14px 16px; border: 1px solid var(--acento-linea); border-radius: var(--r); background: var(--acento-fondo); }
+.sim-aviso-listo { border-color: var(--linea); background: var(--superficie); }
+.sim-aviso-estado { display: flex; gap: 12px; align-items: flex-start; }
+.sim-aviso-estado .icono { flex-shrink: 0; margin-top: 1px; color: var(--acento-oscuro); }
+.sim-aviso-listo .sim-aviso-estado .icono { color: var(--verde); }
+.sim-aviso-estado strong { display: block; font-size: 15px; }
+.sim-aviso-estado span { font-size: 13.5px; color: var(--secundario); }
+.cargando { flex-shrink: 0; width: 18px; height: 18px; margin-top: 2px; border: 2px solid var(--acento-linea); border-top-color: var(--acento); border-radius: 50%; animation: girar 0.8s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+.sim-pasos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sim-pasos li { display: flex; gap: 10px; padding: 10px 12px; border: 1px solid var(--linea); border-radius: var(--r-ctl, 6px); background: var(--superficie); }
+.sim-pasos li.activo { border-color: var(--acento); box-shadow: inset 0 0 0 1px var(--acento); }
+.sim-pasos strong { display: block; font-size: 13.5px; }
+.sim-pasos span { font-size: 12.5px; line-height: 1.35; color: var(--secundario); }
+.sim-pasos .conteo { margin-left: 4px; }
+.sim-paso-icono { flex-shrink: 0; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; background: var(--banda); color: var(--secundario); }
+.sim-pasos li.activo .sim-paso-icono { background: var(--acento); color: #fff; }
+@media (max-width: 620px) {
+  .sim-pasos { grid-template-columns: minmax(0, 1fr); }
+}
+.sim-dia { font-size: 14px; letter-spacing: 0; }
 .sim-libro { min-height: 420px; }
 .sim-libro td { height: 50px; }
 .sim-libro tbody tr:first-child td { background: var(--acento-fondo); }
@@ -452,6 +485,8 @@ a.ficha:hover, .tabla td a.mono:hover { background: #D6E6FA; text-decoration: no
   .tabla-apilable td.celda-titulo::before, .tabla-apilable td.celda-accion::before { display: none; }
   .tabla-apilable td.celda-accion { justify-content: flex-start; margin-top: 4px; }
   .tabla-apilable td.celda-oculta { display: none; }
+  .sim-libro .tabla-apilable td { height: auto; }
+  .sim-dia { display: block; margin-top: 4px; }
   .tabla-apilable td.tabla-vacia { display: block; text-align: center; }
   .tabla-apilable tbody tr:has(.sem-ambar) > td:first-child, .tabla-apilable tbody tr:has(.sem-rojo) > td:first-child { box-shadow: none; }
   .tabla-apilable tbody tr:has(.sem-ambar) { box-shadow: inset 3px 0 0 var(--ambar); }

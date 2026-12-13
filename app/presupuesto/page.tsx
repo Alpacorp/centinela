@@ -10,9 +10,9 @@ export default function Presupuesto() {
   return (
     <Pagina titulo="Presupuesto y rubros" sub="Saldos calculados desde los movimientos, las asignaciones y las facturas. Nada se guarda a mano."
       roles={["coordinadora", "control_interno", "pagos", "operador"]}>
-      <div className="tabla-caja"><div className="tabla-desliza"><table className="tabla">
+      <div className="tabla-caja"><div className="tabla-desliza"><table className="tabla tabla-compacta tabla-apilable">
         <thead>
-          <tr><th>Rubro</th><th className="num">%</th><th className="num">Tope</th><th className="num">Comprometido</th><th className="num">Saldo</th><th className="num">Facturado</th><th className="num">Pagado</th><th className="num">Para pago</th><th className="num">En revisión o retenido</th><th>Uso del tope</th><th>Estado</th></tr>
+          <tr><th>Rubro</th><th className="num">Tope</th><th className="num">Comprometido</th><th className="num">Saldo</th><th className="num">Facturado</th><th className="num">Pagado</th><th className="num">Para pago</th><th className="num">En revisión o retenido</th><th>Uso del tope</th></tr>
         </thead>
         <tbody>
           {filas.map((r) => {
@@ -20,33 +20,36 @@ export default function Presupuesto() {
             const clase = r.comprometido >= r.tope ? "lleno" : r.comprometido * BP >= parametros.alerta_bp * r.tope ? "alerta" : "";
             return (
               <tr key={r.nombre}>
-                <td>{r.nombre}</td>
-                <td className="num"><Porcentaje bp={r.porcentajeVigenteBp} /></td>
-                <td className="num"><Cop v={r.tope} /></td>
-                <td className="num"><Cop v={r.comprometido} /></td>
-                <td className="num"><Cop v={r.saldo} /></td>
-                <td className="num"><Cop v={r.facturado} /></td>
-                <td className="num"><Cop v={r.pagado} /></td>
-                <td className="num"><Cop v={r.paraPago} /></td>
-                <td className="num"><Cop v={r.revisionORetenido} /></td>
-                <td style={{ verticalAlign: "middle" }}>
-                  <div className="fila" style={{ gap: 8, alignItems: "center" }}>
-                    <div className={`uso ${clase}`} style={{ flex: 1 }}><span style={{ width: `${Math.min(100, uso)}%` }} /></div>
-                    <span className="mono" style={{ fontSize: 12, width: 42, textAlign: "right" }}>{Math.round(uso)} %</span>
+                <td className="celda-titulo"><strong>{r.nombre}</strong><div className="sec rubro-parte"><Porcentaje bp={r.porcentajeVigenteBp} /> del fondo</div></td>
+                <td className="num" data-titulo="Tope"><Cop v={r.tope} /></td>
+                <td className="num" data-titulo="Comprometido"><Cop v={r.comprometido} /></td>
+                <td className="num" data-titulo="Saldo"><Cop v={r.saldo} /></td>
+                <td className="num" data-titulo="Facturado"><Cop v={r.facturado} /></td>
+                <td className="num" data-titulo="Pagado"><Cop v={r.pagado} /></td>
+                <td className="num" data-titulo="Para pago"><Cop v={r.paraPago} /></td>
+                <td className="num" data-titulo="En revisión o retenido"><Cop v={r.revisionORetenido} /></td>
+                <td data-titulo="Uso del tope">
+                  <div className="uso-celda">
+                    <div className={`uso ${clase}`}><span style={{ width: `${Math.min(100, uso)}%` }} /></div>
+                    <span className="mono">{Math.round(uso)} %</span>
+                    {clase && <Sem palabra={r.estado} />}
                   </div>
                 </td>
-                <td><Sem palabra={r.estado} /></td>
               </tr>
             );
           })}
-        </tbody>
-        <tfoot>
-          <tr>
-            <td>Total</td><td className="num"><Porcentaje bp={total.porcentajeVigenteBp} /></td>
-            <td className="num"><Cop v={total.tope} /></td><td className="num"><Cop v={total.comprometido} /></td><td className="num"><Cop v={total.saldo} /></td>
-            <td className="num"><Cop v={total.facturado} /></td><td className="num"><Cop v={total.pagado} /></td><td className="num"><Cop v={total.paraPago} /></td><td className="num"><Cop v={total.revisionORetenido} /></td><td></td><td></td>
+          <tr className="fila-total">
+            <td className="celda-titulo"><strong>Total</strong><div className="sec rubro-parte"><Porcentaje bp={total.porcentajeVigenteBp} /> del fondo</div></td>
+            <td className="num" data-titulo="Tope"><Cop v={total.tope} /></td>
+            <td className="num" data-titulo="Comprometido"><Cop v={total.comprometido} /></td>
+            <td className="num" data-titulo="Saldo"><Cop v={total.saldo} /></td>
+            <td className="num" data-titulo="Facturado"><Cop v={total.facturado} /></td>
+            <td className="num" data-titulo="Pagado"><Cop v={total.pagado} /></td>
+            <td className="num" data-titulo="Para pago"><Cop v={total.paraPago} /></td>
+            <td className="num" data-titulo="En revisión o retenido"><Cop v={total.revisionORetenido} /></td>
+            <td className="celda-oculta"></td>
           </tr>
-        </tfoot>
+        </tbody>
       </table></div></div>
       <p className="sec" style={{ fontSize: 12, marginTop: -8 }}>
         Tope = porcentaje vigente × presupuesto libre + aportes con destino al rubro. En alerta desde el {parametros.alerta_bp / 100} % del tope.
