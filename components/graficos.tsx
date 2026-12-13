@@ -159,7 +159,21 @@ export function RubrosGrafico({ filas }: { filas: BarraRubro[] }) {
           const uso = porciento(r.comprometido, r.tope);
           const tono = tonoRubro(r.estado);
           return (
-            <div key={r.nombre} className="rubro-fila" {...marca({
+            <div key={r.nombre} className="rubro-fila">
+              <span className="rubro-nombre">{r.nombre}</span>
+              <div className="rubro-pista">
+                <span aria-hidden="true">
+                  {eje.map((m) => <span key={m} className="rubro-reja" style={{ left: ancho(m, escala) }} />)}
+                  <span className="rubro-tope-fondo" style={{ width: ancho(r.tope, escala) }} />
+                  <span className="rubro-avance">
+                    {r.girado > 0 && <span style={{ width: ancho(r.girado, escala), background: RUBRO.girado }} />}
+                    {r.conActaPorPagar > 0 && <span style={{ width: ancho(r.conActaPorPagar, escala), background: RUBRO.entregado }} />}
+                    {r.sinEntregar > 0 && <span style={{ width: ancho(r.sinEntregar, escala), background: tono }} />}
+                  </span>
+                  <span className="rubro-tope-marca" style={{ left: ancho(r.tope, escala) }} />
+                </span>
+                {/* El globo sale solo sobre la barra (hasta el tope o lo comprometido, lo que sea mayor), no en toda la fila. */}
+                <span className="rubro-zona" style={{ width: ancho(Math.max(r.tope, r.comprometido), escala) }} {...marca({
               titulo: r.nombre,
               filas: [
                 { rotulo: "tope", valor: cop(r.tope), color: AVANCE.libre },
@@ -168,17 +182,7 @@ export function RubrosGrafico({ filas }: { filas: BarraRubro[] }) {
                 { rotulo: "girado", valor: cop(r.girado), color: RUBRO.girado },
                 { rotulo: "uso del tope", valor: `${uso} %` },
               ],
-            })}>
-              <span className="rubro-nombre">{r.nombre}</span>
-              <div className="rubro-pista" aria-hidden="true">
-                {eje.map((m) => <span key={m} className="rubro-reja" style={{ left: ancho(m, escala) }} />)}
-                <span className="rubro-tope-fondo" style={{ width: ancho(r.tope, escala) }} />
-                <span className="rubro-avance">
-                  {r.girado > 0 && <span style={{ width: ancho(r.girado, escala), background: RUBRO.girado }} />}
-                  {r.conActaPorPagar > 0 && <span style={{ width: ancho(r.conActaPorPagar, escala), background: RUBRO.entregado }} />}
-                  {r.sinEntregar > 0 && <span style={{ width: ancho(r.sinEntregar, escala), background: tono }} />}
-                </span>
-                <span className="rubro-tope-marca" style={{ left: ancho(r.tope, escala) }} />
+            })} />
               </div>
               <span className="rubro-dato"><span className="mono">{uso} %</span><span className="sec"> del tope</span></span>
               <span className="rubro-estado">{r.estado !== "Abierto" && <Sem palabra={r.estado} />}</span>

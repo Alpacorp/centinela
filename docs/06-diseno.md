@@ -118,12 +118,13 @@ La emergencia se anuncia una sola vez, con el distintivo del armazón: la págin
 
 ### Inscripción de proveedores (13 de diciembre de 2026)
 
-`/inscripcion`. El contratista la tiene en su menú como «Inscripción»; coordinación, control interno, operador y pagos la ven como «Inscripciones», solo de lectura.
+`/inscripcion`. El contratista la tiene en su menú como «Inscripción» («Inscribir tu empresa»); la coordinadora y control interno, como «Inscripciones», con «Registrar un proveedor nuevo» a partir del NIT (13 de diciembre de 2026). Pagos y el operador la ven solo de lectura, con un botón para probarla como coordinadora.
 
-- Tres pasos explicados arriba y, resaltado en una nota azul, el requisito: la empresa ya debe estar registrada como proveedor en el SECOP.
+- Arriba, los tres pasos en una tira que marca en cuál se va (escribir el NIT, mirar qué dicen las fuentes, inscribirla), cada uno con una frase corta.
+- Debajo, en una tarjeta, el formulario a la izquierda y, a la derecha, «Qué se consulta»: SECOP (requisito), RUES, DIAN y SIGEP en fichas, y la nota de que lo que no responde cuenta como alerta. Reemplaza los párrafos que había (13 de diciembre de 2026).
 - Un campo para el NIT y «Consultar el NIT». Para probar sin una empresa real hay cuatro NIT ficticios: limpia, recién creada, sin renovar y una que no está en el SECOP.
 - El resultado dice el semáforo con su palabra, el límite de contratación y, regla por regla, el dato, la fuente y si hay que revisar. La primera fila es el requisito del SECOP («Cumple» o «No cumple»). Si no cumple, aparece «No se puede inscribir» y no hay botón.
-- Si cumple, se pide un correo y se confirma antes de inscribir.
+- Si cumple, se pide un correo y se confirma antes de inscribir. La confirmación, como todas las de la plataforma, es una pieza azul clara de 12 px con el texto a la izquierda y los botones a la derecha.
 - Abajo, «Estado de las inscripciones»: código, empresa, NIT, fecha, semáforo, límite y estado («Inscrito» o «Inscrito · revisar»), con enlace a la ficha.
 
 ### Tablas

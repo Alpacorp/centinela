@@ -80,7 +80,12 @@ export const GUIAS: Record<string, Guia> = {
   },
   "/inscripcion": {
     ver: "cómo se inscribe una empresa con su NIT y el estado de cada inscripción. Requisito: la empresa ya debe estar registrada como proveedor en el SECOP",
-    hacer: { contratista: "consultar tu NIT, ver regla por regla qué dicen las fuentes y, si cumples el requisito, inscribir la empresa.", otro: "seguir las inscripciones y su semáforo. Inscribirse lo hace el contratista, con su NIT." },
+    hacer: {
+      contratista: "consultar tu NIT, ver regla por regla qué dicen las fuentes y, si cumples el requisito, inscribir la empresa.",
+      coordinadora: "registrar un proveedor nuevo con su NIT: Centinela lo valida en las fuentes y lo deja con su semáforo y su límite.",
+      control_interno: "registrar un proveedor nuevo con su NIT y revisar el semáforo con que queda cada inscripción.",
+      otro: "seguir las inscripciones y su semáforo. Registran el contratista, la coordinadora y control interno.",
+    },
   },
   "/contratista": {
     ver: "las facturas de tu empresa, en qué va cada una y qué la frena",

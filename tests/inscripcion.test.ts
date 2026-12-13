@@ -34,8 +34,17 @@ describe("inscripción de un proveedor", () => {
     expect(estadoInscripcion("Rojo")).toBe("Inscrito · revisar");
   });
 
-  it("solo inscribe el contratista, con correo válido, y un NIT no se inscribe dos veces", () => {
-    expect(aplicarEvento(ESTADO_INICIAL, { ...inscribir(LIMPIA), quien: "coord-1" } as Evento)).toEqual({ ok: false, error: "La inscripción la hace el contratista, con su NIT." });
+  it("inscriben el contratista, la coordinadora o control interno; pagos no", () => {
+    for (const quien of ["coord-1", "ci-1"]) {
+      const r = aplicarEvento(ESTADO_INICIAL, { ...inscribir(LIMPIA), quien } as Evento);
+      expect(r.ok && r.estado.inscritos[0].inscritoPor).toBe(quien);
+    }
+    for (const quien of ["pagos-1", "revisor-1"]) {
+      expect(aplicarEvento(ESTADO_INICIAL, { ...inscribir(LIMPIA), quien } as Evento)).toEqual({ ok: false, error: "La inscripción la hacen el contratista, la coordinadora o control interno, con el NIT." });
+    }
+  });
+
+  it("pide correo válido, y un NIT no se inscribe dos veces", () => {
     expect(aplicarEvento(ESTADO_INICIAL, inscribir(LIMPIA, { correo: "sin-arroba" }))).toEqual({ ok: false, error: "Escribe un correo válido para los avisos." });
     expect(aplicarEvento(ESTADO_INICIAL, inscribir(LIMPIA, { nombre: "   " }))).toEqual({ ok: false, error: "Falta la razón social: el NIT debe aparecer en el RUES." });
     expect(aplicarEvento(ESTADO_INICIAL, inscribir(LIMPIA, { nit: "999100001" }))).toEqual({ ok: false, error: "Ese NIT ya está inscrito." }); // es el de P01

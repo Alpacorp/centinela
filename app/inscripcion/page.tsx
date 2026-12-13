@@ -9,9 +9,34 @@ import { parametros } from "@/lib/demo/datos";
 import { useDemo } from "@/lib/demo/estado";
 import { EJEMPLOS_INSCRIPCION, consultaDesdeFuentes, estadoInscripcion, evaluarInscripcion, type ConsultaNit } from "@/lib/demo/inscripcion";
 import { nombreDeUsuario } from "@/lib/demo/usuarios";
+import { useEntrar } from "@/components/entradas";
+import { ROLES_INSCRIBEN } from "@/lib/demo/eventos";
 import { nombreProveedor } from "@/lib/demo/datos";
 import { diasEntre } from "@/lib/reglas/numeros";
 import type { VerificacionProveedor } from "@/lib/croma/proveedor";
+
+// Los tres pasos, cortos: el detalle de cada regla sale en la tabla de resultados.
+const PASOS = [
+  { titulo: "Escribe el NIT", que: "La empresa ya debe estar en el SECOP" },
+  { titulo: "Mira qué dicen las fuentes", que: "Regla por regla, con su semáforo" },
+  { titulo: "Inscríbela", que: "Queda con su límite, lista para asignar" },
+];
+
+/** Qué consulta Centinela, en fichas. El SECOP es requisito; lo que no responde cuenta como alerta. */
+function FuentesQueRevisa() {
+  return (
+    <aside className="insc-fuentes" aria-label="Qué se consulta">
+      <p className="antetitulo" style={{ margin: 0 }}>Qué se consulta</p>
+      <ul>
+        <li><span className="ficha">SECOP</span><span>Registro como proveedor · <strong>requisito</strong></span></li>
+        <li><span className="ficha">RUES</span><span>Matrícula, fecha de creación y renovación</span></li>
+        <li><span className="ficha">DIAN</span><span>Facturación electrónica · dato pendiente</span></li>
+        <li><span className="ficha">SIGEP</span><span>Servidores públicos · dato pendiente</span></li>
+      </ul>
+      <p className="sec" style={{ margin: 0, fontSize: 12.5 }}>Lo que una fuente no responde cuenta como alerta, nunca como verde.</p>
+    </aside>
+  );
+}
 
 type Fase = { fase: "inicio" } | { fase: "consultando" } | { fase: "error"; mensaje: string } | { fase: "listo"; consulta: ConsultaNit };
 
@@ -25,7 +50,9 @@ export default function Inscripcion() {
   const [confirmando, setConfirmando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [creado, setCreado] = useState<string | null>(null);
-  const puedeInscribir = usuario?.rol === "contratista";
+  const puedeInscribir = Boolean(usuario && ROLES_INSCRIBEN.includes(usuario.rol));
+  const esEmpresa = usuario?.rol === "contratista";
+  const entrar = useEntrar();
 
   async function consultar(valor: string) {
     setCreado(null); setError(null); setConfirmando(false);
@@ -64,22 +91,22 @@ export default function Inscripcion() {
   };
 
   const nuevos = [...datos.inscritos].reverse();
+  // En qué paso va: 1 escribir el NIT, 2 ver las fuentes, 3 inscribir; 4 cuando ya quedó inscrita.
+  const paso = creado && !consulta ? 4 : !consulta ? 1 : confirmando || (ev?.cumpleRequisito && correoValido) ? 3 : 2;
   const evaluado = (id: string) => datos.proveedores.find((p) => p.id === id);
 
   return (
-    <Pagina titulo={puedeInscribir ? "Inscripción de proveedores" : "Inscripciones de proveedores"} miga="Inscripción"
-      sub="Una empresa se inscribe solo con su NIT y un correo. Centinela consulta las fuentes oficiales, le pone semáforo y le calcula el límite: no hay que subir papeles."
+    <Pagina titulo={esEmpresa ? "Inscripción de tu empresa" : "Inscripción de proveedores"} miga="Inscripción"
+      sub="Con el NIT y un correo, sin papeles: Centinela consulta las fuentes oficiales y le pone semáforo y límite."
       roles={["contratista", "coordinadora", "control_interno", "operador", "pagos"]}>
-      <ol className="whatsapp-pasos" aria-label="Cómo funciona la inscripción">
-        <li><strong>Escribes el NIT.</strong> La empresa ya debe estar registrada como proveedor en el SECOP. Centinela lo comprueba y consulta además el RUES, la DIAN y el SIGEP.</li>
-        <li><strong>Ves qué dicen las fuentes.</strong> Cada regla con su dato, y el semáforo que resulta. Lo que una fuente no responde nunca sale en verde.</li>
-        <li><strong>Queda inscrita.</strong> Con su límite de contratación, lista para recibir asignaciones. Si salió con alertas, una persona la revisa antes de comprometer plata.</li>
+      <ol className="insc-pasos" aria-label="Cómo se inscribe una empresa">
+        {PASOS.map((x, i) => (
+          <li key={x.titulo} data-estado={paso > i + 1 ? "hecho" : paso === i + 1 ? "actual" : undefined} aria-current={paso === i + 1 ? "step" : undefined}>
+            <span className="insc-num mono" aria-hidden="true">{paso > i + 1 ? <Icono nombre="listo" tam={14} /> : i + 1}</span>
+            <span><strong>{x.titulo}</strong><span className="sec">{x.que}</span></span>
+          </li>
+        ))}
       </ol>
-
-      <div className="requisito" role="note">
-        <Icono nombre="control" tam={18} />
-        <span><strong>Requisito: estar en el SECOP.</strong> Solo se puede inscribir una empresa que ya esté registrada como proveedor en el SECOP, el sistema de compras públicas. Si no aparece ahí, primero debe registrarse en el SECOP y después volver.</span>
-      </div>
 
       {creado && (
         <div className="aviso" role="status" style={{ color: "var(--verde)", background: "var(--verde-fondo)", borderColor: "transparent" }}>
@@ -88,26 +115,29 @@ export default function Inscripcion() {
       )}
 
       {puedeInscribir ? (
-        <section className="panel pila" style={{ gap: 12 }} aria-labelledby="inscribir">
-          <div className="panel-cabeza">
-            <h2 id="inscribir">Inscribir una empresa</h2>
-            <span className="sec">Requisito: estar en el SECOP. Fuentes: RUES y SECOP, por medio de Croma; la DIAN y el SIGEP quedan como dato pendiente.</span>
-          </div>
-          <form className="fila verificar-forma" onSubmit={enviar}>
-            <label className="campo">NIT sin dígito de verificación
-              <input className="mono" inputMode="numeric" value={nit} onChange={(e) => setNit(limpio(e.target.value))} placeholder="Ej. 999200001" />
-            </label>
-            <button className="btn" type="submit" disabled={nit.length < 6 || estado.fase === "consultando"}>
-              <Icono nombre="buscar" tam={16} />{estado.fase === "consultando" ? "Consultando…" : "Consultar el NIT"}
-            </button>
-          </form>
-          <div className="inscripcion-ejemplos">
-            <span className="sec">Para probar sin una empresa real, cuatro NIT ficticios:</span>
-            <ul className="lista-fichas">
-              {EJEMPLOS_INSCRIPCION.map((x) => (
-                <li key={x.nit}><button type="button" className="btn btn-sec btn-chico" title={x.pista} onClick={() => { setNit(x.nit); void consultar(x.nit); }}><span className="mono">{x.nit}</span> · {x.pista}</button></li>
-              ))}
-            </ul>
+        <section className="panel pila" style={{ gap: 14 }} aria-labelledby="inscribir">
+          <div className="insc-arriba">
+            <div className="pila" style={{ gap: 12, minWidth: 0 }}>
+              <h2 id="inscribir" style={{ margin: 0 }}>{esEmpresa ? "Inscribir tu empresa" : "Registrar un proveedor nuevo"}</h2>
+              {!esEmpresa && <p className="sec" style={{ margin: 0 }}>Escribe el NIT: Centinela lo valida en las fuentes y, si está en el SECOP, lo registras aquí.</p>}
+              <form className="fila verificar-forma" onSubmit={enviar}>
+                <label className="campo">NIT sin dígito de verificación
+                  <input className="mono" inputMode="numeric" value={nit} onChange={(e) => setNit(limpio(e.target.value))} placeholder="Ej. 999200001" />
+                </label>
+                <button className="btn" type="submit" disabled={nit.length < 6 || estado.fase === "consultando"}>
+                  <Icono nombre="buscar" tam={16} />{estado.fase === "consultando" ? "Consultando…" : "Consultar el NIT"}
+                </button>
+              </form>
+              <div className="inscripcion-ejemplos">
+                <span className="sec">¿Sin una empresa real? Prueba un NIT ficticio:</span>
+                <ul className="lista-fichas">
+                  {EJEMPLOS_INSCRIPCION.map((x) => (
+                    <li key={x.nit}><button type="button" className="btn btn-sec btn-chico" title={x.pista} onClick={() => { setNit(x.nit); void consultar(x.nit); }}><span className="mono">{x.nit}</span> · {x.pista}</button></li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <FuentesQueRevisa />
           </div>
           {estado.fase === "error" && <p className="aviso-error" role="alert">{estado.mensaje}</p>}
 
@@ -162,7 +192,16 @@ export default function Inscripcion() {
           )}
         </section>
       ) : (
-        <p className="panel" style={{ margin: 0 }}>La inscripción la hace cada empresa, entrando como <strong>Contratista</strong>, con su NIT y un correo. Aquí ves el estado de las que se han inscrito.</p>
+        <section className="panel insc-otro" aria-labelledby="inscribe-contratista">
+          <div className="insc-arriba">
+            <div className="pila" style={{ gap: 10, minWidth: 0 }}>
+              <h2 id="inscribe-contratista" style={{ margin: 0 }}>Desde tu rol solo se consulta</h2>
+              <p className="sec" style={{ margin: 0 }}>Registran proveedores el contratista, la coordinadora y control interno: quien paga no da de alta al proveedor. Aquí sigues el estado de las inscripciones.</p>
+              <div><button type="button" className="btn" onClick={() => entrar("coord-1", "/inscripcion")}>Registrar como coordinadora<Icono nombre="flecha" tam={16} /></button></div>
+            </div>
+            <FuentesQueRevisa />
+          </div>
+        </section>
       )}
 
       <section className="pila" style={{ gap: 12 }} aria-labelledby="estado-inscripciones">

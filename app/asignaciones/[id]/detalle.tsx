@@ -12,6 +12,22 @@ import { etiquetaAccion } from "@/lib/demo/etiquetas";
 import { nombreDeUsuario } from "@/lib/demo/usuarios";
 import { TablaRevision, efectoDecision } from "../revision";
 
+/** El dato que explica la decisión, con el enlace a donde se puede comprobar. Sigue el orden de las revisiones
+ * de lib/reglas/asignacion.ts: la primera que falla es la que bloquea. */
+function fuenteDeLaDecision(a: { decisionActual: string; rubro: string; municipio: string; proveedor: string; fuente: string; semaforoProveedor: string;
+  revision: { montoValido: boolean; cabeTope: boolean; en054: boolean; cabeLimite: boolean; fuenteSirve: boolean } }): { texto: string; href: string } | null {
+  const r = a.revision;
+  if (a.decisionActual === "Bloqueada" || a.decisionActual === "Rechazada") {
+    if (!r.montoValido) return null;
+    if (!r.cabeTope) return { texto: `Ver el tope del rubro ${a.rubro} en Presupuesto`, href: "/presupuesto" };
+    if (!r.en054) return { texto: `Ver en el mapa los municipios del Reporte 054`, href: "/mapa" };
+    if (!r.cabeLimite) return { texto: `Ver el límite y lo comprometido de ${nombreProveedor(a.proveedor)}`, href: `/proveedores/${a.proveedor}` };
+    if (!r.fuenteSirve) return { texto: `Ver el aporte ${a.fuente} y su saldo`, href: `/movimientos/${a.fuente}` };
+  }
+  if (a.semaforoProveedor === "Rojo") return { texto: `Ver por qué ${nombreProveedor(a.proveedor)} está en rojo`, href: `/proveedores/${a.proveedor}` };
+  return null;
+}
+
 const TONO_VEREDICTO: Record<string, string> = { Aprobada: "veredicto-verde", "En revisión": "veredicto-ambar", Bloqueada: "veredicto-rojo", Rechazada: "veredicto-rojo" };
 
 export default function Detalle() {
@@ -27,6 +43,7 @@ export default function Detalle() {
   if (!a) return <Pagina titulo="Asignación no encontrada" roles={["coordinadora", "control_interno"]} acciones={volver}><p className="panel" style={{ margin: 0 }}>No hay una asignación con el código {id}.</p></Pagina>;
 
   const aporte = datos.movimientos.find((x) => x.id === a.fuente);
+  const fuente = fuenteDeLaDecision(a);
   const traza = guardado.decisiones.filter((d) => d.objeto === "asignacion" && d.id === a.id);
   const facturas = datos.facturas.filter((f) => f.proveedor === a.proveedor && f.rubro === a.rubro);
   const decide = a.decisionActual === "En revisión" && (usuario?.rol === "control_interno" || usuario?.rol === "coordinadora");
@@ -45,6 +62,7 @@ export default function Detalle() {
           <div className="veredicto-cabeza"><span className="sec">En qué quedó</span><Sem palabra={a.decisionActual} /><Ayuda de="Decisión" termino="decision" /></div>
           <strong>{a.revision.porQue}</strong>
           <span>{efectoDecision(a.decisionActual)}</span>
+          {fuente && <Link className="veredicto-fuente" href={fuente.href}>{fuente.texto}<Icono nombre="flecha" tam={14} /></Link>}
         </div>
         <div className="veredicto-cifra"><span className="sec">Monto</span><Cop v={a.monto} /></div>
       </div>

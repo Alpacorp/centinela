@@ -345,6 +345,6 @@ Pruebas del 13 de diciembre de 2026, también aparte de la hoja (`tests/presupue
 | I3 | Empresa que no renueva la matrícula desde 2024 | Amarillo |
 | I4 | Empresa que no está registrada en el SECOP | No se inscribe: «Para inscribirse, la empresa ya debe estar registrada como proveedor en el SECOP.» |
 | I5 | El SECOP no respondió | El requisito no se da por cumplido y se anota «la fuente no respondió» |
-| I6 | Inscribe otro rol, el correo no es válido, el NIT ya está o la matrícula es futura | Se rechaza con su mensaje |
+| I6 | Inscribe pagos o el revisor (la coordinadora y control interno sí pueden), el correo no es válido, el NIT ya está o la matrícula es futura | Se rechaza con su mensaje |
 | I7 | Una empresa real con todo en regla en RUES y SECOP | Amarillo: la DIAN no se consulta todavía, y lo que falta cuenta como alerta |
 | I8 | Una asignación de 60 millones al proveedor recién inscrito con límite de 50 | Bloqueada |

@@ -41,6 +41,12 @@ const esquemaInscripcion = z.object({
   /** Requisito para inscribirse: ya estar registrada como proveedor en el SECOP. */
   enSecop: z.boolean(),
 });
+/** Quién inscribe un proveedor con su NIT (docs/03 §7, 13 de diciembre de 2026): la empresa misma (contratista),
+ * o la coordinadora o control interno, que la validan y registran desde la vista de inscripciones. Pagos no:
+ * quien paga no da de alta al proveedor. */
+export const ROLES_INSCRIBEN: readonly string[] = ["contratista", "coordinadora", "control_interno"];
+export const ERROR_ROL_INSCRIBE = "La inscripción la hacen el contratista, la coordinadora o control interno, con el NIT.";
+
 export const REQUISITO_SECOP = "Para inscribirse, la empresa ya debe estar registrada como proveedor en el SECOP.";
 export type DatosInscripcion = z.infer<typeof esquemaInscripcion>;
 /** Un proveedor inscrito en la corrida: entra al padrón con las mismas reglas que los de la hoja. */
@@ -340,7 +346,7 @@ export function aplicarEvento(g: EstadoDemo, e: Evento, datos: Calculo = calcula
     }
   }
   if (e.tipo === "inscribir_proveedor") {
-    if (usuario.rol !== "contratista") return { ok: false, error: "La inscripción la hace el contratista, con su NIT." };
+    if (!ROLES_INSCRIBEN.includes(usuario.rol)) return { ok: false, error: ERROR_ROL_INSCRIBE };
     const p = e.proveedor;
     const nombre = p.nombre.trim(), correo = p.correo.trim();
     if (!nombre) return { ok: false, error: "Falta la razón social: el NIT debe aparecer en el RUES." };

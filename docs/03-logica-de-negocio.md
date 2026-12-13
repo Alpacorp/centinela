@@ -103,7 +103,7 @@ Se hace una vez, al registrar al proveedor, y se puede refrescar. Los datos sale
 
 ### Inscripción con el NIT (13 de diciembre de 2026)
 
-El contratista se inscribe con su NIT y un correo. No sube papeles: Centinela consulta las fuentes y decide.
+La empresa se inscribe con su NIT y un correo; también la pueden registrar la coordinadora o control interno, desde la vista de inscripciones (13 de diciembre de 2026). No se suben papeles: Centinela consulta las fuentes y decide. Pagos y el operador solo consultan: quien paga no da de alta al proveedor.
 
 - **Requisito: estar en el SECOP.** Solo se inscribe una empresa que ya tiene perfil de proveedor en el SECOP. Si no lo tiene, no se inscribe: primero se registra en el SECOP y vuelve con el mismo NIT. Si el SECOP no responde, el requisito no se da por cumplido y se pide volver a consultar.
 - El NIT debe aparecer en el RUES (de ahí sale la razón social) y no puede estar inscrito ya.
@@ -267,7 +267,7 @@ Es para lo vital que no puede esperar la revisión de una factura Retenida, como
 | Cambiar porcentajes entre rubros | Coordinadora, con justificación; aplica al instante y control interno o el operador lo revisa después | Quien lo aplicó no lo revisa |
 | Registrar una entrada o una salida del fondo | Coordinadora | |
 | Verificar el respaldo de un aporte | Control interno o el operador, con el soporte | Quien registró el aporte |
-| Inscribirse como proveedor | Contratista, con su NIT. Centinela lo valida en las fuentes oficiales | |
+| Inscribir un proveedor | Contratista (su empresa), coordinadora o control interno, con el NIT. Centinela lo valida en las fuentes oficiales | Pagos y el operador |
 | Asignar | Coordinadora | Quien la aprueba en revisión |
 | Decidir una asignación En revisión | Control interno | La coordinadora que asignó |
 | Cargar la factura | Contratista (XML o CUFE) | |

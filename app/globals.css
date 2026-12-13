@@ -120,6 +120,25 @@ h2 { font-size: 15px; font-weight: 600; margin: 0 0 10px; line-height: 1.3; }
 .app[data-plegado] .lateral-emergencia .lateral-grupo { justify-content: center; font-size: 0; padding: 6px 0; }
 .requisito { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: var(--r-pieza); background: var(--acento-fondo); color: var(--tinta); }
 .requisito .icono { flex: none; margin-top: 2px; color: var(--acento-oscuro); }
+/* Inscripción: tres pasos que marcan en cuál se va, y el formulario con las fuentes al lado. */
+.insc-pasos { list-style: none; margin: 0; padding: 6px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r); box-shadow: var(--sombra); }
+.insc-pasos li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--r-pieza); font-size: 13.5px; }
+.insc-pasos li > span:last-child { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.insc-pasos li .sec { font-size: 12.5px; }
+.insc-pasos li[data-estado="actual"] { background: var(--acento-fondo); }
+.insc-num { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--banda); color: var(--secundario); font-size: 13px; font-weight: 600; }
+.insc-pasos li[data-estado="actual"] .insc-num { background: var(--acento); color: #fff; }
+.insc-pasos li[data-estado="hecho"] .insc-num { background: var(--verde); color: #fff; }
+.insc-arriba { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 20px; align-items: start; }
+.insc-fuentes { display: grid; gap: 10px; padding: 14px 16px; border-radius: var(--r-pieza); background: var(--banda); }
+.insc-fuentes ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.insc-fuentes li { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 10px; font-size: 13px; }
+.insc-fuentes li .ficha { justify-self: start; }
+.insc-fuentes strong { font-weight: 600; }
+@media (max-width: 860px) {
+  .insc-arriba { grid-template-columns: minmax(0, 1fr); }
+  .insc-pasos { grid-template-columns: minmax(0, 1fr); }
+}
 .inscripcion-ejemplos .lista-fichas, .inscripcion-ejemplos li { min-width: 0; max-width: 100%; }
 .inscripcion-ejemplos .btn { max-width: 100%; height: auto; min-height: 32px; padding-top: 5px; padding-bottom: 5px; white-space: normal; text-align: left; }
 .inscripcion-ejemplos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 12.5px; }
@@ -387,6 +406,7 @@ a.ficha:hover, .tabla td a.mono:hover { background: #D6E6FA; text-decoration: no
 .veredicto-ambar { background: var(--fila-ambar); }
 .veredicto-verde { background: #EEF8F1; }
 .veredicto-texto { flex: 1 1 320px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.veredicto-fuente { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 28px; margin-top: 2px; font-weight: 600; }
 .veredicto-cifra { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 20px; font-weight: 650; }
 .veredicto-cifra .sec { font-size: 12.5px; font-weight: 400; }
 .veredicto-cabeza { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12.5px; }
@@ -416,11 +436,12 @@ button.accion { min-height: 24px; }
   .entregas-pendientes { grid-template-columns: minmax(0, 1fr); }
 }
 /* Confirmación de una decisión que no se deshace. */
-.confirmar { background: var(--acento-fondo); border-radius: var(--r-control); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
-.confirmar p { margin: 0; }
+/* Confirmación de una acción que no se deshace: pieza interna (12 px), con el texto a la izquierda y los botones a la derecha. */
+.confirmar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 14px 16px; border-radius: var(--r-pieza); background: var(--acento-fondo); }
+.confirmar > p, .confirmar > span { flex: 1 1 380px; margin: 0; line-height: 1.5; }
+.confirmar > .fila { flex: none; gap: 8px; }
 /* Enlaces sueltos en una celda: al menos 24 px de alto para el dedo (WCAG 2.5.8). */
 .tabla td > a:not(.ficha):not(.accion):not(.mono) { display: inline-block; min-width: 24px; min-height: 24px; line-height: 24px; }
-.sello::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .sello-rojo { color: var(--rojo); background: var(--rojo-fondo); }
 .sello-ambar { color: var(--ambar); background: var(--ambar-fondo); }
 .sello-verde { color: var(--verde); background: var(--verde-fondo); }
@@ -577,8 +598,10 @@ button.arbol-boton:hover { background: var(--banda); color: var(--tinta); }
 
 /* Rubros: tope de fondo, avance encima y la marca del tope */
 .rubros { display: flex; flex-direction: column; }
-.rubro-fila { display: grid; grid-template-columns: 170px minmax(0, 1fr) 96px 132px; align-items: center; gap: 14px; min-height: 40px; border-radius: 8px; cursor: default; }
-.rubro-fila:not(.rubro-eje):hover { background: var(--banda); }
+.rubro-fila { display: grid; grid-template-columns: 170px minmax(0, 1fr) 96px 132px; align-items: center; gap: 14px; min-height: 40px; border-radius: 8px; }
+/* Zona del globo: cubre solo la barra (alto de 24 px, la barra mide 14), no toda la fila. */
+.rubro-zona { position: absolute; left: 0; top: 8px; height: 24px; min-width: 8px; border-radius: 6px; cursor: default; }
+.rubro-zona:hover { background: rgba(10, 34, 64, 0.06); }
 .rubro-nombre { font-size: 13.5px; padding-left: 6px; }
 .rubro-pista { position: relative; height: 40px; }
 .rubro-reja { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--linea-suave); }
