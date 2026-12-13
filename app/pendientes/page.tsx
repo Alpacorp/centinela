@@ -15,7 +15,7 @@ export default function Pendientes() {
   const ultimas = [...guardado.decisiones].reverse().slice(0, 3);
   return (
     <Pagina titulo="Lo que tienes pendiente hoy" roles={["control_interno"]}
-      sub="Control interno · primero lo rojo, luego lo ámbar · datos sintéticos"
+      sub="Control interno · primero lo rojo, luego lo ámbar"
       acciones={<Link href="/control" className="accion">Ver control del gasto ›</Link>}>
       <div className="herramientas">
         <Filtros valor={vista} onCambio={setVista} opciones={[

@@ -2,10 +2,11 @@
 // Piezas comunes. Estructura del lienzo «Hackthon Wireframes» con los colores, letras y semáforo de docs/06-diseno.md.
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { pesos } from "@/lib/reglas/numeros";
 import type { Rol } from "@/lib/reglas";
 import { INICIO_ROL, NOMBRE_ROL, USUARIOS, useDemo } from "@/lib/demo/estado";
+import { HOY_DEMO } from "@/lib/demo/datos";
 import { cuantosPendientes, type BarraRubro, type FilaPendiente } from "@/lib/demo/resumen";
 
 export function Cop({ v }: { v: number }) {
@@ -34,6 +35,13 @@ const TONO: Record<string, Tono> = {
   // Rubro
   Abierto: "verde", "En alerta": "ambar", Bloqueado: "rojo", Sobrecomprometido: "rojo",
 };
+
+export const tonoDe = (palabra: string): Tono => TONO[palabra] ?? "neutro";
+
+/** Sello del expediente: el estado, grande y con su palabra. */
+export function Sello({ palabra }: { palabra: string }) {
+  return <span className={`sello sello-${tonoDe(palabra)}`}>{palabra}</span>;
+}
 
 export function Sem({ palabra, puntaje }: { palabra: string; puntaje?: number }) {
   return (
@@ -88,7 +96,6 @@ export function Barra() {
     <header className="barra">
       <div className="barra-in">
         <Link href="/" className="marca">CENTINELA</Link>
-        <span className="sinteticos">Datos sintéticos</span>
         <nav className="nav" aria-label="Principal">
           {nav.map((x) => (
             <Link key={x.href} href={x.href} aria-current={ruta === x.href || ruta.startsWith(x.href + "/") ? "page" : undefined}>
@@ -123,8 +130,17 @@ export function Barra() {
 }
 
 /** Página con barra. Si el rol no corresponde, lo dice en vez de esconder la pantalla. */
-export function Pagina({ titulo, sub, roles, acciones, children }: {
-  titulo: ReactNode; sub?: ReactNode; roles?: Rol[]; acciones?: ReactNode; children: ReactNode;
+export function Folio({ seccion }: { seccion?: string }) {
+  const { corrida, listo } = useDemo();
+  return (
+    <div className="folio">
+      Libro de control{seccion ? ` · ${seccion}` : ""} · corte {HOY_DEMO}{listo && corrida ? ` · corrida ${corrida.slice(0, 8)}` : ""}
+    </div>
+  );
+}
+
+export function Pagina({ titulo, sub, roles, acciones, folio, children }: {
+  titulo: ReactNode; sub?: ReactNode; roles?: Rol[]; acciones?: ReactNode; folio?: string; children: ReactNode;
 }) {
   const { usuario, listo } = useDemo();
   const permitido = !roles || (usuario && roles.includes(usuario.rol));
@@ -134,6 +150,7 @@ export function Pagina({ titulo, sub, roles, acciones, children }: {
       <main className="contenedor pila">
         <div className="cabeza">
           <div>
+            <Folio seccion={folio} />
             <h1>{titulo}</h1>
             {sub && <div className="sec cabeza-sub">{sub}</div>}
           </div>
@@ -158,8 +175,8 @@ export function Pagina({ titulo, sub, roles, acciones, children }: {
 }
 
 /** Recuadro con título y una nota a la derecha (lienzo: secciones con borde). */
-export function Panel({ titulo, nota, children, className = "", style }: {
-  titulo: ReactNode; nota?: ReactNode; children: ReactNode; className?: string; style?: React.CSSProperties;
+export function Panel({ titulo, nota, fuente, children, className = "", style }: {
+  titulo: ReactNode; nota?: ReactNode; fuente?: ReactNode; children: ReactNode; className?: string; style?: React.CSSProperties;
 }) {
   return (
     <section className={`panel ${className}`} style={style}>
@@ -168,55 +185,69 @@ export function Panel({ titulo, nota, children, className = "", style }: {
         {nota && <span className="sec" style={{ fontSize: 12 }}>{nota}</span>}
       </div>
       {children}
+      {fuente && <p className="fuente">Fuente: {fuente}</p>}
     </section>
   );
 }
 
-/** Fila de cifras grandes (lienzo: Disponible, Comprometido, Entregado, Girado). */
-export function Cifras({ items }: { items: { rotulo: string; valor: number; nota: ReactNode }[] }) {
+/** Titular de periódico: una sola cifra protagonista con su frase. */
+export function Titular({ valor, frase, nota }: { valor: number; frase: string; nota?: ReactNode }) {
   return (
-    <div className="cifras">
-      {items.map((c) => (
-        <div key={c.rotulo} className="cifra">
-          <div className="rotulo">{c.rotulo}</div>
-          <div className="valor"><Millones v={c.valor} /></div>
-          <div className="sec" style={{ fontSize: 12 }}>{c.nota}</div>
-        </div>
-      ))}
+    <div className="titular">
+      <span className="titular-cifra"><Millones v={valor} /></span>
+      <span className="titular-frase">{frase}</span>
+      {nota && <p className="titular-nota">{nota}</p>}
     </div>
   );
 }
 
-export const pct = (parte: number, total: number) => (total ? `${Math.round((parte * 100) / total)} % del total` : "—");
+export interface Termino { rotulo: string; valor: number; nota?: ReactNode; op?: "−" | "="; aparte?: boolean }
 
-/** Barras apiladas por rubro: girado, con acta por pagar, comprometido sin entregar y saldo. */
+/** Línea contable: los términos se leen como una cuenta (disponible − comprometido = saldo). */
+export function LineaContable({ terminos }: { terminos: Termino[] }) {
+  return (
+    <dl className="linea-contable">
+      {terminos.map((t) => (
+        <Fragment key={t.rotulo}>
+          {t.op && <span className="op" aria-hidden="true">{t.op}</span>}
+          <div className={`termino ${t.aparte ? "aparte" : ""}`}>
+            <dt>{t.rotulo}</dt>
+            <dd><Millones v={t.valor} /></dd>
+            {t.nota && <div className="nota">{t.nota}</div>}
+          </div>
+        </Fragment>
+      ))}
+    </dl>
+  );
+}
+
+export const pct = (parte: number, total: number) => (total ? `${Math.round((parte * 100) / total)} % del disponible` : "—");
+
+/** Una barra por rubro, todas en la misma escala: comprometido, girado, entregado y la marca del tope. */
 export function BarrasRubro({ filas }: { filas: BarraRubro[] }) {
   const m = (v: number) => (v / 1_000_000).toLocaleString("es-CO", { maximumFractionDigits: 1 });
+  const max = Math.max(1, ...filas.map((r) => Math.max(r.tope, r.comprometido, r.girado + r.conActaPorPagar)));
+  const w = (v: number) => `${(v * 100) / max}%`;
   return (
-    <div className="pila" style={{ gap: 6 }}>
-      {filas.map((r) => {
-        const base = Math.max(r.tope, r.girado + r.conActaPorPagar + r.sinEntregar, 1);
-        const w = (v: number) => `${(v * 100) / base}%`;
-        return (
-          <div key={r.nombre} className="barra-rubro">
-            <span className="barra-rubro-nombre">{r.nombre}</span>
-            <div className={`apilada ${r.sobreTope ? "sobre" : ""}`} role="img"
-              aria-label={`${r.nombre}: tope ${m(r.tope)} M, comprometido ${m(r.comprometido)} M, girado ${m(r.girado)} M, con acta por pagar ${m(r.conActaPorPagar)} M`}>
-              <span className="seg-girado" style={{ width: w(r.girado) }} />
-              <span className="seg-acta" style={{ width: w(r.conActaPorPagar) }} />
-              <span className="seg-sin" style={{ width: w(r.sinEntregar) }} />
-            </div>
-            <span className="mono barra-rubro-cifra">{m(r.comprometido)} / {m(r.tope)}</span>
-            {r.estado !== "Abierto" ? <Sem palabra={r.estado} /> : <span />}
+    <div>
+      {filas.map((r) => (
+        <div key={r.nombre} className="rubro">
+          <span>{r.nombre}</span>
+          <div className="rubro-pista" role="img"
+            aria-label={`${r.nombre}: tope ${m(r.tope)} millones, comprometido ${m(r.comprometido)}, girado ${m(r.girado)}, entregado con constancia ${m(r.girado + r.conActaPorPagar)}`}>
+            <span className="rubro-base" style={{ width: w(r.tope) }} />
+            <span className="rubro-comp" style={{ width: w(r.comprometido) }} />
+            <span className="rubro-girado" style={{ width: w(r.girado) }} />
+            <span className="rubro-acta" style={{ width: w(r.girado + r.conActaPorPagar) }} />
+            <span className="rubro-tope" style={{ left: w(r.tope) }} />
           </div>
-        );
-      })}
-      <div className="leyenda">
-        <span><i className="seg-girado" />Girado</span>
-        <span><i className="seg-acta" />Con acta, por pagar</span>
-        <span><i className="seg-sin" />Comprometido sin entregar</span>
-        <span><i />Saldo</span>
-      </div>
+          <span className="mono rubro-cifra">{m(r.comprometido)} de {m(r.tope)} M · {r.tope ? Math.round((r.comprometido * 100) / r.tope) : 0} %</span>
+          {r.estado !== "Abierto" ? <Sem palabra={r.estado} /> : <span />}
+        </div>
+      ))}
+      <p className="clave">
+        <b>Barra oscura</b>: comprometido. <b>Azul</b>: girado. <b>Línea fina</b>: entregado con constancia. <b>Marca vertical</b>: tope del rubro. Todos los rubros en la misma escala.
+      </p>
     </div>
   );
 }

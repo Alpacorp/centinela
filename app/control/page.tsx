@@ -2,7 +2,7 @@
 // Control del gasto (lienzo «Control»): cifras, presupuesto por rubro, alertas abiertas y trazabilidad.
 import Link from "next/link";
 import { useState } from "react";
-import { BarrasRubro, Cifras, Cop, Filtros, Pagina, Panel, Sem, pct, useBusqueda } from "@/components/ui";
+import { BarrasRubro, Cop, Filtros, LineaContable, Pagina, Panel, Sem, Titular, pct, useBusqueda } from "@/components/ui";
 import { INICIO_ROL, useDemo } from "@/lib/demo/estado";
 import { nombreProveedor } from "@/lib/demo/datos";
 import { alertaPrincipal, barrasRubro, cifras, entregado } from "@/lib/demo/resumen";
@@ -14,6 +14,10 @@ export default function Control() {
   const [vista, setVista] = useState<Vista>("todos");
   const { coincide, campo } = useBusqueda();
   const c = cifras(datos);
+  const suma = (fs: typeof datos.facturas) => fs.reduce((t, f) => t + f.evaluacion.valor, 0);
+  const retenidas = datos.facturas.filter((f) => f.flujo.estado === "Retenida");
+  const enRevision = datos.facturas.filter((f) => f.flujo.estado === "En revisión");
+  const retenido = suma(retenidas);
   const abiertas = datos.facturas
     .filter((f) => f.flujo.estado === "Retenida" || f.flujo.estado === "En revisión")
     .sort((a, b) => b.evaluacion.puntaje - a.evaluacion.puntaje);
@@ -28,17 +32,20 @@ export default function Control() {
   const inicio = usuario ? INICIO_ROL[usuario.rol] : "/";
 
   return (
-    <Pagina titulo="Control del gasto" sub="Las mismas cifras que ve el tablero público · datos sintéticos" roles={["coordinadora", "control_interno", "pagos"]}
+    <Pagina folio="control del gasto" titulo="Control del gasto" sub="Las mismas cifras que ve el tablero público" roles={["coordinadora", "control_interno", "pagos"]}
       acciones={<><Link href={inicio} className="accion">Ver pendientes ›</Link><Link href="/publico" className="accion">Ver tablero público ›</Link></>}>
-      <Cifras items={[
-        { rotulo: "Disponible", valor: c.disponible, nota: "Tope de los rubros con fondos confirmados" },
-        { rotulo: "Comprometido (asignaciones)", valor: c.comprometido, nota: pct(c.comprometido, c.disponible) },
-        { rotulo: "Entregado con constancia", valor: c.conActa, nota: pct(c.conActa, c.disponible) },
-        { rotulo: "Girado a proveedores", valor: c.girado, nota: pct(c.girado, c.disponible) },
+      <Titular valor={retenido} frase="retenidos antes de pagarse"
+        nota={<>En <span className="mono">{retenidas.length}</span> facturas en rojo que solo se liberan con dos firmas. Otras <span className="mono">{enRevision.length}</span> esperan revisión por <Cop v={suma(enRevision)} />.</>} />
+      <LineaContable terminos={[
+        { rotulo: "Disponible", valor: c.disponible, nota: "tope de los rubros" },
+        { rotulo: "Comprometido", valor: c.comprometido, nota: pct(c.comprometido, c.disponible), op: "−" },
+        { rotulo: "Saldo por asignar", valor: c.disponible - c.comprometido, nota: pct(c.disponible - c.comprometido, c.disponible), op: "=" },
+        { rotulo: "Entregado con constancia", valor: c.conActa, nota: pct(c.conActa, c.disponible), aparte: true },
+        { rotulo: "Girado a proveedores", valor: c.girado, nota: pct(c.girado, c.disponible), aparte: true },
       ]} />
 
       <div className="columnas">
-        <Panel titulo="Presupuesto por rubro" nota="comprometido / tope, millones de pesos" style={{ flex: "2 1 560px" }}>
+        <Panel titulo="Presupuesto por rubro" nota="millones de pesos" fuente="asignaciones aprobadas, entregas confirmadas y pagos registrados en Centinela" style={{ flex: "2 1 560px" }}>
           <BarrasRubro filas={barrasRubro(datos)} />
         </Panel>
         <Panel titulo={<>Alertas abiertas <span className="mono">({abiertas.length})</span></>} style={{ flex: "1 1 340px" }}
@@ -62,7 +69,7 @@ export default function Control() {
         </Panel>
       </div>
 
-      <Panel titulo="Trazabilidad de gastos" nota="asignación, entrega en terreno y factura de cada gasto">
+      <Panel titulo="Trazabilidad de gastos" nota="asignación, entrega en terreno y factura de cada gasto" fuente="facturas cargadas en Centinela; la consulta a la DIAN es simulada en la demo">
         <div className="herramientas" style={{ marginBottom: 8 }}>
           <Filtros valor={vista} onCambio={setVista} opciones={[
             { id: "todos", texto: "Todos", n: datos.facturas.length },

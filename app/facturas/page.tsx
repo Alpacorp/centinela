@@ -13,7 +13,7 @@ export default function Facturas() {
   const cuenta = (e: string) => datos.facturas.filter((f) => f.flujo.estado === e).length;
   const lista = datos.facturas.filter((f) => filtro === "Todas" || f.flujo.estado === filtro);
   return (
-    <Pagina titulo="Trazabilidad de facturas" sub="Cada factura con su puntaje, su semáforo y el porqué · datos sintéticos" roles={["coordinadora", "control_interno", "pagos"]}>
+    <Pagina titulo="Trazabilidad de facturas" sub="Cada factura con su puntaje, su semáforo y el porqué" roles={["coordinadora", "control_interno", "pagos"]}>
       <Filtros valor={filtro} onCambio={setFiltro}
         opciones={FILTROS.map((x) => ({ id: x, texto: x, n: x === "Todas" ? datos.facturas.length : cuenta(x) }))} />
       <table className="tabla tabla-alta">

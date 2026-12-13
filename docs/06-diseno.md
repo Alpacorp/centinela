@@ -65,7 +65,11 @@ Una bandeja vacía dice «Nada pendiente» y muestra lo último que se resolvió
 
 ### Control del gasto
 
-Tablero interno para coordinadora, control interno y pagos, con la estructura del lienzo de wireframes del equipo. Arriba, cuatro cifras: disponible, comprometido, entregado con constancia y girado, cada una con su parte del total. Debajo, una barra apilada por rubro (girado, con constancia por pagar, comprometido sin entregar y saldo, sobre el tope) con el estado del rubro en palabra, las alertas abiertas y la tabla de trazabilidad de cada gasto con sus soportes (asignación, entrega, DIAN), con filtros y búsqueda por NIT, factura o CUFE.
+Tablero interno para coordinadora, control interno y pagos, con la estructura del lienzo de wireframes del equipo. Arriba, una sola cifra protagonista con su frase («COP 350,75 M retenidos antes de pagarse») y, debajo, una línea contable: disponible − comprometido = saldo por asignar, y al margen lo entregado con constancia y lo girado. Luego, una barra por rubro, todas en la misma escala (comprometido en tinta, girado en acento, entregado como línea fina y una marca vertical en el tope), con el estado del rubro en palabra, las alertas abiertas y la tabla de trazabilidad de cada gasto con sus soportes (asignación, entrega, DIAN), con filtros y búsqueda por NIT, factura o CUFE.
+
+### Aspecto de libro contable
+
+Las secciones no van en cajas: las abre una regla de tinta y un título en versalitas. Las tablas solo llevan reglas horizontales, con los renglones numerados. El semáforo es una pestaña con regla de color a la izquierda y su palabra, y la fila en ámbar o en rojo lleva esa regla en el margen. El expediente muestra el estado como un sello. Cada página abre con su folio (sección, fecha de corte y corrida) y los cuadros citan su fuente al pie.
 
 ### Detalle de una alerta
 

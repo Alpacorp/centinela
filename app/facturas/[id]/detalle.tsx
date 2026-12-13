@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import { Cop, Pagina, Panel, Sem } from "@/components/ui";
+import { Cop, Pagina, Panel, Sello, Sem } from "@/components/ui";
 import { USUARIOS, useDemo, type AccionFactura } from "@/lib/demo/estado";
 import { motivosFactura } from "@/lib/demo/explicar";
 import { item, nombreProveedor, parametros } from "@/lib/demo/datos";
@@ -76,13 +76,13 @@ export default function Detalle() {
   ];
 
   return (
-    <Pagina
+    <Pagina folio={`folio ${f.id}`}
       titulo={<>Expediente {f.id} <Sem palabra={ev.semaforo} puntaje={ev.puntaje} /></>}
       sub={<>{nombreProveedor(f.proveedor)} · <span className="mono">{f.numero}</span> · {f.fecha} · {f.rubro} · {f.municipio} · {f.entidad}</>}
       acciones={<Link className="accion" href={rol === "pagos" ? "/pagos" : rol === "control_interno" ? "/pendientes" : "/facturas"}>‹ Volver a {rol === "pagos" || rol === "control_interno" ? "pendientes" : "facturas"}</Link>}
     >
       <div className="columnas">
-        <Panel titulo="Hallazgo" style={{ flex: "3 1 520px" }} nota={<><Sem palabra={f.flujo.estado} /> {v && <span className="marca-urgente">{marcaViaUrgente(f.flujo)}</span>}</>}>
+        <Panel titulo="Hallazgo" style={{ flex: "3 1 520px" }} nota={<>{v && <span className="marca-urgente">{marcaViaUrgente(f.flujo)}</span>} <Sello palabra={f.flujo.estado} /></>}>
           <p style={{ margin: "0 0 8px", fontSize: 18, fontWeight: 600 }}>{principal ? principal.dato : "Sin alertas: pasó sola a pago."}</p>
           <dl className="pares">
             <div><dt>Proveedor</dt><dd><Link href={`/proveedores/${f.proveedor}`}>{nombreProveedor(f.proveedor)}</Link> <Sem palabra={prov?.semaforo ?? "—"} /></dd></div>

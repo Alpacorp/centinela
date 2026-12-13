@@ -10,7 +10,7 @@ export default function Coordinadora() {
   const filas = pendientesCoordinadora(datos);
   const bloqueadas = datos.asignaciones.filter((a) => a.decisionActual === "Bloqueada").slice(-5).reverse();
   return (
-    <Pagina titulo="Lo que tienes pendiente hoy" sub="Coordinadora · rubros que necesitan decisión y asignaciones frenadas · datos sintéticos" roles={["coordinadora"]}
+    <Pagina titulo="Lo que tienes pendiente hoy" sub="Coordinadora · rubros que necesitan decisión y asignaciones frenadas" roles={["coordinadora"]}
       acciones={<><Link href="/control" className="accion">Ver control del gasto ›</Link><Link className="btn" href="/asignaciones">Nueva asignación</Link></>}>
       <TablaPendientes filas={filas} vacio="Todos los rubros están abiertos y no hay asignaciones esperando." />
       <p className="sec" style={{ fontSize: 12, margin: 0 }}>

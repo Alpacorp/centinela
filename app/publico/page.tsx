@@ -1,7 +1,7 @@
 "use client";
 // Tablero ciudadano (lienzo «Público»): sin registro, sin datos personales, las mismas cifras del gobierno.
 import { useState } from "react";
-import { Barra, BarrasRubro, Cifras, Cop, Filtros, Panel, Sem, pct, useBusqueda } from "@/components/ui";
+import { Barra, BarrasRubro, Cop, Filtros, Folio, LineaContable, Panel, Sem, Titular, pct, useBusqueda } from "@/components/ui";
 import { useDemo } from "@/lib/demo/estado";
 import { nombreProveedor, semilla } from "@/lib/demo/datos";
 import { barrasRubro, cifras, entregado, esPagada } from "@/lib/demo/resumen";
@@ -48,7 +48,9 @@ export default function Publico() {
   const visibles = contratos.filter((x) => rubro === "todos" || x.rubro === rubro).filter((x) => coincide(x.proveedor, x.nit, x.rubro));
 
   const abiertas = datos.facturas.filter((f) => f.flujo.estado === "Retenida" || f.flujo.estado === "En revisión").length;
-  const retenidas = datos.facturas.filter((f) => f.flujo.estado === "Retenida").length;
+  const lasRetenidas = datos.facturas.filter((f) => f.flujo.estado === "Retenida");
+  const retenidas = lasRetenidas.length;
+  const retenido = lasRetenidas.reduce((t, f) => t + f.evaluacion.valor, 0);
   const resueltas = new Set(guardado.decisiones.filter((d) => d.objeto === "factura" && d.accion !== "cargar" && d.nota).map((d) => d.id)).size;
   const urgentes = datos.facturas.filter((f) => f.flujo.viaUrgente);
 
@@ -67,23 +69,27 @@ export default function Publico() {
       <main className="contenedor pila">
         <div className="cabeza">
           <div>
+            <Folio seccion="tablero público" />
             <h1>¿En qué va la plata del sismo?</h1>
-            <div className="sec cabeza-sub">Sismo del Eje Cafetero · portal ciudadano sin registro · datos sintéticos, sin datos personales</div>
+            <div className="sec cabeza-sub">Sismo del Eje Cafetero · portal ciudadano sin registro · sin datos personales</div>
           </div>
           <div className="cabeza-acciones">
             <button className="btn btn-sec" onClick={descargar}>Descargar datos (CSV)</button>
           </div>
         </div>
 
-        <Cifras items={[
-          { rotulo: "Disponible", valor: c.disponible, nota: "Fondos confirmados" },
-          { rotulo: "Comprometido", valor: c.comprometido, nota: pct(c.comprometido, c.disponible) },
-          { rotulo: "Entregado con constancia", valor: c.conActa, nota: pct(c.conActa, c.disponible) },
-          { rotulo: "Girado a proveedores", valor: c.girado, nota: pct(c.girado, c.disponible) },
+        <Titular valor={retenido} frase="retenidos antes de pagarse"
+          nota={<>En <span className="mono">{retenidas}</span> facturas que una regla marcó en rojo. Ninguna se paga hasta que dos personas distintas las revisen y firmen.</>} />
+        <LineaContable terminos={[
+          { rotulo: "Disponible", valor: c.disponible, nota: "fondos confirmados" },
+          { rotulo: "Comprometido", valor: c.comprometido, nota: pct(c.comprometido, c.disponible), op: "−" },
+          { rotulo: "Saldo por asignar", valor: c.disponible - c.comprometido, nota: pct(c.disponible - c.comprometido, c.disponible), op: "=" },
+          { rotulo: "Entregado con constancia", valor: c.conActa, nota: pct(c.conActa, c.disponible), aparte: true },
+          { rotulo: "Girado a proveedores", valor: c.girado, nota: pct(c.girado, c.disponible), aparte: true },
         ]} />
 
         <div className="columnas">
-          <Panel titulo="En qué se gasta" nota="comprometido / tope, millones de pesos" style={{ flex: "2 1 560px" }}>
+          <Panel titulo="En qué se gasta" nota="millones de pesos" fuente="las mismas asignaciones, entregas y pagos que ve el gobierno" style={{ flex: "2 1 560px" }}>
             <BarrasRubro filas={barrasRubro(datos)} />
           </Panel>
           <Panel titulo="Alertas de control" style={{ flex: "1 1 300px" }}>
