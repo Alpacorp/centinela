@@ -304,15 +304,16 @@ export function FacturasEnElTiempo({ facturas }: { facturas: FacturaFechada[] })
   );
 }
 
-/* ---- 6. El libro en el tiempo (simulación): fondo, comprometido y retenido, y el resultado de cada renglón ---- */
+/* ---- 6. El libro en el tiempo (simulación): presupuesto, asignado, facturado y retenido, y el resultado de cada renglón ---- */
 export interface RenglonLibro {
   clave: string; fecha: string; que: string; resultado: string | null;
-  acumulado: { vigente: number; comprometido: number; retenido: number };
+  acumulado: { vigente: number; comprometido: number; facturado: number; retenido: number };
 }
 
-const SERIES_LIBRO = [
-  { id: "vigente", rotulo: "Fondo vigente", color: "#0A2240" },
-  { id: "comprometido", rotulo: "Comprometido", color: "#5A86C9" },
+export const SERIES_LIBRO = [
+  { id: "vigente", rotulo: "Presupuesto", color: "#0A2240" },
+  { id: "comprometido", rotulo: "Asignado", color: "#5A86C9" },
+  { id: "facturado", rotulo: "Facturado", color: "#0E7C86" },
   { id: "retenido", rotulo: "Retenido antes de pagarse", color: "#C8102E" },
 ] as const;
 
@@ -334,7 +335,7 @@ export function LibroEnElTiempo({ linea, hasta }: { linea: RenglonLibro[]; hasta
     return { dia: d, ultimo: del[del.length - 1] ?? null, renglones: del };
   });
   const conDato = porDia.filter((d) => d.ultimo);
-  const tope = Math.max(1, ...linea.map((s) => Math.max(s.acumulado.vigente, s.acumulado.comprometido)));
+  const tope = Math.max(1, ...linea.map((s) => Math.max(s.acumulado.vigente, s.acumulado.comprometido, s.acumulado.facturado)));
   const eje = marcas(tope / 1_000_000, 4).map((m) => m * 1_000_000);
   const escala = eje[eje.length - 1] || 1;
   const x = (i: number) => ((i + 0.5) * 100) / dias.length;

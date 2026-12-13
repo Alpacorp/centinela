@@ -28,6 +28,9 @@ describe("simulación de la emergencia", () => {
     expect(fin.enRevision).toBe(de("En revisión").length);
     expect(fin.retenidas).toBe(13);
     expect(fin.retenido).toBe(350_750_000);
+    expect(fin.facturado).toBe(d.facturas.reduce((t, f) => t + f.evaluacion.valor, 0));
+    expect(fin.facturado).toBeGreaterThan(fin.retenido);
+    expect(linea[0].acumulado.facturado).toBe(0);
     expect(fin.pasaron + fin.enRevision + fin.retenidas).toBe(35);
   });
 

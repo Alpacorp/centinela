@@ -2,7 +2,7 @@
 // Armazón de la plataforma: encabezado, menú del rol y la página con su título.
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Fragment, useEffect, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { Rol } from "@/lib/reglas";
 import { INICIO_ROL, NOMBRE_ROL, USUARIOS, useDemo } from "@/lib/demo/estado";
 import { CORTE_DEMO, HOY_DEMO, parametros } from "@/lib/demo/datos";
@@ -71,6 +71,68 @@ function DondeSeGuarda({ corrida }: { corrida: string | null }) {
 
 const iniciales = (nombre: string) => nombre.split(/[^A-Za-zÁÉÍÓÚÑáéíóúñ0-9]+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join("").toUpperCase();
 
+/**
+ * Quién está usando la plataforma. Si el rol tiene varias personas de demostración, es un menú propio para
+ * cambiar de una a otra (botón con menú: flechas, Inicio, Fin y Escape; se cierra al pulsar fuera).
+ */
+function SelectorPersona({ nombre, rol, id, personas, alElegir }: {
+  nombre: string; rol: string; id: string; personas: { id: string; nombre: string }[]; alElegir: (id: string) => void;
+}) {
+  const [abierto, setAbierto] = useState(false);
+  const caja = useRef<HTMLDivElement>(null);
+  const boton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!abierto) return;
+    caja.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
+    const fuera = (e: PointerEvent) => { if (!caja.current?.contains(e.target as Node)) setAbierto(false); };
+    document.addEventListener("pointerdown", fuera);
+    return () => document.removeEventListener("pointerdown", fuera);
+  }, [abierto]);
+  const datos = (
+    <>
+      <span className="avatar" aria-hidden="true">{iniciales(nombre)}</span>
+      <span className="usuario-datos"><strong>{nombre}</strong><span className="usuario-rol">{rol}</span></span>
+    </>
+  );
+  if (personas.length < 2) return <div className="usuario">{datos}</div>;
+  const cerrar = () => { setAbierto(false); boton.current?.focus(); };
+  const teclas = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (!abierto) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); setAbierto(true); }
+      return;
+    }
+    if (e.key === "Escape") { e.preventDefault(); cerrar(); return; }
+    if (e.key === "Tab") { setAbierto(false); return; }
+    const ops = [...(caja.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? [])];
+    const k = ops.indexOf(document.activeElement as HTMLElement);
+    const ir = (j: number) => { e.preventDefault(); ops[(j + ops.length) % ops.length]?.focus(); };
+    if (e.key === "ArrowDown") ir(k + 1);
+    else if (e.key === "ArrowUp") ir(k - 1);
+    else if (e.key === "Home") ir(0);
+    else if (e.key === "End") ir(ops.length - 1);
+  };
+  return (
+    <div className="usuario-menu" ref={caja} onKeyDown={teclas}>
+      <button type="button" ref={boton} className="usuario" aria-haspopup="menu" aria-expanded={abierto} title="Cambiar de persona" onClick={() => setAbierto((v) => !v)}>
+        {datos}
+        <Icono nombre="abajo" tam={16} />
+      </button>
+      {abierto && (
+        <div className="usuario-lista" role="menu" aria-label={`Personas con el rol ${rol}`}>
+          <p className="usuario-lista-titulo">Entrar como</p>
+          {personas.map((u) => (
+            <button key={u.id} type="button" role="menuitemradio" aria-checked={u.id === id} className="usuario-opcion" onClick={() => { alElegir(u.id); cerrar(); }}>
+              <span className="avatar avatar-chico" aria-hidden="true">{iniciales(u.nombre)}</span>
+              <span>{u.nombre}</span>
+              {u.id === id && <Icono nombre="listo" tam={16} />}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Armazón de la plataforma: encabezado fijo, menú lateral del rol y el contenido. */
 export function Armazon({ children, sinMenu, completa }: { children: ReactNode; sinMenu?: boolean; completa?: boolean }) {
   const { usuario, entrarComo, aviso, datos, guardado, corrida, listo } = useDemo();
@@ -109,7 +171,7 @@ export function Armazon({ children, sinMenu, completa }: { children: ReactNode; 
       )}
       {!completa && <aside className="lateral" aria-label="Menú lateral">
         <div className="lateral-cabeza">
-          <Link href="/" className="lateral-marca" aria-label="Centinela, inicio">
+          <Link href="/" className="lateral-marca" aria-label="CENTINELA Control del gasto de emergencia, ir a la portada">
             <Logo tam={30} />
             <span className="lateral-texto"><span className="marca">CENTINELA</span><span className="lateral-lema">Control del gasto de emergencia</span></span>
           </Link>
@@ -168,19 +230,7 @@ export function Armazon({ children, sinMenu, completa }: { children: ReactNode; 
             <DondeSeGuarda corrida={listo ? corrida : null} />
           </div>
           {conUsuario && !completa ? (
-            <div className="usuario">
-              <span className="avatar" aria-hidden="true">{iniciales(usuario!.nombre)}</span>
-              <span className="usuario-datos">
-                {mismoRol.length > 1 ? (
-                  <select aria-label="Persona del rol" value={usuario!.id} onChange={(e) => entrarComo(e.target.value)}>
-                    {mismoRol.map((u) => <option key={u.id} value={u.id}>{u.nombre}</option>)}
-                  </select>
-                ) : (
-                  <strong>{usuario!.nombre}</strong>
-                )}
-                <span className="usuario-rol">{NOMBRE_ROL[usuario!.rol]}</span>
-              </span>
-            </div>
+            <SelectorPersona nombre={usuario!.nombre} rol={NOMBRE_ROL[usuario!.rol]} id={usuario!.id} personas={mismoRol} alElegir={entrarComo} />
           ) : (
             <span className="usuario-rol">{ruta === "/publico" ? "Portal ciudadano · sin registro" : "Demostración · datos ficticios"}</span>
           )}

@@ -17,6 +17,8 @@ export interface Acumulado {
   /** Pesos retenidos antes de pagarse. */
   retenido: number;
   facturas: number;
+  /** Pesos de todas las facturas cargadas, sea cual sea su resultado. */
+  facturado: number;
 }
 
 export interface Suceso {
@@ -68,14 +70,14 @@ export function lineaDeTiempo(): Suceso[] {
     .sort((a, b) => a.s.fecha.localeCompare(b.s.fecha) || ORDEN[a.s.clase] - ORDEN[b.s.clase] || a.i - b.i)
     .map((x) => x.s);
 
-  let ac: Acumulado = { vigente: 0, comprometido: 0, bloqueadas: 0, pasaron: 0, enRevision: 0, retenidas: 0, retenido: 0, facturas: 0 };
+  let ac: Acumulado = { vigente: 0, comprometido: 0, bloqueadas: 0, pasaron: 0, enRevision: 0, retenidas: 0, retenido: 0, facturas: 0, facturado: 0 };
   return orden.map((s) => {
     const m = s.monto ?? 0;
     if (s.clase === "movimiento" && s.resultado === null) ac = { ...ac, vigente: ac.vigente + m };
     // Reserva cupo lo aprobado y lo que espera a control interno; lo bloqueado no compromete nada.
     if (s.clase === "asignacion") ac = s.reserva ? { ...ac, comprometido: ac.comprometido + m } : { ...ac, bloqueadas: ac.bloqueadas + 1 };
     if (s.clase === "factura") {
-      ac = { ...ac, facturas: ac.facturas + 1 };
+      ac = { ...ac, facturas: ac.facturas + 1, facturado: ac.facturado + m };
       if (s.resultado === "Para pago") ac = { ...ac, pasaron: ac.pasaron + 1 };
       else if (s.resultado === "En revisión") ac = { ...ac, enRevision: ac.enRevision + 1 };
       else if (s.resultado === "Retenida") ac = { ...ac, retenidas: ac.retenidas + 1, retenido: ac.retenido + m };

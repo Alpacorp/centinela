@@ -44,13 +44,8 @@ export default function Mapa() {
         <div className="cabeza">
           <div>
             <h1>Mapa de la emergencia</h1>
-            <div className="sec cabeza-sub">Dónde hay afectación reportada y cómo va el gasto en cada municipio.</div>
+            <div className="sec cabeza-sub">Sismo del {fechaLarga(parametros.fecha_emergencia)}, día <span className="mono">{dia}</span> de la emergencia. Dónde hay afectación reportada y cómo va el gasto en cada municipio.</div>
           </div>
-        </div>
-
-        <div className="mapa-franja" role="status">
-          <span className="mapa-franja-pulso" aria-hidden="true" />
-          <span><strong>Emergencia activa</strong> · Sismo del Eje Cafetero · {fechaLarga(parametros.fecha_emergencia)} · <span className="mono">día {dia}</span></span>
         </div>
 
         <dl className="mapa-cifras" aria-label="Resumen de los municipios">

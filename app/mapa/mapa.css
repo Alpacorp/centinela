@@ -1,8 +1,4 @@
 /* Mapa de la emergencia. Todo lo de este módulo lleva el prefijo mapa-. */
-.mapa-franja { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--rojo-linea); border-radius: var(--r); background: var(--rojo-fondo); color: var(--tinta); font-size: 14px; }
-.mapa-franja strong { color: var(--rojo); }
-.mapa-franja-pulso { position: relative; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--rojo); }
-.mapa-franja-pulso::after { content: ""; position: absolute; inset: -5px; border: 2px solid var(--rojo); border-radius: 50%; opacity: 0; animation: mapa-latido 1.8s ease-out infinite; }
 
 .mapa-cifras { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r); box-shadow: var(--sombra); }
 .mapa-cifras > div { padding: 12px 16px; border-left: 1px solid var(--linea); }
@@ -45,7 +41,7 @@
   100% { transform: scale(1); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mapa-pulso, .mapa-franja-pulso::after { animation: none; }
+  .mapa-pulso { animation: none; }
   .mapa-pulso:not(.mapa-pulso-2) { opacity: 0.5; }
 }
 
@@ -81,6 +77,4 @@
   .mapa-cifras > div:nth-child(odd) { border-left: 0; }
   .mapa-cifras > div:nth-child(n + 3) { border-top: 1px solid var(--linea); }
   .mapa-leyenda { grid-template-columns: minmax(0, 1fr); }
-  .mapa-franja { align-items: flex-start; }
-  .mapa-franja-pulso { margin-top: 5px; }
 }

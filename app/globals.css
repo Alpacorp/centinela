@@ -153,7 +153,20 @@ h2 { font-size: 15px; font-weight: 600; margin: 0 0 10px; line-height: 1.3; }
 .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--marino); color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 600; flex-shrink: 0; }
 .usuario-datos { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
 .usuario-datos strong { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
-.usuario-datos select { max-width: 100%; font: inherit; font-size: 13px; font-weight: 600; color: var(--tinta); background: transparent; border: 0; padding: 0; cursor: pointer; }
+/* Menú propio para cambiar de persona dentro del rol. */
+.usuario-menu { position: relative; min-width: 0; }
+button.usuario { border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+button.usuario:hover, button.usuario[aria-expanded="true"] { box-shadow: 0 0 0 1px var(--acento-linea), var(--sombra); }
+button.usuario > .icono { flex-shrink: 0; color: var(--secundario); transition: transform 150ms; }
+button.usuario[aria-expanded="true"] > .icono { transform: rotate(180deg); }
+.usuario-lista { position: absolute; top: calc(100% + 6px); right: 0; z-index: 40; display: grid; gap: 2px; min-width: 100%; width: max-content; max-width: min(320px, calc(100vw - 24px)); padding: 6px; background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r-pieza); box-shadow: var(--sombra-alta); }
+.usuario-lista-titulo { margin: 0; padding: 6px 10px 4px; font-size: 11.5px; color: var(--tenue); }
+.usuario-opcion { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 4px 12px 4px 6px; border: 0; border-radius: var(--r-campo); background: transparent; font: inherit; font-size: 13.5px; color: var(--tinta); text-align: left; cursor: pointer; }
+.usuario-opcion:hover, .usuario-opcion:focus-visible { background: var(--acento-fondo); }
+.usuario-opcion[aria-checked="true"] { font-weight: 600; }
+.usuario-opcion > .icono { margin-left: auto; color: var(--acento); }
+.avatar-chico { width: 28px; height: 28px; font-size: 11px; }
+@media (max-width: 760px) { .usuario-lista { right: auto; left: 0; } }
 .usuario-rol { font-size: 11.5px; color: var(--tenue); white-space: nowrap; }
 
 .cuerpo { min-width: 0; }
@@ -434,7 +447,6 @@ button.accion { min-height: 24px; }
 .campo select:not(:disabled):hover { box-shadow: 0 0 0 3px var(--acento-fondo); }
 select:not(:disabled), input[type="checkbox"], input[type="radio"], label:has(> input[type="checkbox"]), label:has(> span > input[type="checkbox"]) { cursor: pointer; }
 input[type="checkbox"]:not(:disabled):hover { outline: 2px solid var(--acento-linea); outline-offset: 1px; }
-.usuario-datos select:hover { background: #16335C; border-color: #fff !important; }
 .buscar-caja:hover { border-color: var(--acento); }
 .herramientas .filtros { flex: 1 1 320px; }
 .herramientas .buscar-caja { width: 340px; }
@@ -804,75 +816,69 @@ a.aliado:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; 
 .efectos dd { margin: 0; color: var(--secundario); }
 
 /* Simulación de la emergencia */
-.sim-fecha { font-size: 34px; }
 .sim-avance { height: 4px; background: var(--linea); border-radius: 999px; overflow: hidden; }
 .sim-avance span { display: block; height: 100%; background: var(--acento); transition: width 150ms linear; }
-/* Aviso de la simulación: qué se está cargando y por qué. El giro del indicador es la única animación continua. */
-.sim-aviso { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px 18px; border-radius: var(--r); background: var(--acento-fondo); }
-.sim-aviso-listo { background: var(--verde-fondo); }
-.sim-aviso-listo .sim-pasos li { background: rgba(255, 255, 255, 0.7); }
-.sim-aviso-estado { display: flex; gap: 12px; align-items: flex-start; }
-.sim-aviso-estado .icono { flex-shrink: 0; margin-top: 1px; color: var(--acento-oscuro); }
-.sim-aviso-listo .sim-aviso-estado .icono { color: var(--verde); }
-.sim-aviso-estado strong { display: block; font-size: 15px; }
-.sim-aviso-estado span { font-size: 13.5px; color: var(--secundario); }
-.cargando { flex-shrink: 0; width: 18px; height: 18px; margin-top: 2px; border: 2px solid var(--acento-linea); border-top-color: var(--acento); border-radius: 50%; animation: girar 0.8s linear infinite; }
+/* Estado de la simulación: una sola franja con el avance, los tres tipos de registro y el que se está cargando.
+   El giro del indicador y el pulso de la emergencia son las únicas animaciones continuas. */
+.sim-estado { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px 18px; border-radius: var(--r); background: var(--acento-fondo); }
+.sim-estado-listo { background: var(--verde-fondo); }
+.sim-estado-linea { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.sim-estado-linea > .icono { flex-shrink: 0; color: var(--acento-oscuro); }
+.sim-estado-listo .sim-estado-linea > .icono { color: var(--verde); }
+.sim-estado-linea strong { font-size: 15px; }
+.sim-estado-fecha { margin-left: auto; font-size: 12.5px; color: var(--secundario); }
+.sim-estado .sim-avance { height: 6px; background: rgba(255, 255, 255, 0.8); }
+.cargando { flex-shrink: 0; width: 18px; height: 18px; border: 2px solid var(--acento-linea); border-top-color: var(--acento); border-radius: 50%; animation: girar 0.8s linear infinite; }
 @keyframes girar { to { transform: rotate(360deg); } }
 .sim-pasos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.sim-pasos li { display: flex; gap: 10px; padding: 10px 12px; border-radius: var(--r-pieza); background: var(--superficie); transition: background-color 150ms; }
+.sim-pasos li { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 12px; border-radius: var(--r-pieza); background: var(--superficie); transition: background-color 150ms; }
+.sim-estado-listo .sim-pasos li { background: rgba(255, 255, 255, 0.7); }
 .sim-pasos li.activo { background: var(--marino); color: #fff; }
-.sim-pasos li.activo span { color: #C9CED8; }
-.sim-pasos strong { display: block; font-size: 13.5px; }
-.sim-pasos span { font-size: 12.5px; line-height: 1.35; color: var(--secundario); }
-.sim-pasos .conteo { margin-left: 4px; }
+.sim-pasos strong { flex: 1 1 auto; min-width: 0; font-size: 13.5px; }
+.sim-pasos .conteo { margin-left: 0; }
 .sim-paso-icono { flex-shrink: 0; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--banda); color: var(--secundario); }
 .sim-pasos li.activo .sim-paso-icono { background: var(--senal); color: var(--marino); }
+.sim-ahora { display: flex; align-items: center; gap: 8px 10px; min-height: 30px; font-size: 13px; }
+.sim-ahora-que { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--secundario); }
+.sim-ahora-que strong { color: var(--tinta); font-weight: 600; }
+/* Indicadores: presupuesto, asignado, facturado y retenido, con la misma clave de color del gráfico. */
+.sim-indicadores { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.sim-ind { display: grid; gap: 6px; align-content: start; min-width: 0; padding: 14px 16px; background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r); box-shadow: var(--sombra); }
+.sim-ind dt { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--secundario); }
+.sim-ind dd { margin: 0; display: grid; gap: 6px; }
+.sim-ind-cifra { font-size: 20px; font-weight: 650; letter-spacing: -0.01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sim-ind-cifra .mono { font-family: inherit; }
+.sim-ind-nota { font-size: 12.5px; color: var(--secundario); }
+.sim-ind-nota strong { color: var(--tinta); }
+.sim-ind-barra { display: block; height: 6px; border-radius: 999px; background: var(--linea-suave); overflow: hidden; }
+.sim-ind-barra span { display: block; height: 100%; border-radius: 999px; transition: width 150ms linear; }
+.sim-ind-clave { background: var(--marino); border-color: var(--marino); color: #fff; }
+.sim-ind-clave dt { color: var(--senal); font-weight: 600; }
+.sim-ind-clave .sim-ind-nota { color: #C9CED8; }
+.sim-ind-clave .sim-ind-nota strong { color: #fff; }
+.sim-ind-clave .sim-ind-barra { background: #28406A; }
+.sim-ind-clave .sim-ind-barra span { background: var(--senal) !important; }
+.sim-ind-clave dt .leyenda-linea { background: var(--senal) !important; }
+.sim-dos { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.sim-reparto { display: grid; gap: 8px; }
+.sim-reparto-cabeza { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13.5px; }
+.sim-reparto-cabeza .mono { font-size: 18px; font-weight: 600; }
+.sim-reparto-barra { display: flex; gap: 2px; height: 16px; border-radius: 999px; overflow: hidden; background: var(--linea-suave); }
+.sim-reparto-barra span { flex: 1 1 0; min-width: 4px; transition: flex-grow 150ms linear; }
+@media (max-width: 980px) {
+  .sim-indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sim-dos { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 620px) {
   .sim-pasos { grid-template-columns: minmax(0, 1fr); }
+  .sim-estado-fecha { margin-left: 0; flex-basis: 100%; }
+  .sim-ahora { flex-wrap: wrap; }
+  .sim-ahora-que { flex-basis: 100%; white-space: normal; }
 }
-.sim-dia { font-size: 14px; letter-spacing: 0; }
+@media (max-width: 460px) {
+  .sim-indicadores { grid-template-columns: minmax(0, 1fr); }
+}
 .sim-libro { min-height: 300px; }
-/* Pantalla de carga completa de la simulación: explica qué se revisa por detrás mientras se arma el libro. */
-.sim-carga { position: fixed; inset: 0; z-index: 90; overflow-y: auto; display: grid; place-items: center; padding: 24px 20px; background: var(--marino); color: #fff; }
-.sim-carga:focus { outline: none; }
-.sim-carga-caja { width: 100%; max-width: 960px; display: grid; gap: 16px; }
-.sim-carga-sobre { margin: 0; font: 600 12px/1 var(--font-mono), monospace; letter-spacing: 0.08em; text-transform: uppercase; color: var(--senal); }
-.sim-carga h2 { margin: 0; display: flex; align-items: center; gap: 12px; font-size: 28px; line-height: 1.2; color: #fff; }
-.sim-carga h2 .icono { color: var(--senal); }
-.sim-carga h2 .cargando { width: 22px; height: 22px; margin: 0; border-color: #3A5278; border-top-color: var(--senal); }
-.sim-carga-que { margin: 0; max-width: 76ch; font-size: 15px; line-height: 1.5; color: #DCE4F0; }
-.sim-carga-avance { display: grid; gap: 6px; font-size: 12.5px; color: #C9D3E3; }
-.sim-carga-avance .sim-avance { height: 6px; background: #28406A; }
-.sim-carga-avance .sim-avance span { background: var(--senal); }
-.sim-carga-pasos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.sim-carga-pasos li { display: grid; gap: 6px; align-content: start; padding: 12px 14px; border: 2px solid transparent; border-radius: var(--r); background: var(--superficie); color: var(--tinta); font-size: 13px; line-height: 1.4; }
-.sim-carga-pasos li > span { color: var(--secundario); }
-.sim-carga-pasos li.activo { border-color: var(--senal); }
-.sim-carga-paso-cabeza { display: flex; align-items: center; gap: 8px; }
-.sim-carga-paso-cabeza strong { flex: 1 1 auto; font-size: 14px; }
-.sim-carga-pasos li.activo .sim-paso-icono { background: var(--acento); color: #fff; }
-.sim-carga-ahora { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-height: 48px; padding: 8px 12px; border: 1px solid #3A5278; border-radius: var(--r-control); font-size: 13px; }
-.sim-carga-rotulo { font: 600 11px/1 var(--font-mono), monospace; letter-spacing: 0.06em; text-transform: uppercase; color: #C9D3E3; }
-.sim-carga-suceso { flex: 1 1 280px; min-width: 0; color: #DCE4F0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sim-carga-suceso strong { color: #fff; font-weight: 600; }
-.sim-carga-cifras { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0; border: 1px solid #3A5278; border-radius: var(--r-control); }
-.sim-carga-cifras div { padding: 10px 12px; border-right: 1px solid #3A5278; border-bottom: 1px solid #3A5278; margin: 0 -1px -1px 0; }
-.sim-carga-cifras dt { font-size: 12px; color: #C9D3E3; }
-.sim-carga-cifras dd { margin: 2px 0 0; font-size: 16px; font-weight: 600; color: #fff; white-space: nowrap; }
-.sim-carga-clave dd { color: var(--senal); }
-.sim-carga-nota { font-size: 12px; font-weight: 400; color: #C9D3E3; }
-.sim-carga-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
-.btn-claro { background: #fff; color: var(--marino); border-color: #fff; }
-.btn-claro:hover { background: #E8EEF7; border-color: #E8EEF7; }
-.btn-sobre-marino { background: transparent; color: #fff; border-color: #8FA3C2; }
-.btn-sobre-marino:hover { background: #1B3A63; border-color: #fff; }
-.sim-carga .btn:focus-visible { outline: 2px solid var(--senal); outline-offset: 2px; }
-@media (max-width: 760px) {
-  .sim-carga { place-items: start; padding: 16px 14px; }
-  .sim-carga h2 { font-size: 22px; }
-  .sim-carga-pasos { grid-template-columns: minmax(0, 1fr); }
-  .sim-carga-suceso { white-space: normal; }
-}
 .sim-libro td { height: 50px; }
 .sim-libro tbody tr:first-child td { background: var(--acento-fondo); }
 
@@ -997,7 +1003,6 @@ a.aliado:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; 
   .tabla-apilable td.celda-accion { justify-content: flex-start; margin-top: 4px; }
   .tabla-apilable td.celda-oculta { display: none; }
   .sim-libro .tabla-apilable td { height: auto; }
-  .sim-dia { display: block; margin-top: 4px; }
   .tabla-apilable td.tabla-vacia { display: block; text-align: center; }
   .tabla-apilable tbody tr:has(.sem-ambar) > td, .tabla-apilable tbody tr:has(.sem-rojo) > td { background: transparent; }
   .tabla-apilable tbody tr:has(.sem-ambar) { background: var(--fila-ambar); }
