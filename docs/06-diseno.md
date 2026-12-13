@@ -22,7 +22,7 @@ Una interfaz se ve «hecha con IA» cuando todo queda con los valores por defect
 | Texto | Tinta `#0B0D10`. Secundario `#4A5261` |
 | Líneas | `#DDE2EA`, de 1 px, **solo en el contorno de las secciones** (tarjetas, tablas, cuenta del fondo) y en los campos de formulario. `#E9ECF1` entre filas. Dentro de una sección, las piezas se separan por fondo, no por borde. Sin filos de color a la izquierda |
 | Acento | Azul institucional `#0B55B8` (`#083C82` al pasar el cursor y en texto sobre el tinte `#E8F1FC`), solo para acciones, enlaces y la sección activa del menú (píldora azul con texto blanco). El filtro activo y el botón principal de la portada van en marino. Sin tonos morados |
-| Señal | Amarillo `#FFD100` sobre marino: la frase del titular, los íconos de etapa y el conteo del menú. No es un estado. Bajo la marca, en el menú, va un filo tricolor corto (amarillo, azul `#003893` y rojo `#CE1126`, en proporción 2:1:1) |
+| Señal | Amarillo `#FFD100` sobre marino: la frase del titular, los íconos de etapa y el conteo del menú. No es un estado. En el borde superior del menú va una franja tricolor de 6 px a todo el ancho (amarillo, azul `#003893` y rojo `#CE1126`, en proporción 2:1:1, en bandas planas) |
 | Tintes de cifra | Las tarjetas de cifra de la cuenta del fondo y de la portada llevan tinte: disponible en azul `#E3EBF8`, comprometido en amarillo `#FFF3C2`, saldo y lo demás en gris `#F7F8FA` o blanco. El rojo no se usa como tinte de cifra: es del semáforo |
 | Rojo | Texto `#C8102E` sobre `#FFE1E4`. Fila de tabla en rojo: fondo `#FFF4F5` |
 | Ámbar | Texto `#8A5000` sobre `#FFE7A3`. Fila de tabla en ámbar: fondo `#FFF8E6` |
@@ -73,11 +73,11 @@ Para que un evaluador entienda el caso antes de entrar. Repasa en unos veinte se
 
 **Una sola vista** (13 de diciembre de 2026, a pedido de Alejandro: antes había una pantalla de carga marino encima del libro; se unieron, con menos texto y más indicadores). De arriba abajo:
 
-1. **Estado.** Una franja azul claro (verde al terminar) con el indicador de carga, «Reconstruyendo el libro del fondo», la fecha, el día y el registro que va («2026-08-28 · día 19 · registro 10 de 61»), la barra de avance, los tres tipos de registro con su conteo (entra la plata, se asigna, llegan las facturas; el que se está cargando va en marino) y el registro de ese instante con su resultado. Lo que Centinela revisa en cada tipo queda como ayuda al pasar el cursor, no como párrafo.
+1. **Estado.** Una franja azul claro (verde al terminar) con el indicador de carga, «Reconstruyendo el libro del fondo», la fecha, el día y el registro que va («2026-08-28 · día 19 · registro 10 de 61»), la barra de avance y el registro de ese instante con su resultado. La franja no cambia de alto mientras corre: el registro del instante va en una línea en escritorio y en dos como mucho en celular. Ya no lleva las tres tarjetas de tipo de registro, que hacían saltar la vista al cambiar de una a otra (13 de diciembre de 2026, a pedido de Alejandro).
 2. **Cuatro indicadores**, con la misma clave de color del gráfico: Presupuesto (plata con respaldo), Asignado (y qué porcentaje del presupuesto), Facturado (y qué porcentaje de lo asignado) y, en marino con la señal amarilla, Retenido antes de pagarse (y qué porcentaje de lo facturado). Cada uno lleva su barra.
 3. **«Presupuesto, asignado y facturado»**: el gráfico que se va dibujando con la simulación. Cuatro líneas sobre todo el periodo (presupuesto, asignado, facturado y retenido, en millones al cierre de cada día) y, debajo, un punto por registro en el color de su resultado, con la palabra y el conteo en la leyenda. Al pasar el cursor por un día sale su fecha y las cifras.
 4. **«Qué pasó con cada registro»**, al lado: una barra de partes para las facturas (para pago, en revisión, retenidas) y otra para las asignaciones (con cupo, bloqueadas), cada parte con su palabra y su número.
-5. **Los últimos renglones**, en tabla, y las tarjetas para entrar con un rol.
+5. **Los últimos renglones**, en tabla. La simulación ya no lleva tarjetas de rol: al terminar, la franja de estado invita a entrar con el selector de roles del encabezado.
 
 ### Inicio de cada rol: «Lo que tienes pendiente hoy»
 
@@ -97,9 +97,9 @@ Tablero interno para coordinadora, control interno y pagos, con la estructura de
 
 ### Armazón de plataforma
 
-Todas las pantallas comparten el mismo armazón, sin encabezado superior (salvo el tablero público, que va a pantalla completa con su franja). El menú lateral marino, de alto completo y con esquinas redondeadas, lleva arriba la marca con el filo tricolor. Debajo, el grupo «Emergencia activa», con la simulación del sismo y el mapa, abre el menú de todos los roles (13 de diciembre de 2026: el reto habla del sismo). Sigue el grupo «Trabajo», del rol: «Pendientes» va primero, con su conteo. Abajo, en el grupo «Demo», quedan el tablero público y «Cambiar de rol» (o, sin rol, la portada y «Entrar con un rol»). Se puede plegar a solo íconos, y en pantallas medianas pasa a una franja marino horizontal. Sobre el contenido va una barra clara con el distintivo «Emergencia activa» (enlaza al mapa), la fecha de corte, la corrida, dónde se guardan las decisiones y la persona con su rol. Cada página abre con su título, una línea de contexto y las acciones a la derecha.
+Todas las pantallas comparten el mismo armazón, sin encabezado superior (salvo el tablero público, que va a pantalla completa con su franja). El menú lateral marino, de alto completo y con esquinas redondeadas, lleva en su borde superior la franja tricolor y, debajo, la marca. Debajo, el grupo «Emergencia activa», con la simulación del sismo y el mapa, abre el menú de todos los roles (13 de diciembre de 2026: el reto habla del sismo). Sigue el grupo «Trabajo», del rol: «Pendientes» va primero, con su conteo. Abajo, en el grupo «Demo», quedan el tablero público y «Cambiar de rol» (o, sin rol, la portada y «Entrar con un rol»). Se puede plegar a solo íconos, y en pantallas medianas pasa a una franja marino horizontal. Sobre el contenido va una barra clara con el distintivo «Emergencia activa» (enlaza al mapa), la fecha de corte, la corrida, dónde se guardan las decisiones y la persona con su rol. Cada página abre con su título, una línea de contexto y las acciones a la derecha. Todas cierran con el mismo **pie de página**, sobre el fondo gris y sin borde: la marca y su frase, accesos a la portada, la simulación, el mapa, el tablero público, «Entrar con un rol» y el código abierto, y la nota de que las cifras van en pesos colombianos, los datos son ficticios y una alerta pide revisar, no acusa (13 de diciembre de 2026).
 
-Arriba a la derecha va la persona con su rol. Si el rol tiene varias personas de demostración, es un menú propio (no el desplegable del navegador): un botón con el avatar, el nombre y una flecha abre la lista «Entrar como», con la persona actual marcada. Se maneja con flechas, Inicio, Fin y Escape, y se cierra al pulsar fuera (13 de diciembre de 2026).
+Arriba a la derecha va el **selector de roles** (13 de diciembre de 2026): un menú propio, no el desplegable del navegador. El botón muestra el avatar, el nombre y el rol de quien está usando la plataforma, o «Entrar con un rol» si nadie ha entrado. Abre la lista «Entrar como» con todos los usuarios de demostración (coordinadora, control interno 1 y 2, pagos, contratista, revisor y ciudadanía), cada uno con su ícono, su rol y cuántos pendientes tiene hoy; el actual va marcado. Al elegir otro rol lleva a su inicio; entre personas del mismo rol se queda en la página. Se maneja con flechas, Inicio, Fin y Escape, y se cierra al pulsar fuera. Reemplaza las tarjetas de rol que tenía la simulación; la portada y `/entrar` conservan las suyas.
 
 Las secciones van en tarjetas blancas con título, y son lo único con borde. La cifra protagonista va en una tarjeta marino de altura moderada: importa, pero no domina la pantalla. La cuenta del fondo (disponible − comprometido = saldo) es una sección con tarjetas de cifra con tinte. Los cuadros citan su fuente al pie.
 
@@ -214,20 +214,18 @@ Tres vistas del mismo cuadre, como en el lienzo, con fichas en píldora arriba:
 Ver [02-producto.md](02-producto.md). Va a pantalla completa, sin menú lateral: arriba, una franja marino con la marca y los enlaces a la portada, a la simulación y a entrar con un rol (o volver al trabajo, si ya hay uno). Gráficos antes que cifras sueltas, todos con sus datos al pasar el cursor (`components/graficos.tsx`):
 
 - «Cómo va el fondo» y «En qué se gasta», los mismos gráficos del control del gasto.
-- «Cómo va cada factura»: un punto por factura, en el color de su estado (pagada en marino; para pago, en revisión y retenida con los colores del semáforo), con la leyenda que da la palabra, el conteo y el porcentaje.
+- «Cómo va cada factura»: cuántas hay en cada estado, con la palabra, el conteo y el porcentaje (pagada en marino; para pago, en revisión y retenida con los colores del semáforo). La tira de un punto por factura se quitó el 13 de diciembre de 2026 porque confundía.
 - «A quién se le asigna»: los proveedores en orden de monto asignado, en barras de un solo tono; los que pasan de siete se agrupan en «Otros». El semáforo del proveedor que no está en verde va con su palabra.
 - «Facturas en el tiempo»: el valor facturado por día, en columnas apiladas por estado.
 - Debajo, la tabla de contratos con su descarga en CSV, para quien quiera las cifras exactas.
 
-## Recorrido guiado
+## Guía de cada vista
 
-La primera vez que entra cada rol, 3 o 4 pasos señalan la zona real de la pantalla. Se puede saltar y volver a abrir. En la demo son tres pasos numerados sobre la pantalla de inicio del rol; todavía no señalan cada zona.
+Cada vista y cada módulo, menos la portada, abre con una guía corta bajo el título, en tinte azul, con dos frases: «**En esta vista** puedes ver…» y «**Como <rol>**, puedes…» (o «**Sin entrar con un rol**, puedes…»). Lo que dice de cada rol sigue la separación de funciones de `docs/03-logica-de-negocio.md` §7: si el rol solo consulta, la guía lo dice y explica que la decisión es de otro. Los detalles comparten la guía de su lista (todas las facturas usan la de `/facturas/[id]`). El texto vive en `lib/demo/guias.ts`.
 
-Ejemplo, para control interno:
+Sale **una sola vez por vista y por rol**: se marca como vista al mostrarse, en el navegador, y al volver ya no aparece. Si se cambia de rol, la misma vista muestra la guía del rol nuevo. «Entendido» la cierra, y «Ver de nuevo las guías», en el grupo «Demo» del menú, las vuelve a mostrar todas. Reemplaza al recorrido de tres pasos que salía solo en la pantalla de inicio de cada rol (13 de diciembre de 2026).
 
-1. «Esta es tu bandeja. Lo rojo va primero.»
-2. «Abre una alerta para ver por qué salió.»
-3. «Decide: aprobar con nota, pedir soporte o rechazar. Todo queda registrado.»
+Ejemplo, en `/pendientes` para control interno: «En esta vista puedes ver las alertas que esperan tu decisión, de la más grave a la menos grave… Como Control interno, puedes abrir cada alerta para ver por qué salió y decidir: aprobar con nota, pedir soporte, rechazar o activar la vía urgente.»
 
 ## Herramientas
 

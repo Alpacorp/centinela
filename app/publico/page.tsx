@@ -8,6 +8,7 @@ import { TablaDatos } from "@/components/tabla";
 import { useDemo } from "@/lib/demo/estado";
 import { nombreProveedor } from "@/lib/demo/datos";
 import { barrasRubro, cifras, entregado, esPagada } from "@/lib/demo/resumen";
+import { GuiaVista } from "@/components/guia";
 
 interface Contrato {
   clave: string;
@@ -88,6 +89,7 @@ export default function Publico() {
             <button className="btn btn-sec" onClick={descargar}>Descargar datos (CSV)</button>
           </div>
         </div>
+        <GuiaVista />
 
         <Titular valor={retenido} frase="retenidos antes de pagarse"
           nota={<>En <span className="mono">{retenidas}</span> facturas que una regla marcó en rojo. Ninguna se paga hasta que dos personas distintas las revisen y firmen.</>} />
@@ -99,7 +101,7 @@ export default function Publico() {
           <Panel titulo="En qué se gasta" nota="cada rubro contra su tope" fuente="asignaciones aprobadas y entregas confirmadas" style={{ flex: "2 1 560px" }}>
             <RubrosGrafico filas={barras} />
           </Panel>
-          <Panel titulo="Cómo va cada factura" nota="un punto por factura" style={{ flex: "1 1 300px" }}>
+          <Panel titulo="Cómo va cada factura" nota="cuántas hay en cada estado" style={{ flex: "1 1 300px" }}>
             <PuntosFacturas facturas={puntos} />
             <p className="sec" style={{ fontSize: 12, margin: "12px 0 0" }}>
               {resueltas > 0 && <><span className="mono">{resueltas}</span> {resueltas === 1 ? "decisión publicada" : "decisiones publicadas"} con su explicación. </>}
@@ -142,7 +144,6 @@ export default function Publico() {
           ]} />
           <p className="sec" style={{ fontSize: 12, margin: "6px 0 0" }}>Proveedores y NIT ficticios. Entregado: lo recibido en terreno sobre lo facturado.</p>
         </Panel>
-        <p className="pie-pagina">Cifras en pesos colombianos (COP). Datos de demostración, ficticios.</p>
       </main>
     </Armazon>
   );

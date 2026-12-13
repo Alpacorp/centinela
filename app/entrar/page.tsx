@@ -3,6 +3,7 @@
 import { Armazon, Cop } from "@/components/ui";
 import { EntradasPorRol } from "@/components/entradas";
 import { useDemo } from "@/lib/demo/estado";
+import { GuiaVista } from "@/components/guia";
 
 export default function Entrar() {
   const { reiniciar, datos } = useDemo();
@@ -15,6 +16,7 @@ export default function Entrar() {
             <div className="sec cabeza-sub">Sin contraseña: son usuarios de demostración. Cada uno abre en lo que tiene pendiente hoy.</div>
           </div>
         </div>
+        <GuiaVista />
         <EntradasPorRol conPendientes />
         <section className="panel pila" style={{ gap: 10 }}>
           <h2 style={{ margin: 0 }}>Datos de la demo</h2>

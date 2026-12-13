@@ -87,8 +87,9 @@ h2 { font-size: 15px; font-weight: 600; margin: 0 0 10px; line-height: 1.3; }
 .marca { font-family: var(--font-texto), sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 0.08em; }
 .lateral-lema { font-size: 11px; color: #B4BBC8; line-height: 1.3; }
 .lateral-marca > .lateral-texto { min-width: 0; }
-/* Filo tricolor bajo la marca: amarillo, azul y rojo en proporción 2:1:1 */
-.filo { display: block; height: 3px; margin: 0 18px 8px; border-radius: 999px; background: linear-gradient(90deg, #FFD100 0 50%, #003893 50% 75%, #CE1126 75% 100%); }
+/* Franja tricolor en el borde superior del menú: amarillo, azul y rojo en proporción 2:1:1, en bandas planas.
+   Va encima de todo y la esquina redonda del menú la recorta. */
+.filo { position: absolute; top: 0; left: 0; right: 0; z-index: 1; display: block; height: 6px; background: linear-gradient(90deg, #FFD100 0 50%, #003893 50% 75%, #CE1126 75% 100%); pointer-events: none; }
 .lateral-plegar { width: 30px; height: 30px; flex-shrink: 0; display: grid; place-items: center; border: 0; background: none; color: #B4BBC8; border-radius: 999px; cursor: pointer; }
 .lateral-plegar:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
 .lateral-grupo { margin: 10px 0 4px; padding: 0 14px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #8D97AA; }
@@ -127,7 +128,6 @@ h2 { font-size: 15px; font-weight: 600; margin: 0 0 10px; line-height: 1.3; }
 .lateral-pie { margin-top: auto; display: flex; flex-direction: column; gap: 2px; padding: 8px 10px 14px; }
 .app[data-plegado] .lateral-texto, .app[data-plegado] .lateral .conteo { display: none; }
 .app[data-plegado] .lateral-cabeza { flex-direction: column; padding: 18px 0 12px; }
-.app[data-plegado] .filo { margin: 0 20px 8px; }
 .app[data-plegado] .lateral-plegar .icono { transform: rotate(180deg); }
 .app[data-plegado] .lateral-item { justify-content: center; padding: 0; }
 
@@ -153,18 +153,34 @@ h2 { font-size: 15px; font-weight: 600; margin: 0 0 10px; line-height: 1.3; }
 .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--marino); color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 600; flex-shrink: 0; }
 .usuario-datos { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
 .usuario-datos strong { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
+/* Guía de la vista: qué se ve y qué puede hacer el rol. Sale una vez por vista y por rol. */
+.guia { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-radius: var(--r); background: var(--tinte-azul); color: var(--tinta); }
+.guia-icono { flex-shrink: 0; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--superficie); color: var(--acento); }
+.guia-texto { flex: 1 1 auto; min-width: 0; display: grid; gap: 4px; font-size: 14px; line-height: 1.45; }
+.guia-texto p { margin: 0; }
+.guia-texto strong { font-weight: 600; }
+.guia-cerrar { flex-shrink: 0; background: var(--superficie); }
+@media (max-width: 620px) {
+  .guia { flex-wrap: wrap; }
+  .guia-texto { flex-basis: calc(100% - 44px); }
+  .guia-cerrar { margin-left: 44px; }
+}
 /* Menú propio para cambiar de persona dentro del rol. */
 .usuario-menu { position: relative; min-width: 0; }
 button.usuario { border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 button.usuario:hover, button.usuario[aria-expanded="true"] { box-shadow: 0 0 0 1px var(--acento-linea), var(--sombra); }
 button.usuario > .icono { flex-shrink: 0; color: var(--secundario); transition: transform 150ms; }
 button.usuario[aria-expanded="true"] > .icono { transform: rotate(180deg); }
-.usuario-lista { position: absolute; top: calc(100% + 6px); right: 0; z-index: 40; display: grid; gap: 2px; min-width: 100%; width: max-content; max-width: min(320px, calc(100vw - 24px)); padding: 6px; background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r-pieza); box-shadow: var(--sombra-alta); }
+.usuario-lista { position: absolute; top: calc(100% + 6px); right: 0; z-index: 40; display: grid; gap: 2px; min-width: 100%; width: max-content; max-width: min(360px, calc(100vw - 24px)); max-height: min(70vh, 520px); overflow-y: auto; padding: 6px; background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r-pieza); box-shadow: var(--sombra-alta); }
 .usuario-lista-titulo { margin: 0; padding: 6px 10px 4px; font-size: 11.5px; color: var(--tenue); }
-.usuario-opcion { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 4px 12px 4px 6px; border: 0; border-radius: var(--r-campo); background: transparent; font: inherit; font-size: 13.5px; color: var(--tinta); text-align: left; cursor: pointer; }
+.usuario-opcion { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 5px 12px 5px 6px; border: 0; border-radius: var(--r-campo); background: transparent; font: inherit; font-size: 13.5px; color: var(--tinta); text-align: left; cursor: pointer; }
 .usuario-opcion:hover, .usuario-opcion:focus-visible { background: var(--acento-fondo); }
 .usuario-opcion[aria-checked="true"] { font-weight: 600; }
-.usuario-opcion > .icono { margin-left: auto; color: var(--acento); }
+.usuario-opcion > .icono { flex-shrink: 0; color: var(--acento); }
+.usuario-opcion-texto { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.usuario-opcion-texto .usuario-rol { white-space: normal; font-weight: 400; }
+.usuario-opcion .conteo { flex-shrink: 0; margin-left: 0; background: var(--tinte-amarillo); color: var(--tinta); }
+.usuario-entrar .avatar { background: var(--acento); }
 .avatar-chico { width: 28px; height: 28px; font-size: 11px; }
 @media (max-width: 760px) { .usuario-lista { right: auto; left: 0; } }
 .usuario-rol { font-size: 11.5px; color: var(--tenue); white-space: nowrap; }
@@ -217,7 +233,15 @@ button.usuario[aria-expanded="true"] > .icono { transform: rotate(180deg); }
 .cabeza { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px 16px; flex-wrap: wrap; }
 .cabeza-sub { margin-top: 4px; font-size: 14px; }
 .cabeza-acciones { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.pie-pagina { font-size: 12px; color: var(--tenue); margin: 0; }
+/* Pie de toda la plataforma: sobre el fondo gris, sin borde; se separa del contenido por el espacio. */
+.pie { width: 100%; max-width: 1320px; margin: 0 auto; padding: 0 28px 28px; display: grid; gap: 10px; font-size: 12.5px; color: var(--secundario); }
+.pie-fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding-top: 8px; }
+.pie-marca { display: flex; align-items: center; gap: 8px; color: var(--tinta); }
+.pie-marca strong { font-weight: 600; letter-spacing: 0.06em; }
+.pie-nav { display: flex; flex-wrap: wrap; gap: 4px 2px; }
+.pie-nav a { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 999px; color: var(--acento); }
+.pie-nav a:hover { background: var(--tinte-azul); text-decoration: none; }
+.pie-nota { margin: 0; max-width: 92ch; color: var(--secundario); }
 
 /* ---- Tarjetas ---- */
 .panel { background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r); box-shadow: var(--sombra); padding: 18px 20px; }
@@ -571,9 +595,6 @@ button.arbol-boton:hover { background: var(--banda); color: var(--tinta); }
 .rubro-eje-marca { position: absolute; top: 2px; transform: translateX(-50%); font-size: 11px; color: var(--tenue); }
 
 /* Cada factura, un punto */
-.puntos { display: flex; flex-wrap: wrap; gap: 6px; }
-.punto-factura { width: 18px; height: 18px; border-radius: 50%; box-shadow: 0 0 0 2px var(--superficie); cursor: default; transition: transform 120ms; }
-.punto-factura:hover { transform: scale(1.2); }
 .puntos-leyenda { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
 .puntos-leyenda li { display: grid; grid-template-columns: 12px 1fr auto 44px; align-items: center; gap: 10px; min-height: 30px; border-bottom: 1px solid var(--linea-suave); }
 .puntos-leyenda li:last-child { border-bottom: 0; }
@@ -582,8 +603,8 @@ button.arbol-boton:hover { background: var(--banda); color: var(--tinta); }
 
 /* Proveedores en orden */
 .proveedores-barras { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-.proveedores-barras li { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr) 112px; align-items: center; gap: 12px; min-height: 38px; padding: 0 6px; border-radius: 8px; cursor: default; }
-.proveedores-barras li:hover { background: var(--banda); }
+.proveedores-barras .prov-fila { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr) 112px; align-items: center; gap: 12px; min-height: 38px; padding: 0 6px; border-radius: 8px; cursor: default; }
+.proveedores-barras .prov-fila:hover { background: var(--banda); }
 .prov-nombre { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .prov-nombre .sem { font-size: 11px; padding: 0 8px; }
 .prov-pista { height: 14px; }
@@ -640,11 +661,6 @@ button.arbol-boton:hover { background: var(--banda); color: var(--tinta); }
 .pasos li:last-child { border-bottom: 0; }
 
 /* Recorrido guiado: aviso de acento con tres pasos */
-.recorrido { background: var(--acento-fondo); border-radius: var(--r); padding: 16px 20px; }
-.recorrido h2 { color: var(--acento-oscuro); }
-.recorrido ol { list-style: none; counter-reset: paso; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px 28px; }
-.recorrido li { counter-increment: paso; display: grid; grid-template-columns: 26px 1fr; align-items: baseline; }
-.recorrido li::before { content: counter(paso); font-family: var(--font-cifras), monospace; font-weight: 600; color: var(--acento-oscuro); }
 
 /* Entradas por rol: tarjetas */
 .entradas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px; }
@@ -830,14 +846,6 @@ a.aliado:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; 
 .sim-estado .sim-avance { height: 6px; background: rgba(255, 255, 255, 0.8); }
 .cargando { flex-shrink: 0; width: 18px; height: 18px; border: 2px solid var(--acento-linea); border-top-color: var(--acento); border-radius: 50%; animation: girar 0.8s linear infinite; }
 @keyframes girar { to { transform: rotate(360deg); } }
-.sim-pasos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.sim-pasos li { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 12px; border-radius: var(--r-pieza); background: var(--superficie); transition: background-color 150ms; }
-.sim-estado-listo .sim-pasos li { background: rgba(255, 255, 255, 0.7); }
-.sim-pasos li.activo { background: var(--marino); color: #fff; }
-.sim-pasos strong { flex: 1 1 auto; min-width: 0; font-size: 13.5px; }
-.sim-pasos .conteo { margin-left: 0; }
-.sim-paso-icono { flex-shrink: 0; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--banda); color: var(--secundario); }
-.sim-pasos li.activo .sim-paso-icono { background: var(--senal); color: var(--marino); }
 .sim-ahora { display: flex; align-items: center; gap: 8px 10px; min-height: 30px; font-size: 13px; }
 .sim-ahora-que { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--secundario); }
 .sim-ahora-que strong { color: var(--tinta); font-weight: 600; }
@@ -870,10 +878,15 @@ a.aliado:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; 
   .sim-dos { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 620px) {
-  .sim-pasos { grid-template-columns: minmax(0, 1fr); }
   .sim-estado-fecha { margin-left: 0; flex-basis: 100%; }
   .sim-ahora { flex-wrap: wrap; }
-  .sim-ahora-que { flex-basis: 100%; white-space: normal; }
+  /* Alto fijo: el registro del instante va en dos líneas como mucho, para que la franja no salte. */
+  .sim-ahora { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 2.7em; align-items: start; min-height: 0; }
+  .sim-ahora .etq { grid-column: 1; grid-row: 1; justify-self: start; }
+  .sim-ahora .sem { grid-column: 2; grid-row: 1; justify-self: end; }
+  .sim-ahora-que { grid-column: 1 / -1; grid-row: 2; white-space: normal; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .sim-estado-listo .sim-ahora { display: block; }
+  .sim-estado-listo .sim-ahora-que { display: block; overflow: visible; }
 }
 @media (max-width: 460px) {
   .sim-indicadores { grid-template-columns: minmax(0, 1fr); }
@@ -890,7 +903,7 @@ a.aliado:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; 
   .app, .app[data-plegado] { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
   .lateral { position: sticky; top: 0; z-index: 20; height: auto; margin: 0; border-radius: 0; flex-direction: row; align-items: center; overflow-x: auto; }
   .lateral-cabeza, .app[data-plegado] .lateral-cabeza { flex-direction: row; padding: 0 6px 0 14px; flex-shrink: 0; }
-  .lateral-lema, .lateral-plegar, .filo, .lateral-grupo { display: none !important; }
+  .lateral-lema, .lateral-plegar, .lateral-grupo { display: none !important; }
   .lateral-nav, .lateral-pie { flex-direction: row; padding: 8px 6px; margin: 0; }
   .lateral-pie { margin-left: 0; border-left: 1px solid rgba(255, 255, 255, 0.14); }
   .app[data-plegado] .lateral-texto { display: inline; }
@@ -949,7 +962,7 @@ a.aliado:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; 
   .rubro-eje .rubro-pista { height: 20px; }
   .rubro-tope-fondo, .rubro-avance { top: 8px; }
   .rubro-tope-marca { top: 3px; }
-  .proveedores-barras li { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 6px; }
+  .proveedores-barras .prov-fila { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 6px; }
   .prov-pista { grid-column: 1 / -1; grid-row: 2; }
   .fondo-cifra { font-size: 24px; }
   .portada { gap: 44px; padding: 40px 16px 48px; }

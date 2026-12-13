@@ -9,6 +9,7 @@ import { HOY_DEMO, parametros } from "@/lib/demo/datos";
 import { EPICENTRO, SIGNO_MUNICIPIO, TONO_MUNICIPIO, resumenPorMunicipio, type EstadoMunicipio } from "@/lib/demo/geo";
 import { diasEntre } from "@/lib/reglas/numeros";
 import "./mapa.css";
+import { GuiaVista } from "@/components/guia";
 
 const fechaLarga = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("es-CO", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
@@ -47,6 +48,7 @@ export default function Mapa() {
             <div className="sec cabeza-sub">Sismo del {fechaLarga(parametros.fecha_emergencia)}, día <span className="mono">{dia}</span> de la emergencia. Dónde hay afectación reportada y cómo va el gasto en cada municipio.</div>
           </div>
         </div>
+        <GuiaVista />
 
         <dl className="mapa-cifras" aria-label="Resumen de los municipios">
           <div><dt>En el Reporte 054</dt><dd className="mono">{cuenta("reporte")}</dd></div>

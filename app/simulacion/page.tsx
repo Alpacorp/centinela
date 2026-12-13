@@ -5,23 +5,18 @@ import { useEffect, useMemo, useState } from "react";
 import { Armazon, Cop, Migas, EtqTipo, Sem } from "@/components/ui";
 import { tipoSuceso } from "@/lib/demo/etiquetas";
 import { Icono } from "@/components/iconos";
-import { EntradasPorRol } from "@/components/entradas";
 import { ESTADOS, LibroEnElTiempo, SERIES_LIBRO, porciento } from "@/components/graficos";
 import { FECHA_SISMO, lineaDeTiempo, type Acumulado, type Suceso } from "@/lib/demo/simulacion";
 import { diasEntre } from "@/lib/reglas/numeros";
+import { GuiaVista } from "@/components/guia";
 
 const CERO: Acumulado = { vigente: 0, comprometido: 0, bloqueadas: 0, pasaron: 0, enRevision: 0, retenidas: 0, retenido: 0, facturas: 0, facturado: 0 };
 const PASO_MS = 320;
 const RENGLONES = 5;
 
-// Los tres tipos de registro que se cargan, con lo que Centinela revisa en cada uno (va como ayuda al pasar el cursor).
+// Los tres tipos de registro que se cargan: se cuentan para el reparto de asignaciones.
 type Paso = "plata" | "asignacion" | "factura";
 const PASO_DE: Record<Suceso["clase"], Paso> = { sismo: "plata", movimiento: "plata", cambio: "plata", asignacion: "asignacion", factura: "factura" };
-const PASOS: { id: Paso; icono: string; titulo: string; que: string }[] = [
-  { id: "plata", icono: "presupuesto", titulo: "Entra la plata", que: "Solo cuenta la que tiene respaldo verificado." },
-  { id: "asignacion", icono: "asignaciones", titulo: "Se asigna", que: "Debe caber en el tope del rubro y en el límite del proveedor." },
-  { id: "factura", icono: "facturas", titulo: "Llegan las facturas", que: "Se contrastan con la DIAN, el precio de referencia y lo ya cargado." },
-];
 const COLOR = Object.fromEntries(SERIES_LIBRO.map((s) => [s.id, s.color])) as Record<(typeof SERIES_LIBRO)[number]["id"], string>;
 const color = (id: string) => ESTADOS.find((e) => e.id === id)!.color;
 
@@ -64,7 +59,6 @@ export default function Simulacion() {
   const ac = actual?.acumulado ?? CERO;
   const visibles = linea.slice(Math.max(0, i - RENGLONES), i).reverse();
   const dia = actual ? diasEntre(actual.fecha, FECHA_SISMO) + 1 : 0;
-  const pasoActual = actual && !fin ? PASO_DE[actual.clase] : null;
   const cargados = useMemo(() => {
     const c: Record<Paso, number> = { plata: 0, asignacion: 0, factura: 0 };
     for (const s of linea.slice(0, i)) if (s.clase !== "sismo") c[PASO_DE[s.clase]] += 1;
@@ -78,16 +72,6 @@ export default function Simulacion() {
     { id: "facturado", rotulo: "Facturado", valor: ac.facturado, nota: "de lo asignado", pct: porciento(ac.facturado, ac.comprometido), color: COLOR.facturado },
     { id: "retenido", rotulo: "Retenido antes de pagarse", valor: ac.retenido, nota: "de lo facturado", pct: porciento(ac.retenido, ac.facturado), color: COLOR.retenido, clave: true },
   ];
-
-  const roles = (
-      <section className="panel">
-        <div className="panel-cabeza">
-          <h2>{fin ? "Así quedó el fondo. Entra con un rol" : "Entra con un rol cuando quieras"}</h2>
-          {fin && <span className="sec" style={{ fontSize: 12 }}>cada rol ve solo lo suyo</span>}
-        </div>
-        <EntradasPorRol conPendientes={fin} />
-      </section>
-  );
 
   return (
     <Armazon sinMenu>
@@ -105,6 +89,7 @@ export default function Simulacion() {
           {fin && <button className="btn btn-sec" onClick={() => { setI(1); setCorriendo(true); }}>Repetir</button>}
         </div>
       </div>
+      <GuiaVista />
 
       <section className={`sim-estado${fin ? " sim-estado-listo" : ""}`} aria-label="Avance de la simulación">
         <div className="sim-estado-linea">
@@ -115,15 +100,6 @@ export default function Simulacion() {
         <div className="sim-avance" role="progressbar" aria-valuemin={0} aria-valuemax={n} aria-valuenow={i} aria-label="Avance de la simulación">
           <span style={{ width: `${(i * 100) / n}%` }} />
         </div>
-        <ol className="sim-pasos">
-          {PASOS.map((p) => (
-            <li key={p.id} className={pasoActual === p.id ? "activo" : undefined} aria-current={pasoActual === p.id ? "step" : undefined} title={p.que}>
-              <span className="sim-paso-icono"><Icono nombre={p.icono} /></span>
-              <strong>{p.titulo}</strong>
-              <span className="conteo">{cargados[p.id]}</span>
-            </li>
-          ))}
-        </ol>
         <div className="sim-ahora" aria-hidden="true">
           {actual && !fin ? (
             <>
@@ -132,7 +108,7 @@ export default function Simulacion() {
               {actual.resultado && <Sem palabra={actual.resultado} />}
             </>
           ) : (
-            <span className="sim-ahora-que">{fin ? `Se cargaron los ${n} registros, del sismo al corte.` : "El libro está en blanco."}</span>
+            <span className="sim-ahora-que">{fin ? <>Se cargaron los {n} registros, del sismo al corte. <strong>Entra con un rol, arriba a la derecha,</strong> para decidir sobre lo retenido.</> : "El libro está en blanco."}</span>
           )}
         </div>
       </section>
@@ -174,8 +150,6 @@ export default function Simulacion() {
         </section>
       </div>
 
-      {fin && roles}
-
       <section className="panel">
         <div className="panel-cabeza">
           <h2>Los últimos renglones</h2>
@@ -201,7 +175,6 @@ export default function Simulacion() {
         <p className="fuente">Datos de demostración, ficticios, de la hoja de casos. Aquí nadie decide: cada resultado es el que dio el motor de reglas.</p>
       </section>
 
-      {!fin && roles}
     </main>
     </Armazon>
   );

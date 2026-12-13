@@ -199,22 +199,13 @@ export function RubrosGrafico({ filas }: { filas: BarraRubro[] }) {
   );
 }
 
-/* ---- 3. Cada factura, un punto, por estado ---- */
+/* ---- 3. Cuántas facturas hay en cada estado ---- */
 export interface PuntoFactura { id: string; rubro: string; valor: number; estado: string }
 
+// La tira de un punto por factura se quitó el 13 de diciembre de 2026: confundía. Queda el conteo por estado.
 export function PuntosFacturas({ facturas }: { facturas: PuntoFactura[] }) {
-  const { caja, marca, globo } = useGlobo();
-  const orden = (f: PuntoFactura) => ESTADOS.indexOf(estadoDe(f.estado));
-  const puntos = [...facturas].sort((a, b) => orden(a) - orden(b) || b.valor - a.valor);
   return (
-    <div className="grafico" ref={caja}>
-      <div className="puntos" aria-label={`${facturas.length} facturas, una por punto`}>
-        {puntos.map((f) => {
-          const e = estadoDe(f.estado);
-          return <span key={f.id} className="punto-factura" style={{ background: e.color }}
-            {...marca({ titulo: `Factura ${f.id}`, filas: [{ rotulo: f.estado, valor: cop(f.valor), color: e.color }, { rotulo: "rubro", valor: f.rubro }] }, false)} />;
-        })}
-      </div>
+    <div className="grafico">
       <ul className="puntos-leyenda">
         {ESTADOS.map((e) => {
           const n = facturas.filter((f) => estadoDe(f.estado) === e).length;
@@ -229,7 +220,6 @@ export function PuntosFacturas({ facturas }: { facturas: PuntoFactura[] }) {
           );
         })}
       </ul>
-      {globo}
     </div>
   );
 }
@@ -248,11 +238,11 @@ export function ProveedoresBarras({ items, cuantos = 7 }: { items: BarraProveedo
     <div className="grafico" ref={caja}>
       <ol className="proveedores-barras">
         {filas.map((x) => (
-          <li key={x.clave} {...marca({ titulo: x.nombre, filas: [{ rotulo: "asignado", valor: cop(x.valor) }, { rotulo: "de todo lo asignado", valor: `${porciento(x.valor, total)} %` }, ...(x.semaforo ? [{ rotulo: "semáforo del proveedor", valor: x.semaforo }] : [])] })}>
+          <li key={x.clave}><div className="prov-fila" {...marca({ titulo: x.nombre, filas: [{ rotulo: "asignado", valor: cop(x.valor) }, { rotulo: "de todo lo asignado", valor: `${porciento(x.valor, total)} %` }, ...(x.semaforo ? [{ rotulo: "semáforo del proveedor", valor: x.semaforo }] : [])] })}>
             <span className="prov-nombre">{x.nombre}{x.semaforo && x.semaforo !== "Verde" && <> <Sem palabra={x.semaforo} /></>}</span>
             <span className="prov-pista"><span style={{ width: ancho(x.valor, max), background: x.clave === "otros" ? "#B4BCC9" : AVANCE.girado }} /></span>
             <span className="prov-dato"><span className="mono">{millones(x.valor)}</span> <span className="mono sec">{porciento(x.valor, total)} %</span></span>
-          </li>
+          </div></li>
         ))}
       </ol>
       {globo}

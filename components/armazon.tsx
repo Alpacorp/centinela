@@ -9,6 +9,7 @@ import { CORTE_DEMO, HOY_DEMO, parametros } from "@/lib/demo/datos";
 import { diasEntre } from "@/lib/reglas/numeros";
 import { cuantosPendientes } from "@/lib/demo/resumen";
 import { Icono, Logo } from "./iconos";
+import { GuiaVista, reiniciarGuias } from "./guia";
 
 interface Enlace { href: string; texto: string; icono: string }
 
@@ -71,31 +72,35 @@ function DondeSeGuarda({ corrida }: { corrida: string | null }) {
 
 const iniciales = (nombre: string) => nombre.split(/[^A-Za-zÁÉÍÓÚÑáéíóúñ0-9]+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join("").toUpperCase();
 
+const ICONO_ROL: Record<Rol, string> = {
+  coordinadora: "asignaciones", control_interno: "control", pagos: "pago", contratista: "facturas", revisor: "entregas", operador: "presupuesto", publico: "publico",
+};
+
 /**
- * Quién está usando la plataforma. Si el rol tiene varias personas de demostración, es un menú propio para
- * cambiar de una a otra (botón con menú: flechas, Inicio, Fin y Escape; se cierra al pulsar fuera).
+ * Selector de roles del encabezado: dice quién está usando la plataforma y deja entrar con cualquier usuario de
+ * demostración. Es un menú propio (botón con menú: flechas, Inicio, Fin y Escape; se cierra al pulsar fuera).
+ * Al cambiar de rol lleva al inicio de ese rol; entre personas del mismo rol, se queda en la página.
  */
-function SelectorPersona({ nombre, rol, id, personas, alElegir }: {
-  nombre: string; rol: string; id: string; personas: { id: string; nombre: string }[]; alElegir: (id: string) => void;
-}) {
+function SelectorRol() {
+  const { usuario, entrarComo, datos, guardado, listo } = useDemo();
+  const router = useRouter();
   const [abierto, setAbierto] = useState(false);
   const caja = useRef<HTMLDivElement>(null);
   const boton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!abierto) return;
-    caja.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
+    (caja.current?.querySelector<HTMLElement>('[aria-checked="true"]') ?? caja.current?.querySelector<HTMLElement>('[role="menuitemradio"]'))?.focus();
     const fuera = (e: PointerEvent) => { if (!caja.current?.contains(e.target as Node)) setAbierto(false); };
     document.addEventListener("pointerdown", fuera);
     return () => document.removeEventListener("pointerdown", fuera);
   }, [abierto]);
-  const datos = (
-    <>
-      <span className="avatar" aria-hidden="true">{iniciales(nombre)}</span>
-      <span className="usuario-datos"><strong>{nombre}</strong><span className="usuario-rol">{rol}</span></span>
-    </>
-  );
-  if (personas.length < 2) return <div className="usuario">{datos}</div>;
+  const actual = usuario && usuario.rol !== "publico" ? usuario : null;
   const cerrar = () => { setAbierto(false); boton.current?.focus(); };
+  const elegir = (u: (typeof USUARIOS)[number]) => {
+    entrarComo(u.id);
+    cerrar();
+    if (u.rol !== actual?.rol) router.push(INICIO_ROL[u.rol]);
+  };
   const teclas = (e: KeyboardEvent<HTMLDivElement>) => {
     if (!abierto) {
       if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); setAbierto(true); }
@@ -113,20 +118,37 @@ function SelectorPersona({ nombre, rol, id, personas, alElegir }: {
   };
   return (
     <div className="usuario-menu" ref={caja} onKeyDown={teclas}>
-      <button type="button" ref={boton} className="usuario" aria-haspopup="menu" aria-expanded={abierto} title="Cambiar de persona" onClick={() => setAbierto((v) => !v)}>
-        {datos}
+      <button type="button" ref={boton} className={`usuario${actual ? "" : " usuario-entrar"}`} aria-haspopup="menu" aria-expanded={abierto} title={actual ? "Cambiar de rol o de persona" : undefined} onClick={() => setAbierto((v) => !v)}>
+        {actual ? (
+          <>
+            <span className="avatar" aria-hidden="true">{iniciales(actual.nombre)}</span>
+            <span className="usuario-datos"><strong>{actual.nombre}</strong><span className="usuario-rol">{NOMBRE_ROL[actual.rol]}</span></span>
+          </>
+        ) : (
+          <>
+            <span className="avatar" aria-hidden="true"><Icono nombre="salir" tam={16} /></span>
+            <span className="usuario-datos"><strong>Entrar con un rol</strong><span className="usuario-rol">Demostración · sin contraseña</span></span>
+          </>
+        )}
         <Icono nombre="abajo" tam={16} />
       </button>
       {abierto && (
-        <div className="usuario-lista" role="menu" aria-label={`Personas con el rol ${rol}`}>
-          <p className="usuario-lista-titulo">Entrar como</p>
-          {personas.map((u) => (
-            <button key={u.id} type="button" role="menuitemradio" aria-checked={u.id === id} className="usuario-opcion" onClick={() => { alElegir(u.id); cerrar(); }}>
-              <span className="avatar avatar-chico" aria-hidden="true">{iniciales(u.nombre)}</span>
-              <span>{u.nombre}</span>
-              {u.id === id && <Icono nombre="listo" tam={16} />}
-            </button>
-          ))}
+        <div className="usuario-lista" role="menu" aria-label="Entrar con un rol">
+          <p className="usuario-lista-titulo">Entrar como · cada rol ve solo lo suyo</p>
+          {USUARIOS.map((u) => {
+            const n = listo ? cuantosPendientes(u.rol, datos, guardado, u.id) : null;
+            return (
+              <button key={u.id} type="button" role="menuitemradio" aria-checked={u.id === actual?.id} className="usuario-opcion" onClick={() => elegir(u)}>
+                <span className="avatar avatar-chico" aria-hidden="true"><Icono nombre={ICONO_ROL[u.rol]} tam={15} /></span>
+                <span className="usuario-opcion-texto">
+                  <span>{u.nombre}</span>
+                  <span className="usuario-rol">{u.rol === "publico" ? "Tablero público, sin registro" : NOMBRE_ROL[u.rol]}</span>
+                </span>
+                {n !== null && n > 0 && <span className="conteo" title={`${n} pendientes hoy`}>{n}<span className="solo-lector"> pendientes hoy</span></span>}
+                {u.id === actual?.id && <Icono nombre="listo" tam={16} />}
+              </button>
+            );
+          })}
         </div>
       )}
     </div>
@@ -147,7 +169,6 @@ export function Armazon({ children, sinMenu, completa }: { children: ReactNode; 
   const nav = usuario ? NAV[usuario.rol] : [];
   const conUsuario = !!usuario && usuario.rol !== "publico";
   const conMenu = conUsuario && !sinMenu;
-  const mismoRol = usuario ? USUARIOS.filter((u) => u.rol === usuario.rol) : [];
   const n = cuantosPendientes(usuario?.rol, datos, guardado, usuario?.id);
   const inicio = usuario ? INICIO_ROL[usuario.rol] : "/";
   const activa = (href: string) => ruta === href || ruta.startsWith(href + "/");
@@ -170,16 +191,16 @@ export function Armazon({ children, sinMenu, completa }: { children: ReactNode; 
         </header>
       )}
       {!completa && <aside className="lateral" aria-label="Menú lateral">
+        <span className="filo" aria-hidden="true" />
         <div className="lateral-cabeza">
           <Link href="/" className="lateral-marca" aria-label="CENTINELA Control del gasto de emergencia, ir a la portada">
             <Logo tam={30} />
-            <span className="lateral-texto"><span className="marca">CENTINELA</span><span className="lateral-lema">Control del gasto de emergencia</span></span>
+            <span className="lateral-texto"><span className="marca">CENTINELA</span>{" "}<span className="lateral-lema">Control del gasto de emergencia</span></span>
           </Link>
           <button type="button" className="lateral-plegar" aria-label={plegado ? "Desplegar menú" : "Plegar menú"} aria-expanded={!plegado} onClick={plegar}>
             <Icono nombre="plegar" tam={16} />
           </button>
         </div>
-        <span className="filo" aria-hidden="true" />
         <nav className="lateral-nav lateral-emergencia" aria-label="La emergencia">
           <p className="lateral-grupo lateral-texto"><span className="pulso" aria-hidden="true" />Emergencia activa</p>
           {DE_LA_EMERGENCIA.map((x) => (
@@ -215,6 +236,9 @@ export function Armazon({ children, sinMenu, completa }: { children: ReactNode; 
           <Link href="/publico" className="lateral-item" title="Tablero público" aria-current={activa("/publico") ? "page" : undefined}>
             <Icono nombre="publico" /><span className="lateral-texto">Tablero público</span>
           </Link>
+          <button type="button" className="lateral-item" title="Ver de nuevo la guía de cada vista" onClick={reiniciarGuias}>
+            <Icono nombre="guia" /><span className="lateral-texto">Ver de nuevo las guías</span>
+          </button>
           {conUsuario && (
             <button type="button" className="lateral-item" title="Cambiar de rol" onClick={() => { entrarComo(null); router.push("/entrar"); }}>
               <Icono nombre="salir" /><span className="lateral-texto">Cambiar de rol</span>
@@ -229,66 +253,41 @@ export function Armazon({ children, sinMenu, completa }: { children: ReactNode; 
             <span className="tope-dato">Corte <span className="mono">{CORTE_DEMO}</span></span>
             <DondeSeGuarda corrida={listo ? corrida : null} />
           </div>
-          {conUsuario && !completa ? (
-            <SelectorPersona nombre={usuario!.nombre} rol={NOMBRE_ROL[usuario!.rol]} id={usuario!.id} personas={mismoRol} alElegir={entrarComo} />
-          ) : (
-            <span className="usuario-rol">{ruta === "/publico" ? "Portal ciudadano · sin registro" : "Demostración · datos ficticios"}</span>
-          )}
+          {completa
+            ? <span className="usuario-rol">{ruta === "/publico" ? "Portal ciudadano · sin registro" : "Demostración · datos ficticios"}</span>
+            : <SelectorRol />}
         </div>
         {aviso && <div className="aviso aviso-tope" role="status">{aviso}</div>}
         {children}
+        <PiePlataforma />
       </div>
     </div>
   );
 }
 
-/** Recorrido guiado de la primera entrada de cada rol (docs/06-diseno.md). */
-const RECORRIDOS: Partial<Record<Rol, string[]>> = {
-  control_interno: [
-    "Esta es tu bandeja. Lo rojo va primero.",
-    "Abre una alerta para ver por qué salió.",
-    "Decide: aprobar con nota, pedir soporte o rechazar. Todo queda registrado.",
-  ],
-  coordinadora: [
-    "Aquí salen primero los rubros en alerta o bloqueados.",
-    "Crea una asignación: Centinela revisa el tope, el proveedor y la fuente antes de comprometer.",
-    "Las asignaciones a un proveedor en rojo las decide control interno, no tú.",
-  ],
-  pagos: [
-    "Primero, las liberaciones que esperan tu segunda firma.",
-    "Después, lo que pasó las reglas y está para pago.",
-    "Registra el pago: queda en el historial y cambia el tablero público.",
-  ],
-  contratista: [
-    "Carga tu factura con su CUFE.",
-    "Mira en qué va cada una y por qué.",
-    "Si queda retenida, aquí ves qué soporte falta.",
-  ],
-  revisor: [
-    "Estas son las entregas que esperan tu confirmación.",
-    "Escribe la cantidad que llegó de verdad.",
-    "Si llegó menos, deja la observación: la factura pasa a revisión.",
-  ],
-};
-
-function Recorrido({ rol }: { rol: Rol }) {
-  const pasos = RECORRIDOS[rol];
-  const clave = `centinela-recorrido-${rol}`;
-  const [abierto, setAbierto] = useState<boolean | null>(null);
-  useEffect(() => {
-    const t = setTimeout(() => setAbierto(localStorage.getItem(clave) !== "visto"), 0);
-    return () => clearTimeout(t);
-  }, [clave]);
-  if (!pasos || abierto === null) return null;
-  if (!abierto) return <p style={{ margin: 0, fontSize: 12 }}><button className="enlace" onClick={() => setAbierto(true)}>Ver el recorrido de este rol</button></p>;
+/** Pie de toda la plataforma: la marca, los accesos que sirven a cualquiera y la nota sobre los datos. */
+function PiePlataforma() {
   return (
-    <aside className="recorrido" aria-label="Recorrido guiado">
-      <div className="panel-cabeza">
-        <h2>Recorrido · {NOMBRE_ROL[rol]}</h2>
-        <button className="enlace" onClick={() => { localStorage.setItem(clave, "visto"); setAbierto(false); }}>Entendido, cerrar</button>
+    <footer className="pie">
+      <div className="pie-fila">
+        <div className="pie-marca">
+          <Logo tam={22} />
+          <span><strong>CENTINELA</strong> · revisa cada peso del fondo de la emergencia antes de pagarlo.</span>
+        </div>
+        <nav className="pie-nav" aria-label="Pie de página">
+          <Link href="/">Portada</Link>
+          <Link href="/simulacion">Simulación del sismo</Link>
+          <Link href="/mapa">Mapa</Link>
+          <Link href="/publico">Tablero público</Link>
+          <Link href="/entrar">Entrar con un rol</Link>
+          <a href="https://github.com/Alpacorp/centinela" rel="noopener noreferrer">Código abierto</a>
+        </nav>
       </div>
-      <ol>{pasos.map((p) => <li key={p}>{p}</li>)}</ol>
-    </aside>
+      <p className="pie-nota">
+        Hackathon GovTech 2026 · Reto 03 Reconstrucción. Cifras en pesos colombianos (COP). Datos de demostración, ficticios:
+        las empresas y sus NIT no existen. Una alerta pide revisar, no es una acusación.
+      </p>
+    </footer>
   );
 }
 
@@ -342,7 +341,6 @@ export function Pagina({ titulo, sub, roles, acciones, miga, children }: {
   titulo: ReactNode; sub?: ReactNode; roles?: Rol[]; acciones?: ReactNode; folio?: string; miga?: string; children: ReactNode;
 }) {
   const { usuario, listo } = useDemo();
-  const ruta = usePathname();
   const permitido = !roles || (usuario && roles.includes(usuario.rol));
   return (
     <Armazon>
@@ -359,9 +357,8 @@ export function Pagina({ titulo, sub, roles, acciones, miga, children }: {
           <p className="sec">Cargando…</p>
         ) : permitido ? (
           <>
-            {usuario && ruta === INICIO_ROL[usuario.rol] && <Recorrido key={usuario.rol} rol={usuario.rol} />}
+            <GuiaVista />
             {children}
-            <p className="pie-pagina">Cifras en pesos colombianos (COP). Datos de demostración, ficticios.</p>
           </>
         ) : (
           <div className="aviso">
