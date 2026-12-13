@@ -25,7 +25,29 @@ export default function Contratista() {
   const [codigo, setCodigo] = useState(items[0]?.codigo ?? "");
   const [cantidad, setCantidad] = useState("100");
   const [precio, setPrecio] = useState(String(items[0]?.precio ?? 0));
+  const sugerirItem = async () => {
+    if (!a) return;
+    setSugiriendo(true);
+    setSugerencia(null);
+    try {
+      const r = await fetch("/api/ia/item", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ descripcion, rubro: a.rubro }) });
+      const j = (await r.json()) as { ok: boolean; error?: string; sugerencia?: { codigo: string | null; motivo: string } };
+      if (j.ok && j.sugerencia?.codigo) {
+        const elegido = j.sugerencia.codigo;
+        setCodigo(elegido);
+        setPrecio(String(item(elegido)?.precio ?? 0));
+        setSugerencia({ codigo: elegido, texto: `La IA sugiere ${elegido}: ${j.sugerencia.motivo} Revisa que sea el ítem correcto antes de cargar.` });
+      } else {
+        setSugerencia({ codigo: null, texto: j.sugerencia?.motivo ?? j.error ?? "No hubo sugerencia. Elige el ítem de la lista." });
+      }
+    } catch {
+      setSugerencia({ codigo: null, texto: "No se pudo consultar la IA. Elige el ítem de la lista." });
+    } finally {
+      setSugiriendo(false);
+    }
+  };
   const elegirAsignacion = (id: string) => {
+    setSugerencia(null);
     setAsig(id);
     const primero = itemsDe(id)[0];
     setCodigo(primero?.codigo ?? "");
@@ -34,6 +56,10 @@ export default function Contratista() {
   const [numero, setNumero] = useState("SM-1001");
   const [cufe, setCufe] = useState("cufe-a7b1");
   const [existe, setExiste] = useState(true);
+  // La línea del XML trae una descripción libre; la IA sugiere el ítem de referencia y la persona lo confirma (doc 05).
+  const [descripcion, setDescripcion] = useState("");
+  const [sugerencia, setSugerencia] = useState<{ texto: string; codigo: string | null } | null>(null);
+  const [sugiriendo, setSugiriendo] = useState(false);
   const [creada, setCreada] = useState<string | null>(null);
   const [errorCarga, setErrorCarga] = useState<string | null>(null);
   // El formulario de carga va en un modal que abre «Cargar factura» (13 dic 2026, a pedido del equipo).
@@ -79,7 +105,10 @@ export default function Contratista() {
         </div>
         <div className="fila" style={{ flexWrap: "wrap", gap: 12 }}>
           <label className="campo">Asignación<select value={asig} onChange={(e) => elegirAsignacion(e.target.value)}>{asignaciones.map((x) => <option key={x.id} value={x.id}>{x.id} · {x.rubro} · {x.municipio}{x.decisionActual === "En revisión" ? " · en revisión" : ""}</option>)}</select></label>
-          <label className="campo">Ítem<select value={codigo} onChange={(e) => { setCodigo(e.target.value); setPrecio(String(item(e.target.value)?.precio ?? 0)); }}>{items.map((p) => <option key={p.codigo} value={p.codigo}>{p.codigo} · {p.item}</option>)}</select></label>
+          <label className="campo" style={{ flex: "1 1 260px" }}>Descripción en la factura<input value={descripcion} maxLength={300} onChange={(e) => setDescripcion(e.target.value)} placeholder="Como viene en la línea del XML" /></label>
+          <button type="button" className="btn btn-sec" style={{ alignSelf: "flex-end" }} onClick={sugerirItem} disabled={sugiriendo || descripcion.trim().length < 3 || !a}>{sugiriendo ? "Buscando…" : "Sugerir ítem con IA"}</button>
+          {sugerencia && <p className="sec" role="status" style={{ flexBasis: "100%", margin: 0, fontSize: 13 }}>{sugerencia.texto}</p>}
+          <label className="campo">Ítem<select value={codigo} onChange={(e) => { setSugerencia(null); setCodigo(e.target.value); setPrecio(String(item(e.target.value)?.precio ?? 0)); }}>{items.map((p) => <option key={p.codigo} value={p.codigo}>{p.codigo} · {p.item}</option>)}</select></label>
           <label className="campo">Cantidad<input className="mono" value={cantidad} onChange={(e) => setCantidad(e.target.value.replace(/\D/g, ""))} style={{ width: 90, textAlign: "right" }} /></label>
           <label className="campo">Precio unitario (COP)<input className="mono" value={precio} onChange={(e) => setPrecio(e.target.value.replace(/\D/g, ""))} style={{ width: 120, textAlign: "right" }} /></label>
           <label className="campo">Número<input className="mono" value={numero} onChange={(e) => { setNumero(e.target.value); setCreada(null); }} style={{ width: 110 }} required aria-describedby={yaCargada ? "aviso-repetida" : undefined} /></label>

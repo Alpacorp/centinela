@@ -15,6 +15,7 @@ import { Ayuda } from "@/components/ayuda";
 import { item, nombreProveedor, parametros } from "@/lib/demo/datos";
 import { marcaViaUrgente, venceViaUrgente } from "@/lib/reglas";
 import { porGirar } from "@/lib/demo/resumen";
+import { ResumenIa } from "@/components/resumen-ia";
 
 const cop = (v: number) => new Intl.NumberFormat("es-CO").format(v);
 
@@ -164,6 +165,7 @@ export default function Detalle() {
       <div className="columnas">
         <Panel titulo="Hallazgo" style={{ flex: "3 1 520px" }} nota={<>{v && <span className="marca-urgente">{marcaViaUrgente(f.flujo)}</span>} <Sello palabra={f.flujo.estado} /></>}>
           <p style={{ margin: "0 0 8px", fontSize: 18, fontWeight: 600 }}>{principal ? principal.dato : "Sin alertas: pasó sola a pago."}</p>
+          <ResumenIa estado={f.flujo.estado} puntaje={f.evaluacion.puntaje} explicacion={f.evaluacion.explicacion} alertas={motivos} proveedor={nombreProveedor(f.proveedor)} />
           <dl className="pares">
             <div><dt>Proveedor</dt><dd><Link href={`/proveedores/${f.proveedor}`}>{nombreProveedor(f.proveedor)}</Link> <Sem palabra={prov?.semaforo ?? "—"} /></dd></div>
             {asignacion && <div><dt>Asignación que cobra</dt><dd><Link className="ficha" href={`/asignaciones/${asignacion.id}`}>{asignacion.id}</Link> <Cop v={asignacion.monto} /> · <Sem palabra={asignacion.decisionActual} /></dd></div>}

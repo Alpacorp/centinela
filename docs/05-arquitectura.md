@@ -59,6 +59,15 @@ El reto pide que la IA extraiga los datos de las facturas. El XML ya trae NIT, C
 
 La IA nunca decide ni cambia un puntaje: el motor de reglas es determinista y sus pruebas no dependen de ella. Si Claude no responde, la persona elige el ítem de la lista y el expediente muestra la explicación del motor.
 
+Cómo quedó construido (13 de diciembre de 2026):
+
+- **Un solo archivo llama a Claude:** `lib/ia/servidor.ts`, con el modelo `claude-opus-5-5`, esfuerzo bajo y respaldo del lado del servidor si un filtro rechaza la respuesta. La llave es `ANTHROPIC_API_KEY`, solo en el servidor; sin ella las rutas responden 503 y la demo sigue igual.
+- **Caché y tope:** cada respuesta queda en una caché en memoria y descuenta de un tope de llamadas por instancia (`IA_TOPE_LLAMADAS`, 200 por defecto).
+- **Rutas:** `POST /api/ia/item` (descripción y rubro) y `POST /api/ia/resumen` (estado, puntaje, explicación y alertas). El ítem solo puede ser uno de la lista del rubro; lo que no esté en la lista se descarta.
+- **Sin datos de empresas:** el resumen recibe solo lo que calculó el motor, con el nombre del proveedor tapado, sin NIT ni CUFE. Un resumen que diga «fraude» o «corrupción» se descarta.
+- **A pedido:** el resumen se pide con el botón «Resumir con IA», no en cada visita, para no gastar llamadas.
+- Las pruebas cubren el texto que se le pide a Claude y la validación de lo que responde (`tests/ia.test.ts`); ninguna llama a la API.
+
 ## Modelo de datos
 
 ```mermaid

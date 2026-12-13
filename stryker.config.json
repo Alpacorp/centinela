@@ -8,6 +8,7 @@
     "lib/reglas/**/*.ts",
     "lib/croma/cliente.ts",
     "lib/croma/proveedor.ts",
+    "lib/ia/textos.ts",
     "!lib/reglas/tipos.ts",
     "!lib/reglas/index.ts"
   ],

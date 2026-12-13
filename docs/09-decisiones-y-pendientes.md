@@ -6,6 +6,9 @@ Este archivo registra lo que el equipo ya decidió y por qué, para no volver a 
 
 | Fecha | Decisión | Por qué |
 |---|---|---|
+| 2026-12-13 | La IA (Claude, solo en el servidor) sugiere el ítem de referencia al cargar la factura y resume el hallazgo a pedido; no ve nombres ni NIT | El reto pide IA y ningún archivo la usaba. Se construye lo que el doc 05 ya definía, sin tocar el motor de reglas |
+| 2026-12-13 | El doc 08 deja de decir que la factura se verifica en la DIAN en vivo | En la demo esa respuesta la marca quien carga la factura. Decirlo en el video sería falso |
+| 2026-12-13 | Los precios de referencia siguen saliendo de la hoja, no del SECOP | Los contratos de SECOP traen el valor total y no el precio por unidad; derivarlo sin la cantidad daría referencias falsas. Se dice de frente en el doc 08 |
 | 2026-12-13 | El semáforo del proveedor se evalúa en cada asignación y en la fecha de cada factura | Calculado con lo comprometido al final, una asignación nueva cambiaba hacia atrás decisiones ya tomadas. Es el punto difícil del reto: cómo se recalcula el cupo sin deshacer lo anterior |
 | 2026-12-13 | La factura cobra una asignación; contra una En revisión se factura pero no se paga | El rubro y el municipio salían de lo que escribiera el contratista. Bloquear la carga frenaba la entrega; bloquear el pago mantiene el control previo |
 | 2026-12-13 | Una entrega parcial liberada se paga solo por lo recibido; la diferencia queda como nota crédito pendiente | En la revisión por roles, F35 (210 de 300 kits) se liberó «por lo entregado» y se giraron los 28,5 millones completos. El reto pide cuadrar cada peso con su recibido |
@@ -196,7 +199,9 @@ Hallazgos de la revisión del motor contra el doc 03 que cambian comportamiento 
 - [x] Confirmar la ruta exacta y el costo de la consulta de factura electrónica de la DIAN en el OpenAPI de Croma: `POST /co/dian/electronic-document/v1`, con `cufe` y `document_number`; puede responder 202 y quedar en cola.
 - [ ] Poner `CROMA_API_KEY` en Vercel para que «Verificar un NIT real» funcione en producción. Sin ella, la pantalla lo dice y la demo sigue igual.
 - [ ] Pasar la caché de Croma a la tabla `cache_croma` (hoy es en memoria, por instancia).
-- [ ] Probar la DIAN en vivo con un CUFE que se pueda usar, y conectar la carga de la factura del contratista.
+- [ ] Probar la DIAN en vivo con un CUFE que se pueda usar, y conectar la carga de la factura del contratista. Hasta entonces la respuesta de la DIAN es simulada y el doc 08 lo dice.
+- [ ] Configurar `ANTHROPIC_API_KEY` en Vercel para que la IA funcione en producción.
+- [ ] Precios de referencia desde el SECOP: buscar contratos con cantidad y valor por unidad (por ejemplo, órdenes de la Tienda Virtual) antes de reemplazar los de la hoja.
 - [ ] Reportar a Croma lo de `added_value` en `secop/modifications-search`.
 
 ### Del tablero (frames 10 a 14 del Miro, 12 dic)
