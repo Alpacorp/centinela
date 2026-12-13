@@ -35,6 +35,10 @@ export interface Parametros {
   w_no_existe_dian: number;
   /** Tope del puntaje total (100). */
   puntaje_maximo: number;
+  /** Cuántas alertas del proveedor lo ponen en rojo (2); una sola es amarillo. */
+  alertas_rojo_proveedor: number;
+  /** Cuántas facturas justo debajo del monto de aprobación, en la ventana, forman una compra partida (2). */
+  partida_min_facturas: number;
 }
 
 export interface Movimiento {

@@ -115,6 +115,10 @@ describe("tabla de parámetros", () => {
   });
   it("el corte del rojo no puede pasar del tope del puntaje", () => {
     expect(() => validarParametros({ ...v, puntaje_rojo: 101 })).toThrow("puntaje_rojo no puede pasar de puntaje_maximo");
+    expect(() => validarParametros({ ...v, alertas_rojo_proveedor: 0 })).toThrow("alertas_rojo_proveedor debe ser 1 o más");
+    expect(validarParametros({ ...v, alertas_rojo_proveedor: 1 }).alertas_rojo_proveedor).toBe(1);
+    expect(() => validarParametros({ ...v, partida_min_facturas: 1 })).toThrow("partida_min_facturas debe ser 2 o más");
+    expect(validarParametros({ ...v, partida_min_facturas: 2 }).partida_min_facturas).toBe(2);
     expect(validarParametros({ ...v, puntaje_rojo: 100 }).puntaje_rojo).toBe(100);
   });
 });
@@ -297,12 +301,17 @@ describe("proveedor", () => {
     expect(alertasProveedor(p, 40_000_001, mitad).tamanoAtipico).toBe(true);
   });
   it("semáforo: una alerta es amarillo; dos, una sanción o un conflicto de interés, rojo", () => {
-    expect(semaforoProveedor(SIN_ALERTAS)).toBe("Verde");
-    expect(semaforoProveedor({ ...SIN_ALERTAS, sinRenovar: true })).toBe("Amarillo");
-    expect(semaforoProveedor({ ...SIN_ALERTAS, sinRenovar: true, sinTrayectoria: true })).toBe("Rojo");
-    expect(semaforoProveedor({ ...SIN_ALERTAS, sancionado: true })).toBe("Rojo");
-    expect(semaforoProveedor({ ...SIN_ALERTAS, conflictoInteres: true })).toBe("Rojo");
-    expect(semaforoProveedor({ ...SIN_ALERTAS, recienCreado: true, tamanoAtipico: true, sinRutOBeneficiarios: true })).toBe("Rojo");
+    expect(semaforoProveedor(SIN_ALERTAS, par)).toBe("Verde");
+    expect(semaforoProveedor({ ...SIN_ALERTAS, sinRenovar: true }, par)).toBe("Amarillo");
+    expect(semaforoProveedor({ ...SIN_ALERTAS, sinRenovar: true, sinTrayectoria: true }, par)).toBe("Rojo");
+    expect(semaforoProveedor({ ...SIN_ALERTAS, sancionado: true }, par)).toBe("Rojo");
+    expect(semaforoProveedor({ ...SIN_ALERTAS, conflictoInteres: true }, par)).toBe("Rojo");
+    expect(semaforoProveedor({ ...SIN_ALERTAS, recienCreado: true, tamanoAtipico: true, sinRutOBeneficiarios: true }, par)).toBe("Rojo");
+    // El umbral sale de parametros: con 3, dos alertas son amarillo y tres, rojo.
+    const tres = { ...par, alertas_rojo_proveedor: 3 };
+    expect(semaforoProveedor({ ...SIN_ALERTAS, sinRenovar: true, sinTrayectoria: true }, tres)).toBe("Amarillo");
+    expect(semaforoProveedor({ ...SIN_ALERTAS, sinRenovar: true, sinTrayectoria: true, recienCreado: true }, tres)).toBe("Rojo");
+    expect(semaforoProveedor({ ...SIN_ALERTAS, sancionado: true }, tres)).toBe("Rojo");
     expect(evaluarProveedor(prov({ ultimoAnoRenovado: 2025, contratosPrevios: 0 }), 0, par)).toMatchObject({ numeroAlertas: 2, semaforo: "Rojo" });
   });
   it("cada alerta tiene nombre para la pantalla", () => {
@@ -493,6 +502,11 @@ describe("factura: cada alerta en su borde", () => {
     expect(partida(justo(16_000_000), [p16({ fecha: "2026-09-04" })])).toBe(false);
     expect(partida(justo(16_000_000), [p16({ fecha: "2026-09-20" })])).toBe(true);
     expect(partida(justo(16_000_000), [p16({ fecha: "2026-09-21" })])).toBe(false);
+    // El número de facturas sale de parametros: con 3, dos no bastan y tres sí.
+    const tres = { ...par, partida_min_facturas: 3 };
+    const partida3 = (f: FacturaEntrada, previas: FacturaPrevia[]) => evaluarFactura(f, ctxF({ previas }), tres).alertas.compraPartida;
+    expect(partida3(justo(16_000_000), [p16()])).toBe(false);
+    expect(partida3(justo(16_000_000), [p16(), p16({ id: "P2", fecha: "2026-09-10" })])).toBe(true);
     expect(partida(justo(16_000_000), [p16({ proveedor: "PB" })])).toBe(false);
     expect(partida(justo(16_000_000), [p16({ rubro: "S" })])).toBe(false);
     const e = evaluarFactura(justo(16_000_000), ctxF({ previas: [p16()] }), par);

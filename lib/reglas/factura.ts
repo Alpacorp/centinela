@@ -79,7 +79,7 @@ export function evaluarFactura(f: FacturaEntrada, ctx: ContextoFactura, par: Par
   const justoDebajo = (v: number) => v * BP >= par.monto_aprobacion * par.partida_justo_bp && v < par.monto_aprobacion;
   const enVentana = [...previas, { ...f, valor }].filter((p) =>
     p.proveedor === f.proveedor && p.rubro === f.rubro && dentro(p.fecha, par.partida_ventana_dias) && justoDebajo(p.valor));
-  const compraPartida = justoDebajo(valor) && enVentana.length >= 2 && enVentana.reduce((s, p) => s + p.valor, 0) > par.monto_aprobacion;
+  const compraPartida = justoDebajo(valor) && enVentana.length >= par.partida_min_facturas && enVentana.reduce((s, p) => s + p.valor, 0) > par.monto_aprobacion;
 
   const duplicadaEntreActores = previas.some((p) =>
     p.item === f.item && p.municipio === f.municipio && p.entidad !== f.entidad && dentro(p.fecha, par.duplicada_ventana_dias));

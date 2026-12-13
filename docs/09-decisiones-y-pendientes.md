@@ -190,7 +190,7 @@ Hallazgos de la revisión del motor contra el doc 03 que cambian comportamiento 
 - [x] **La factura no está ligada a una asignación.** Resuelto el 13 de diciembre: la factura lleva su asignación, de ella salen rubro y municipio, y no se paga mientras la asignación esté En revisión (doc 03, §4). El doc 03 dice que el contratista elige la asignación y que el rubro y el municipio salen de ella; hoy se aceptan un rubro y un municipio cualesquiera.
 - [x] **Los cambios de porcentaje no se validan.** Resuelto el 13 de diciembre: `revisarCambio` los valida y existe la revisión posterior (doc 03, §1). **Sigue pendiente** la doble firma para cambiar parámetros: la pantalla de parámetros no existe.
 - [ ] **Avisos [nueva]** «Datos compartidos» y «Cuenta cambiada», y el paso a otra persona a las 48 horas: están en el doc 03 y no en el código. O se construyen, o se marcan fuera del MVP. «Sin datos financieros» ya sale en la verificación en vivo.
-- [ ] **Umbrales que siguen en el código:** «2 o más alertas → rojo» del proveedor y «2 o más facturas» de la compra partida. Pasarlos a `parametros`.
+- [x] **Umbrales que seguían en el código** (13 de diciembre de 2026): «2 o más alertas → rojo» del proveedor y «2 o más facturas» de la compra partida ya salen de `parametros` (`alertas_rojo_proveedor` y `partida_min_facturas`, los dos en 2).
 - [ ] El municipio se busca por nombre y no por código DIVIPOLA (hay homónimos).
 
 ### Del producto
@@ -203,7 +203,7 @@ Hallazgos de la revisión del motor contra el doc 03 que cambian comportamiento 
 - [ ] Poner `CROMA_API_KEY` en Vercel para que «Verificar un NIT real» funcione en producción. Sin ella, la pantalla lo dice y la demo sigue igual.
 - [ ] Pasar la caché de Croma a la tabla `cache_croma` (hoy es en memoria, por instancia).
 - [ ] Probar la DIAN en vivo con un CUFE que se pueda usar, y conectar la carga de la factura del contratista. Hasta entonces la respuesta de la DIAN es simulada y el doc 08 lo dice.
-- [ ] Configurar `ANTHROPIC_API_KEY` en Vercel para que la IA funcione en producción.
+- [x] Configurar `ANTHROPIC_API_KEY` en Vercel para que la IA funcione en producción (13 de diciembre de 2026; probada con una sugerencia de ítem y un resumen).
 - [ ] Precios de referencia desde el SECOP: buscar contratos con cantidad y valor por unidad (por ejemplo, órdenes de la Tienda Virtual) antes de reemplazar los de la hoja.
 - [ ] Reportar a Croma lo de `added_value` en `secop/modifications-search`.
 

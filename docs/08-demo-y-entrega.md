@@ -57,9 +57,12 @@ El evento admite hasta 2 minutos y el reto sugiere de 1 a 1,5. El guion dura 90 
 | 0:00 a 0:12 | Cifras en pantalla: COP 289.000 millones y 77 % | «Desde el sismo hay 289.000 millones contratados visibles en SECOP. El 77 % del valor en SECOP II fue por urgencia manifiesta. Los controles llegan cuando la plata ya se giró.» |
 | 0:12 a 0:30 | Proveedor en rojo | «Antes de asignar, Centinela revisa al proveedor en registros oficiales. Este se creó 13 días antes del sismo y nunca le ha vendido al Estado.» |
 | 0:30 a 0:50 | Bloqueo, entrada y salida de presupuesto | «Cada rubro tiene un tope. Si entra plata, los topes se recalculan. Si sale, no se deshace nada: el rubro queda sobrecomprometido y frena lo nuevo.» |
-| 0:50 a 1:08 | Facturas retenidas y la IA | «Cada factura se compara con lo asignado, con lo recibido y con un precio de referencia que la IA ayuda a encontrar. Una repetida y una colchoneta cobrada a 144.500 pesos, con una referencia de 85.000, se retienen antes del pago.» |
-| 1:08 a 1:20 | Bandeja de control interno y cuadre | «Lo verde se paga solo; control interno solo ve lo que necesita su criterio. Y en una pantalla: cuánto hay, cuánto se comprometió y cuánto se puede pagar.» |
-| 1:20 a 1:30 | Cierre | «Centinela llega antes que la Contraloría: frena el pago en vez de investigarlo un año después.» |
+| 0:50 a 1:04 | Facturas retenidas y la IA | «Cada factura se compara con lo asignado y con un precio de referencia del ítem, que la IA ayuda a elegir. Una repetida y una colchoneta cobrada a 144.500 pesos, con una referencia de 85.000, se retienen antes del pago.» |
+| 1:04 a 1:16 | Entrega en terreno (F35) y pago parcial | «El revisor cuenta lo que llegó sin ver lo facturado y firma el acta. De 300 kits llegaron 210: se giran 19,9 millones y los 8,5 restantes quedan como nota crédito.» |
+| 1:16 a 1:24 | Cuadre y gasto con sus cuatro soportes | «En una pantalla: cuánto hay, cuánto se comprometió y qué parte del gasto tiene proveedor validado, rubro aprobado, factura y recibido: hoy, el 79 %.» |
+| 1:24 a 1:30 | Cierre | «Centinela llega antes que la Contraloría: frena el pago en vez de investigarlo un año después.» |
+
+El guion recorre el ciclo que pide el jurado: proveedor validado, rubro con tope, asignación, factura, recibido y la alerta (13 de diciembre de 2026). El 79 % es el de la demo recién reiniciada; si graban después de tocar la corrida, lean la cifra en «Control del gasto».
 
 Revisen las cifras con [01-contexto.md](01-contexto.md) antes de grabar. Si citan el pagado, digan «menos del 10 %».
 

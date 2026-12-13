@@ -28,7 +28,9 @@
   "w_sobreprecio_max": 50,
   "w_sobreprecio_por_punto_milesimas": 500,
   "w_no_existe_dian": 100,
-  "puntaje_maximo": 100
+  "puntaje_maximo": 100,
+  "alertas_rojo_proveedor": 2,
+  "partida_min_facturas": 2
  },
  "etiquetas": {
   "fecha_emergencia": "Fecha de la emergencia",
@@ -59,6 +61,8 @@
   "w_sobreprecio_max": "Puntos: sobreprecio, máximo (doc 03)",
   "w_sobreprecio_por_punto_milesimas": "Puntos: sobreprecio por punto porcentual, en milésimas (doc 03: medio punto)",
   "w_no_existe_dian": "Puntos: no existe en la DIAN [nueva] (doc 03)",
-  "puntaje_maximo": "Tope del puntaje (doc 03)"
+  "puntaje_maximo": "Tope del puntaje (doc 03)",
+  "alertas_rojo_proveedor": "Alertas del proveedor para semáforo rojo (desde)",
+  "partida_min_facturas": "Compra partida: facturas justo debajo en la ventana (desde)"
  }
 }

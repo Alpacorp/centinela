@@ -43,10 +43,10 @@ export function alertasProveedor(p: Proveedor, comprometido: number, par: Parame
   };
 }
 
-export function semaforoProveedor(a: AlertasProveedor): Semaforo {
+export function semaforoProveedor(a: AlertasProveedor, par: Pick<Parametros, "alertas_rojo_proveedor">): Semaforo {
   const n = Object.values(a).filter(Boolean).length;
-  if (a.sancionado || a.conflictoInteres || n >= 2) return "Rojo";
-  return n === 1 ? "Amarillo" : "Verde";
+  if (a.sancionado || a.conflictoInteres || n >= par.alertas_rojo_proveedor) return "Rojo";
+  return n >= 1 ? "Amarillo" : "Verde";
 }
 
 export function evaluarProveedor(p: Proveedor, comprometido: number, par: Parametros) {
@@ -56,7 +56,7 @@ export function evaluarProveedor(p: Proveedor, comprometido: number, par: Parame
     comprometido,
     alertas,
     numeroAlertas: Object.values(alertas).filter(Boolean).length,
-    semaforo: semaforoProveedor(alertas),
+    semaforo: semaforoProveedor(alertas, par),
   };
 }
 

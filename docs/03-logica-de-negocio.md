@@ -130,7 +130,7 @@ Semáforo del proveedor:
 
 | Semáforo | Condición |
 |---|---|
-| Rojo | Sancionado, o conflicto de interés, o 2 o más alertas |
+| Rojo | Sancionado, o conflicto de interés, o 2 o más alertas (`alertas_rojo_proveedor`) |
 | Amarillo | 1 alerta |
 | Verde | Ninguna alerta |
 
@@ -198,7 +198,7 @@ Cada factura entra con: fecha, proveedor (NIT), número, rubro, ítem, cantidad,
 | Proveedor en rojo | El semáforo del proveedor es rojo |
 | Supera lo asignado | Lo ya «para pago» de ese proveedor en ese rubro, más esta factura, supera lo comprometido con él en ese rubro (asignaciones aprobadas o en revisión). Las facturas retenidas o en revisión no cuentan: si se rechazan, no deben gastar cupo |
 | Sin constancia | No hay recibido confirmado. En la aplicación, el recibido es el evento 032 de la DIAN o la confirmación de entrega en terreno. Desde el 13 de diciembre de 2026 esa confirmación es un acta con tres firmas (revisor, representante del proveedor y quien recibe): sin el nombre de las dos personas que firman en pantalla, la entrega no se registra |
-| Compra partida | La factura vale desde el 80 % del monto de aprobación y menos que el monto (de 16 a menos de 20 millones). Además, desde 15 días antes de su fecha hasta esta factura hay 2 o más facturas así del mismo proveedor y rubro, contando esta y en cualquier estado, y juntas superan el monto |
+| Compra partida | La factura vale desde el 80 % del monto de aprobación y menos que el monto (de 16 a menos de 20 millones). Además, desde 15 días antes de su fecha hasta esta factura hay 2 o más facturas así (`partida_min_facturas`) del mismo proveedor y rubro, contando esta y en cualquier estado, y juntas superan el monto |
 | Actividad no corresponde | La actividad CIIU del proveedor no está en la lista del ítem facturado (Precios de referencia). Ejemplo: una constructora (4111) que vende mercados |
 | Entrega parcial | Hay recibido, pero la cantidad recibida en terreno es menor que la facturada. Es la conciliación entre orden, entrega y factura |
 | Compra duplicada entre actores | Entre las facturas cargadas antes, desde 30 días antes de su fecha, otra entidad ya compró el mismo ítem (mismo código) para el mismo municipio de entrega, en cualquier estado. Responde a «quién hace qué y dónde» |

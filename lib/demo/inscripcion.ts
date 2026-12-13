@@ -75,7 +75,7 @@ export function evaluarInscripcion(c: ConsultaNit) {
   const reglas = (Object.keys(alertas) as (keyof AlertasProveedor)[]).map((a) => ({
     clave: a, regla: NOMBRES_ALERTA_PROVEEDOR[a], dato: dato[a], fuente: FUENTE[a], revisar: alertas[a],
   }));
-  return { reglas, semaforo: semaforoProveedor(alertas), limite: limiteProveedor(p, parametros), tarde: p.inscripcion, cumpleRequisito: c.enSecop };
+  return { reglas, semaforo: semaforoProveedor(alertas, parametros), limite: limiteProveedor(p, parametros), tarde: p.inscripcion, cumpleRequisito: c.enSecop };
 }
 
 /** El estado de una inscripción, con palabra. */
