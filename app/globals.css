@@ -203,3 +203,19 @@ h2 { font-size: 12px; font-weight: 600; margin: 0 0 8px; text-transform: upperca
   .linea-contable dd { font-size: 16px; grid-row: 1; grid-column: 2; }
   .linea-contable .nota { grid-column: 1 / -1; }
 }
+
+/* Portada: cabezote de periódico e índice de entradas por rol */
+.cabezote { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 24px; flex-wrap: wrap; border-bottom: 3px double var(--tinta); padding-bottom: 10px; }
+.entrada { display: grid; grid-template-columns: 28px minmax(210px, auto) 1fr 14px; gap: 12px; align-items: baseline; width: 100%; padding: 11px 0; border: 0; border-bottom: 1px solid var(--linea); background: none; font: inherit; color: var(--tinta); text-align: left; cursor: pointer; }
+.entrada strong { color: var(--acento); }
+.entrada:hover { background: rgba(28, 27, 25, 0.04); }
+.entrada:hover strong { text-decoration: underline; text-underline-offset: 2px; }
+.entrada:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+@media (max-width: 760px) {
+  .entrada { grid-template-columns: 24px 1fr 14px; }
+  .entrada .sec:not(.mono) { grid-column: 2; grid-row: 2; }
+}
+@media (max-width: 760px) {
+  /* Dentro de la tabla desplazable, las celdas no se parten en renglones altos */
+  .tabla th, .tabla td { white-space: nowrap; }
+}

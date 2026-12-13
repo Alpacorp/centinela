@@ -47,7 +47,8 @@ Los roles y el flujo de las pantallas siguen el lienzo de Jean Pierre, [«Centin
 ### Portada de la demo
 
 - Una línea sobre qué es Centinela.
-- Botones de entrada por rol: «Entrar como coordinadora», «como contratista», «como revisor», «como control interno», «como pagos» y «Ver tablero público». Un clic y el jurado está adentro, sin contraseña.
+- El caso del día como titular: la factura repetida que el motor retuvo («COP 34.000.000 que no se pagaron dos veces»), con los dos renglones del libro y un enlace que abre su expediente como control interno. Si ya no hay una repetida retenida, el titular es el total retenido.
+- Entradas por rol, como índice numerado: «Entrar como coordinadora», «como contratista», «como revisor», «como control interno», «como pagos» y «Ver tablero público». Un clic y el jurado está adentro, sin contraseña.
 - «Cómo probarlo en dos minutos», en 4 pasos.
 - «Reiniciar la demo».
 
