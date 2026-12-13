@@ -101,6 +101,17 @@ Rubros de la demo:
 
 Se hace una vez, al registrar al proveedor, y se puede refrescar. Los datos salen de Croma (ver [04-datos-y-croma.md](04-datos-y-croma.md)).
 
+### Inscripción con el NIT (13 de diciembre de 2026)
+
+El contratista se inscribe con su NIT y un correo. No sube papeles: Centinela consulta las fuentes y decide.
+
+- **Requisito: estar en el SECOP.** Solo se inscribe una empresa que ya tiene perfil de proveedor en el SECOP. Si no lo tiene, no se inscribe: primero se registra en el SECOP y vuelve con el mismo NIT. Si el SECOP no responde, el requisito no se da por cumplido y se pide volver a consultar.
+- El NIT debe aparecer en el RUES (de ahí sale la razón social) y no puede estar inscrito ya.
+- Cumplido el requisito, la empresa queda inscrita con el semáforo y el límite que dan las reglas de esta sección. Las alertas no impiden inscribirse: hacen que cada asignación pase por una persona, como con cualquier proveedor en amarillo o rojo.
+- **Lo que una fuente no respondió cuenta como alerta**, nunca como «bien», y se anota como «sin dato». El RUT y los beneficiarios finales (DIAN) y la sede en la zona afectada aún no se consultan en línea: quedan pendientes, así que una empresa real no sale en verde ni recibe el factor local hasta que alguien los verifique.
+- La fecha de inscripción es la del día. Quien se inscribe más de `tarde_dias` después de la emergencia recibe el límite reducido por `factor_tarde_bp`.
+- La inscripción queda en la bitácora (objeto `proveedor`, acción `inscribir`), con el NIT y de dónde salieron los datos.
+
 | Alerta | Regla | Fuente |
 |---|---|---|
 | Recién creado | Fecha de la emergencia − fecha de matrícula < 180 días. Incluye a las matriculadas después | RUES |

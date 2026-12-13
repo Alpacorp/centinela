@@ -25,7 +25,7 @@ function NuevaAsignacion() {
   const m = Math.max(0, Math.round(Number(monto.replace(/\D/g, "")) || 0));
   const propuesta = proponerFuente(m, fecha, datos.movimientos, datos.reservas);
   const fuente = fuenteElegida || propuesta || "M01";
-  const prov = semilla.proveedores.find((p) => p.id === proveedor)!;
+  const prov = datos.padron.find((p) => p.id === proveedor)!;
   const semaforo = datos.proveedores.find((p) => p.id === proveedor)!.semaforo;
   const revision = useMemo(() => revisarAsignacion(
     { id: "nueva", fecha, rubro, proveedor, monto: m, municipio, fuente },
@@ -49,7 +49,7 @@ function NuevaAsignacion() {
         <div className="campo"><span className="campo-rotulo"><label htmlFor="as-rubro">Rubro</label><Ayuda de="Rubro" termino="rubro" /></span>
           <select id="as-rubro" value={rubro} onChange={(e) => setRubro(e.target.value)}>{semilla.rubros.map((r) => <option key={r.nombre}>{r.nombre}</option>)}</select></div>
         <div className="campo"><span className="campo-rotulo"><label htmlFor="as-proveedor">Proveedor</label><Ayuda de="Proveedor" termino="proveedor" /></span>
-          <select id="as-proveedor" value={proveedor} onChange={(e) => setProveedor(e.target.value)}>{semilla.proveedores.map((p) => <option key={p.id} value={p.id}>{p.id} · {p.nombre}</option>)}</select></div>
+          <select id="as-proveedor" value={proveedor} onChange={(e) => setProveedor(e.target.value)}>{datos.padron.map((p) => <option key={p.id} value={p.id}>{p.id} · {p.nombre}</option>)}</select></div>
         <div className="campo"><span className="campo-rotulo"><label htmlFor="as-monto">Monto (COP)</label><Ayuda de="Monto" termino="monto" /></span>
           <input id="as-monto" className="mono" inputMode="numeric" value={m.toLocaleString("es-CO")} onChange={(e) => setMonto(e.target.value)} style={{ width: 150, textAlign: "right" }} /></div>
         <div className="campo"><span className="campo-rotulo"><label htmlFor="as-municipio">Municipio</label><Ayuda de="Municipio" termino="municipio" /></span>

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Armazon, BarrasRubro, Cop, EtqRubro, Filtros, LineaContable, Migas, Panel, Sem, Titular, pct, useBusqueda } from "@/components/ui";
 import { TablaDatos } from "@/components/tabla";
 import { useDemo } from "@/lib/demo/estado";
-import { nombreProveedor, semilla } from "@/lib/demo/datos";
+import { nombreProveedor } from "@/lib/demo/datos";
 import { barrasRubro, cifras, entregado, esPagada } from "@/lib/demo/resumen";
 
 interface Contrato {
@@ -40,7 +40,7 @@ export default function Publico() {
     const p = datos.proveedores.find((x) => x.id === r.proveedor);
     const fs = datos.facturas.filter((f) => f.proveedor === r.proveedor && f.rubro === r.rubro && f.flujo.estado !== "Rechazada");
     mapa.set(clave, {
-      clave, proveedor: nombreProveedor(r.proveedor), nit: semilla.proveedores.find((x) => x.id === r.proveedor)?.nit ?? "", rubro: r.rubro,
+      clave, proveedor: nombreProveedor(r.proveedor), nit: datos.padron.find((x) => x.id === r.proveedor)?.nit ?? "", rubro: r.rubro,
       asignado: r.monto, facturado: fs.reduce((s, f) => s + f.evaluacion.valor, 0), entregado: fs.reduce((s, f) => s + entregado(f), 0),
       pagado: fs.filter(esPagada).reduce((s, f) => s + f.evaluacion.valor, 0), semaforo: p?.semaforo ?? "—",
     });

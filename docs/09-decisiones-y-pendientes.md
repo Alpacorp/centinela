@@ -59,6 +59,10 @@ Este archivo registra lo que el equipo ya decidió y por qué, para no volver a 
 | 2026-12-13 | La portada muestra los logos del evento y, sin logo, las fuentes del Estado | Los logos del hackathon (tomados de su sitio y del de la universidad) dan contexto al jurado. Las fuentes van con su nombre para no sugerir que avalan la herramienta. El del PNUD va como texto: su sitio no dejó descargarlo |
 | 2026-12-12 | Montserrat reemplaza a Archivo para el texto; Spline Sans Mono sigue para cifras y códigos | Se probó en todas las vistas: se ve más amable y se lee bien en tablas. Los titulares bajaron de tamaño porque es más ancha |
 | 2026-12-12 | Letra más liviana: titulares en 650 y negrita del cuerpo en 600 | La letra negra y muy condensada se veía pesada en pantallas de trabajo |
+| 2026-12-13 | Para inscribirse, el proveedor ya debe estar registrado en el SECOP | Lo pidió Alejandro. Quien va a recibir dinero público debe existir primero en el sistema de compras públicas |
+| 2026-12-13 | Inscripción de proveedores desde el NIT, en manos del contratista | El doc 03 §7 ya lo decía; faltaba la pantalla. Lo que una fuente no responde cuenta como alerta |
+| 2026-12-13 | La emergencia abre el menú: simulación del sismo y mapa, con un distintivo que late | El reto habla del sismo del 10 de agosto: debe verse de primeras en qué emergencia se está |
+| 2026-12-13 | Mapa de la emergencia, para todos los roles (antes estaba fuera del MVP) | Lo pidió Alejandro. Muestra la muestra simulada del Reporte 054 y el gasto por municipio |
 | 2026-12-12 | Gobierno en tres papeles: entidad que usa, operador neutral que firma y código abierto | Nadie tiene todo el poder. Resiste los cambios de gobierno |
 | 2026-12-11 | Nombre: Centinela (antes Lupa Previa) | Lo propuso Carlos. Se integraron su compra partida y su puntaje de 0 a 100 |
 | 2026-12-11 | La constancia de recibido es el evento 032 de la DIAN | Es el evento oficial «recibo del bien o prestación del servicio» (Resolución DIAN 227 de 2025) |
@@ -202,6 +206,11 @@ Lo que hay que cambiar en el lienzo para que cuadre con estos documentos. Revisa
 - [ ] **Fotos en la entrega.** El lienzo pide mínimo dos fotos antes de firmar. La demo no tiene cámara: lo dice en pantalla y deja confirmar sin foto.
 - [ ] **Acta parcial.** Si llega menos, hoy se pide observación y la factura pasa a revisión. El lienzo además pide motivo (faltan unidades, dañados, otro) y fotos de la novedad.
 - [ ] **Migración de Supabase** `20261213000000_decisiones_presupuesto.sql`: aplicarla antes de conectar la base, o los eventos de movimientos y repartos no se guardan.
+- [ ] **Inscripción: el servidor debe repetir la consulta.** En la demo, los datos con que se valida la empresa los arma el navegador. Antes de usarse de verdad, el servidor debe consultar RUES y SECOP por su cuenta al guardar.
+- [ ] **Inscripción: DIAN, SIGEP y zona afectada.** Todavía no se consultan en línea. Una empresa real queda en amarillo y sin factor local hasta que alguien los verifique. Definir quién y cómo.
+- [ ] **¿Basta el perfil de proveedor en el SECOP?** Hoy el requisito se cumple si el NIT tiene perfil en el SECOP. Confirmar con el equipo si además debe tener contratos o estar en SECOP II.
+- [ ] **Mapa: epicentro y coordenadas.** El epicentro es ilustrativo y la muestra del Reporte 054 es simulada. Si se consigue el reporte real, reemplazar `lib/demo/geo.ts` y la pestaña de municipios.
+- [ ] **Stryker** no se volvió a correr tras la tanda del 13 (el motor solo cambió en un tipo).
 - [ ] **Quién revisa los cambios de porcentaje.** El doc 03 dice el operador; en la demo lo hace control interno porque no hay usuario del operador.
 
 ### Antes del pitch

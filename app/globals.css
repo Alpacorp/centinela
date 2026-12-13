@@ -82,6 +82,33 @@ h2 { font-size: 15px; font-weight: 600; margin: 0 0 10px; line-height: 1.3; }
 .tope-lema { font-size: 11px; color: #B4BBC8; }
 .tope-caso { font-size: 12px; font-weight: 600; color: #E6E9EF; border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
 .tope-der { margin-left: auto; display: flex; align-items: center; justify-content: flex-end; gap: 16px; min-width: 0; flex: 1 1 0; }
+/* Emergencia activa: distintivo con un punto que late. Es la segunda animación que se sale de los 150 ms
+   (la otra es el indicador de carga de la simulación) y se apaga con el movimiento reducido. */
+.emergencia { display: inline-flex; align-items: center; gap: 8px; min-height: 28px; padding: 2px 12px 2px 10px; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 999px; font-size: 12px; color: #E6E9EF; white-space: nowrap; }
+.emergencia:hover { text-decoration: none; border-color: #fff; background: #12305A; }
+.emergencia-rotulo { font: 600 11px/1 var(--font-cifras), monospace; letter-spacing: 0.06em; text-transform: uppercase; color: var(--senal); }
+.emergencia-nombre { font-weight: 600; color: #fff; }
+.emergencia-dia { color: #C9D3E3; }
+.emergencia-clara { align-self: flex-start; margin-bottom: 12px; border-color: var(--rojo-linea, #F3B4BC); background: var(--rojo-fondo); color: var(--tinta); }
+.emergencia-clara:hover { background: #FFD3D8; border-color: var(--rojo); }
+.emergencia-clara .emergencia-rotulo { color: var(--rojo); }
+.emergencia-clara .emergencia-nombre { color: var(--tinta); }
+.emergencia-clara .emergencia-dia { color: var(--secundario); }
+.pulso { position: relative; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--rojo); }
+.tope .pulso { background: #FF6B7A; }
+.pulso::after { content: ""; position: absolute; inset: -1px; border-radius: 50%; border: 2px solid currentColor; color: inherit; opacity: 0; animation: pulso 1.8s ease-out infinite; }
+.tope .pulso::after { color: #FF6B7A; }
+.emergencia-clara .pulso::after, .lateral .pulso::after { color: var(--rojo); }
+@keyframes pulso { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(2.6); opacity: 0; } }
+.lateral-emergencia { padding-bottom: 6px; border-bottom: 1px solid var(--linea-suave); }
+.lateral-grupo { display: flex; align-items: center; gap: 8px; padding: 2px 12px 6px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--rojo); }
+.app[data-plegado] .lateral-grupo { justify-content: center; padding: 6px 0; }
+.app[data-plegado] .lateral-grupo { font-size: 0; }
+.requisito { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border: 1px solid var(--acento-linea); border-left: 4px solid var(--acento); border-radius: var(--r); background: var(--acento-fondo); color: var(--tinta); }
+.requisito .icono { flex: none; margin-top: 2px; color: var(--acento-oscuro); }
+.inscripcion-ejemplos .lista-fichas, .inscripcion-ejemplos li { min-width: 0; max-width: 100%; }
+.inscripcion-ejemplos .btn { max-width: 100%; height: auto; min-height: 32px; padding-top: 5px; padding-bottom: 5px; white-space: normal; text-align: left; }
+.inscripcion-ejemplos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 12.5px; }
 .tope-dato { font-size: 12px; color: #B4BBC8; white-space: nowrap; }
 .tope-dato .mono { color: #E6E9EF; }
 .usuario { display: flex; align-items: center; gap: 9px; min-width: 0; padding-left: 16px; border-left: 1px solid rgba(255, 255, 255, 0.18); }
@@ -196,7 +223,7 @@ h2 { font-size: 15px; font-weight: 600; margin: 0 0 10px; line-height: 1.3; }
 .tabla tbody tr:has(.sem-rojo) > td:first-child { box-shadow: inset 3px 0 0 var(--rojo); }
 .celda-sub { font-size: 12.5px; margin-top: 1px; }
 .tabla-caja { background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r); box-shadow: var(--sombra); overflow: hidden; }
-.tabla-desliza { overflow-x: auto; }
+.tabla-desliza { overflow-x: auto; position: relative; }
 /* Tabla de muchas columnas de cifras (presupuesto): menos aire y encabezados que pueden partirse, para que quepa sin deslizar. */
 .tabla-compacta th, .tabla-compacta td { padding: 10px 7px; }
 .tabla-compacta th:first-child, .tabla-compacta td:first-child { padding-left: 16px; }
@@ -680,6 +707,13 @@ a.aliado:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; 
   .app[data-plegado] .lateral-item { padding: 0 12px; }
   .lateral-item[aria-current="page"] { box-shadow: inset 0 -3px 0 var(--acento); }
   .tope-caso, .tope-dato { display: none; }
+  .emergencia-rotulo, .emergencia-dia { display: none; }
+  .tope .emergencia { padding: 2px 10px 2px 8px; }
+  .tope .emergencia-nombre { max-width: 22vw; overflow: hidden; text-overflow: ellipsis; }
+  .emergencia-clara .emergencia-rotulo, .emergencia-clara .emergencia-dia { display: inline; }
+  .emergencia-clara { max-width: 100%; flex-wrap: wrap; row-gap: 2px; padding-top: 5px; padding-bottom: 5px; }
+  .lateral-emergencia { border-bottom: 0; border-right: 1px solid var(--linea-suave); }
+  .lateral-grupo { padding: 0 6px 0 4px; white-space: nowrap; }
   .portada-rejilla { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .recorrido-peso { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .etapa:nth-child(3)::after { display: none; }

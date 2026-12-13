@@ -11,7 +11,15 @@ export const semilla = semillaJson as unknown as Semilla;
 
 /** Razón social ficticia. Los NIT ficticios empiezan por 999. */
 export function nombreProveedor(id: string): string {
-  return semilla.proveedores.find((p) => p.id === id)?.nombre ?? id;
+  return semilla.proveedores.find((p) => p.id === id)?.nombre ?? inscritos.get(id) ?? id;
+}
+
+// Razón social de los proveedores inscritos en la corrida que está en pantalla (no están en la semilla).
+const inscritos = new Map<string, string>();
+/** La pantalla avisa aquí qué proveedores se inscribieron en la corrida, para poder nombrarlos. */
+export function recordarInscritos(lista: { id: string; nombre?: string }[]) {
+  inscritos.clear();
+  for (const p of lista) if (p.nombre) inscritos.set(p.id, p.nombre);
 }
 
 export function item(codigo: string) {

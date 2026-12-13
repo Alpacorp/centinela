@@ -5,7 +5,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import type { Rol } from "@/lib/reglas";
 import { INICIO_ROL, NOMBRE_ROL, USUARIOS, useDemo } from "@/lib/demo/estado";
-import { CORTE_DEMO } from "@/lib/demo/datos";
+import { CORTE_DEMO, HOY_DEMO, parametros } from "@/lib/demo/datos";
+import { diasEntre } from "@/lib/reglas/numeros";
 import { cuantosPendientes } from "@/lib/demo/resumen";
 import { Icono, Logo } from "./iconos";
 
@@ -19,7 +20,27 @@ const GOBIERNO = (pendientes: string): Enlace[] => [
   { href: "/asignaciones", texto: "Asignaciones", icono: "asignaciones" },
   { href: "/facturas", texto: "Facturas", icono: "facturas" },
   { href: "/proveedores", texto: "Proveedores", icono: "proveedores" },
+  { href: "/inscripcion", texto: "Inscripciones", icono: "inscripcion" },
 ];
+
+/** La emergencia que se está atendiendo. Va de primeras en el menú, con su simulación y su mapa. */
+export const EMERGENCIA = { nombre: "Sismo del Eje Cafetero", fecha: parametros.fecha_emergencia, dia: diasEntre(HOY_DEMO, parametros.fecha_emergencia) };
+const DE_LA_EMERGENCIA: Enlace[] = [
+  { href: "/simulacion", texto: "Simulación del sismo", icono: "simulacion" },
+  { href: "/mapa", texto: "Mapa de la emergencia", icono: "mapa" },
+];
+
+/** Distintivo de la emergencia activa: un punto que late y el nombre, con enlace al mapa. */
+export function DistintivoEmergencia({ claro }: { claro?: boolean }) {
+  return (
+    <Link href="/mapa" className={`emergencia${claro ? " emergencia-clara" : ""}`} title={`Emergencia activa desde el ${EMERGENCIA.fecha}: ver el mapa`}>
+      <span className="pulso" aria-hidden="true" />
+      <span className="emergencia-rotulo">Emergencia activa</span>
+      <span className="emergencia-nombre">{EMERGENCIA.nombre}</span>
+      <span className="emergencia-dia mono">día {EMERGENCIA.dia}</span>
+    </Link>
+  );
+}
 
 const NAV: Record<Rol, Enlace[]> = {
   coordinadora: GOBIERNO("/coordinadora"),
@@ -32,7 +53,7 @@ const NAV: Record<Rol, Enlace[]> = {
     { href: "/facturas", texto: "Facturas", icono: "facturas" },
   ],
   operador: [{ href: "/presupuesto", texto: "Presupuesto", icono: "presupuesto" }, { href: "/movimientos", texto: "Movimientos", icono: "movimientos" }],
-  contratista: [{ href: "/contratista", texto: "Mis facturas", icono: "facturas" }],
+  contratista: [{ href: "/contratista", texto: "Mis facturas", icono: "facturas" }, { href: "/inscripcion", texto: "Inscripción", icono: "inscripcion" }],
   revisor: [{ href: "/revisor", texto: "Mis entregas", icono: "entregas" }],
   publico: [],
 };
@@ -76,7 +97,7 @@ export function Armazon({ children, sinMenu }: { children: ReactNode; sinMenu?: 
           <Logo tam={30} />
           <span><span className="marca">CENTINELA</span><span className="tope-lema">Control del gasto de emergencia</span></span>
         </Link>
-        <span className="tope-caso">Sismo del Eje Cafetero</span>
+        <DistintivoEmergencia />
         <div className="tope-der">
           <span className="tope-dato">Corte <span className="mono">{CORTE_DEMO}</span></span>
           <DondeSeGuarda corrida={listo ? corrida : null} />
@@ -100,6 +121,8 @@ export function Armazon({ children, sinMenu }: { children: ReactNode; sinMenu?: 
           {!conMenu && ruta !== "/" && (
             <nav className="tope-salida" aria-label="Salida">
               <Link href="/">Inicio</Link>
+              {ruta !== "/simulacion" && <Link href="/simulacion">Simulación</Link>}
+              {ruta !== "/mapa" && <Link href="/mapa">Mapa</Link>}
               <button type="button" aria-label="Cambiar de rol" title="Cambiar de rol" onClick={() => { entrarComo(null); router.push("/#roles"); }}><Icono nombre="salir" tam={16} /><span className="tope-salida-texto">Cambiar de rol</span></button>
             </nav>
           )}
@@ -113,6 +136,14 @@ export function Armazon({ children, sinMenu }: { children: ReactNode; sinMenu?: 
               <Icono nombre="plegar" tam={16} />
             </button>
           </div>
+          <nav className="lateral-nav lateral-emergencia" aria-label="La emergencia">
+            <span className="lateral-grupo lateral-texto"><span className="pulso" aria-hidden="true" />Emergencia activa</span>
+            {DE_LA_EMERGENCIA.map((x) => (
+              <Link key={x.href} href={x.href} className="lateral-item" title={x.texto} aria-current={activa(x.href) ? "page" : undefined}>
+                <Icono nombre={x.icono} /><span className="lateral-texto">{x.texto}</span>
+              </Link>
+            ))}
+          </nav>
           <nav className="lateral-nav" aria-label="Principal">
             {nav.map((x) => (
               <Link key={x.href} href={x.href} className="lateral-item" title={x.texto} aria-current={activa(x.href) ? "page" : undefined}>
@@ -125,9 +156,6 @@ export function Armazon({ children, sinMenu }: { children: ReactNode; sinMenu?: 
           <div className="lateral-pie">
             <Link href="/publico" className="lateral-item" title="Tablero público" aria-current={activa("/publico") ? "page" : undefined}>
               <Icono nombre="publico" /><span className="lateral-texto">Tablero público</span>
-            </Link>
-            <Link href="/simulacion" className="lateral-item" title="Simulación de la emergencia">
-              <Icono nombre="simulacion" /><span className="lateral-texto">Simulación</span>
             </Link>
             <button type="button" className="lateral-item" title="Cambiar de rol" onClick={() => { entrarComo(null); router.push("/"); }}>
               <Icono nombre="salir" /><span className="lateral-texto">Cambiar de rol</span>
@@ -210,6 +238,7 @@ function abrirFila(e: React.MouseEvent<HTMLElement>) {
 const OTRAS: Enlace[] = [
   { href: "/publico", texto: "Tablero público", icono: "publico" },
   { href: "/simulacion", texto: "Simulación", icono: "simulacion" },
+  { href: "/mapa", texto: "Mapa de la emergencia", icono: "mapa" },
 ];
 
 /** Migas de pan: Inicio del rol › módulo › página. Salen solas de la ruta y del menú del rol (WCAG 2.4.8). */

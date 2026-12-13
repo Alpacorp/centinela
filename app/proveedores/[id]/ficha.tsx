@@ -6,14 +6,14 @@ import { useParams } from "next/navigation";
 import { Cop, Pagina, Sem } from "@/components/ui";
 import { Icono } from "@/components/iconos";
 import { useDemo } from "@/lib/demo/estado";
-import { parametros as par, semilla } from "@/lib/demo/datos";
+import { parametros as par } from "@/lib/demo/datos";
 import { diasEntre, pesos } from "@/lib/reglas/numeros";
 import { NOMBRES_ALERTA_PROVEEDOR, type AlertasProveedor } from "@/lib/reglas";
 
 export default function Ficha() {
   const { id } = useParams<{ id: string }>();
   const { datos } = useDemo();
-  const p = semilla.proveedores.find((x) => x.id === id);
+  const p = datos.padron.find((x) => x.id === id);
   useTituloPestana(`${p?.nombre ?? `Proveedor ${id}`} · Centinela`);
   const e = datos.proveedores.find((x) => x.id === id);
   if (!p || !e) return <Pagina titulo="Proveedor no encontrado"><Link href="/proveedores">Volver</Link></Pagina>;
@@ -37,7 +37,7 @@ export default function Ficha() {
         <div><div className="sec" style={{ fontSize: 12 }}>Límite</div><Cop v={e.limite} /></div>
         <div><div className="sec" style={{ fontSize: 12 }}>Comprometido</div><Cop v={e.comprometido} /></div>
         <div className="sec" style={{ marginLeft: "auto", fontSize: 13 }}>
-          Proveedor ficticio de la demo: sus datos son de ejemplo y no se consultan.{" "}
+          {datos.inscritos.find((x) => x.id === id)?.origen === "croma" ? "Inscrito con datos consultados en fuentes oficiales al momento de la inscripción." : "Proveedor ficticio de la demo: sus datos son de ejemplo y no se consultan."}{" "}
           <Link href="/proveedores#verificar-nit">Verificar un NIT real</Link> en RUES y SECOP.
         </div>
       </section>

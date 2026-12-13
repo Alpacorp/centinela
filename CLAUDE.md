@@ -24,6 +24,7 @@ Si el código y un documento no coinciden, avisa y propón cuál corregir. No ca
 - Las llamadas a Croma salen solo del servidor (`lib/croma/servidor.ts` es el único archivo que lee la llave), con la llave en la variable de entorno `CROMA_API_KEY`. Toda respuesta pasa por la caché y descuenta de un tope de créditos. Nunca escribas la llave en el código, en los registros ni en una respuesta.
 - No pongas en el repositorio nombres ni NIT de empresas reales señaladas por una alerta, ni cédulas. El repositorio es público.
 - Las alertas dicen «revisar», nunca «fraude» ni «corrupción».
+- Un proveedor solo se inscribe si ya está registrado en el SECOP. Lo que una fuente no responde cuenta como alerta, nunca como «bien».
 
 ## Estilo de la interfaz
 
@@ -38,14 +39,15 @@ Usa estas restricciones en cada pantalla. No son sugerencias.
 - Las etiquetas que clasifican (rubro, tipo, fuente) son fichas neutras o azules, sin punto: no se confunden con el semáforo. En la gráfica por rubro, lo comprometido toma el color del estado del rubro, lo entregado con constancia va en turquesa y lo girado en azul.
 - Toda vista menos la portada lleva migas de pan (`Pagina` las pone solas). Un término que un recién llegado no conoce lleva `Ayuda` con el texto de `lib/demo/glosario.ts`. Un NIT, un CUFE o un número de factura lleva `Copiable` (`components/copiar.tsx`). Una fila con detalle es clicable entera y conserva su enlace «Ver detalle».
 - Accesibilidad WCAG 2.2 AA: bordes de control con `--borde-control`, foco visible, objetivos de 24 px o más, y nada que se entienda solo por el color.
-- Animación solo para cambios de estado, de 150 ms o menos, y respetando el movimiento reducido. Única excepción: el indicador de carga de la simulación.
+- Animación solo para cambios de estado, de 150 ms o menos, y respetando el movimiento reducido. Dos excepciones: el indicador de carga de la simulación y el pulso del distintivo «Emergencia activa».
+- El encabezado dice siempre en qué emergencia se está (`DistintivoEmergencia`, con enlace al mapa), y el menú de todos los roles abre con el grupo «Emergencia activa»: simulación del sismo y mapa.
 - La pantalla de inicio de cada rol es «Lo que tienes pendiente hoy», ordenada por riesgo.
+- El mapa (`/mapa`, Leaflet con teselas de OpenStreetMap) lleva siempre su tabla con los mismos datos.
 
 ## Lo que no se construye en el MVP
 
 - Integración con SIIF: los pagos se registran a mano o por CSV.
 - Lectura de facturas en PDF: se carga el XML o el CUFE.
-- Mapa, salvo que sobre tiempo.
 
 ## Next.js
 

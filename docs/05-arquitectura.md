@@ -105,6 +105,10 @@ Los saldos no se guardan: se calculan. Tope, comprometido, facturado, para pago 
 
 Eventos de la demo (13 de diciembre de 2026). Además de las acciones sobre facturas y asignaciones, el libro de eventos (`lib/demo/eventos.ts`) admite: `registrar_movimiento`, `verificar_respaldo`, `repartir` (cambio de porcentaje), `revisar_reparto` y `confirmar_entrega` con las firmas del acta. El servidor (`/api/decisiones`) vuelve a aplicar las mismas reglas antes de guardar. La tabla `decisiones` de Supabase solo admitía los objetos `factura` y `asignacion`: la migración `supabase/migrations/20261213000000_decisiones_presupuesto.sql` agrega `movimiento` y `reparto`. Hay que aplicarla antes de conectar Supabase; en modo local no hace falta.
 
+Inscripción de proveedores (13 de diciembre de 2026). El evento `inscribir_proveedor` lleva la foto de los datos con que se validó la empresa (NIT, razón social, matrícula, renovación, contratos, sanciones, ingresos, `enSecop`, de dónde salieron y qué quedó sin dato). El padrón es la semilla más los inscritos (`padronDe`), y el motor los trata igual. El objeto de la decisión es `proveedor`; la migración `20261213000000_decisiones_presupuesto.sql` ya lo admite. Límite conocido de la demo: la foto la arma el navegador a partir de `/api/croma/proveedor`. En producción el servidor debe repetir la consulta antes de guardar la inscripción, para no confiar en lo que manda el cliente.
+
+Mapa (13 de diciembre de 2026). `/mapa` usa `leaflet` (dependencia nueva) con teselas de OpenStreetMap, que se piden desde el navegador y llevan su atribución. Las coordenadas de las cabeceras y el epicentro ilustrativo están en `lib/demo/geo.ts`; el resumen por municipio sale del mismo cálculo del motor. Si las teselas no cargan, el mapa avisa y la tabla de abajo trae los mismos datos.
+
 Rutas de detalle: `/facturas/[id]`, `/proveedores/[id]`, `/asignaciones/[id]`, `/movimientos/[id]` y `/revisor/[id]`. Se generan estáticas para los códigos de la semilla y se resuelven en el navegador para los que nacen en la demo (una factura nueva, un movimiento nuevo).
 
 ## Seguridad

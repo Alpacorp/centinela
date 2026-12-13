@@ -38,7 +38,7 @@ const TONO: Record<string, Tono> = {
   // Rubro
   Abierto: "verde", "En alerta": "ambar", Bloqueado: "rojo", Sobrecomprometido: "rojo",
   // Verificación de un NIT
-  Revisar: "ambar", "Sin alerta": "verde",
+  Revisar: "ambar", "Sin alerta": "verde", Cumple: "verde",
 };
 
 export const tonoDe = (palabra: string): Tono => TONO[palabra] ?? "neutro";

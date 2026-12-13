@@ -5,6 +5,7 @@ import { useDemo } from "@/lib/demo/estado";
 import { EntradasPorRol, useEntrar } from "@/components/entradas";
 import { Armazon, Cop, Millones, Sem } from "@/components/ui";
 import { Icono } from "@/components/iconos";
+import { DistintivoEmergencia } from "@/components/armazon";
 import { nombreProveedor, parametros } from "@/lib/demo/datos";
 import { cifras, esPagada } from "@/lib/demo/resumen";
 
@@ -24,6 +25,8 @@ const FUENTES: { sigla: string; que: string; quien: string; url: string }[] = [
   { sigla: "Procuraduría", que: "Antecedentes disciplinarios", quien: "Procuraduría General de la Nación", url: "https://www.procuraduria.gov.co/" },
   { sigla: "SIGEP", que: "Servidores públicos", quien: "Función Pública", url: "https://www.funcionpublica.gov.co/sigep2" },
 ];
+
+const fechaLarga = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("es-CO", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 export default function Portada() {
   const { reiniciar, datos } = useDemo();
@@ -67,7 +70,8 @@ export default function Portada() {
         <div className="portada-rejilla">
           <section className="pila portada-entrada">
             <div>
-              <p className="antetitulo">Fondo de la emergencia · Sismo del Eje Cafetero</p>
+              <DistintivoEmergencia claro />
+              <p className="antetitulo">Fondo de la emergencia · sismo del {fechaLarga(parametros.fecha_emergencia)}</p>
               <h1>Cada peso del fondo, revisado antes de pagarse</h1>
               <p className="portada-bajada">
                 Centinela valida al proveedor, controla el tope de cada rubro y contrasta cada factura con la DIAN, el RUES y SECOP.
@@ -75,7 +79,8 @@ export default function Portada() {
               </p>
             </div>
             <div className="fila portada-acciones">
-              <Link className="btn btn-grande" href="/simulacion"><Icono nombre="simulacion" />Ver la emergencia en 20 segundos</Link>
+              <Link className="btn btn-grande" href="/simulacion"><Icono nombre="simulacion" />Ver la simulación del sismo</Link>
+              <Link className="btn btn-sec btn-grande" href="/mapa"><Icono nombre="mapa" />Ver el mapa</Link>
               <a className="btn btn-sec btn-grande" href="#roles">Entrar con un rol</a>
             </div>
             <dl className="portada-cifras">

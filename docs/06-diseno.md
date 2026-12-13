@@ -85,9 +85,31 @@ Tablero interno para coordinadora, control interno y pagos, con la estructura de
 
 ### Armazón de plataforma
 
-Todas las pantallas comparten el mismo armazón. El encabezado, en marino, lleva la marca, el caso, la fecha de corte, la corrida, dónde se guardan las decisiones y la persona con su rol. El menú lateral es del rol: «Pendientes» va primero, con su conteo; abajo quedan el tablero público, la simulación y «Cambiar de rol». Se puede plegar a solo íconos, y en pantallas angostas pasa a una franja horizontal. Cada página abre con su título, una línea de contexto y las acciones a la derecha.
+Todas las pantallas comparten el mismo armazón. El encabezado, en marino, lleva la marca, el caso, la fecha de corte, la corrida, dónde se guardan las decisiones y la persona con su rol. El menú lateral es del rol: arriba va el grupo «Emergencia activa», con la simulación del sismo y el mapa (13 de diciembre de 2026: el reto habla del sismo, así que la emergencia abre el menú de todos los roles); sigue «Pendientes», con su conteo, y el resto del rol; abajo quedan el tablero público y «Cambiar de rol». Se puede plegar a solo íconos, y en pantallas angostas pasa a una franja horizontal. Cada página abre con su título, una línea de contexto y las acciones a la derecha.
 
 Las secciones van en tarjetas blancas con título. La cifra protagonista va en una banda marino de altura moderada: importa, pero no domina la pantalla. La cuenta del fondo (disponible − comprometido = saldo) es una tarjeta de celdas. Los cuadros citan su fuente al pie.
+
+### Emergencia activa: distintivo con pulso (13 de diciembre de 2026)
+
+El encabezado dice en qué emergencia se está: una píldora con un punto rojo que late, «Emergencia activa», el nombre del caso y el día que va («día 80», contado desde `fecha_emergencia`). Es un enlace al mapa. La portada lleva el mismo distintivo sobre fondo claro, arriba del titular, y su primer botón es «Ver la simulación del sismo»; el segundo, «Ver el mapa». En el menú, el grupo «Emergencia activa» lleva el mismo punto.
+
+El pulso es un anillo que crece y se desvanece cada 1,8 segundos. Es la segunda excepción a la regla de los 150 ms (la otra es el indicador de carga de la simulación) y se apaga con el movimiento reducido. No depende del color: siempre va con las palabras «Emergencia activa».
+
+### Mapa de la emergencia (13 de diciembre de 2026)
+
+`/mapa`, para todos los roles y sin iniciar sesión. Muestra el epicentro (ilustrativo, la demo no usa un sismo real) y un marcador por municipio de la muestra simulada del Reporte Situacional 054: rojo con «!» si tiene facturas retenidas, ámbar con «?» si tiene algo en revisión, verde si va al día, gris si no tiene gasto, y blanco con «–» si está fuera del reporte (Leticia). El signo acompaña siempre al color. Cada marcador abre un globo con lo comprometido, lo facturado y lo retenido.
+
+Arriba, cuatro cifras (en el reporte, con gasto, con retenidas, fuera del reporte) y filtros. Abajo, la misma información en una tabla: es la alternativa accesible del mapa, y cada fila ubica su municipio en el mapa. Las teselas son de OpenStreetMap, con su atribución. Los marcadores pueden quedar a menos de 24 px entre sí porque su posición es geográfica (excepción «esencial» del criterio 2.5.8); la tabla da el mismo acceso con objetivos amplios.
+
+### Inscripción de proveedores (13 de diciembre de 2026)
+
+`/inscripcion`. El contratista la tiene en su menú como «Inscripción»; coordinación, control interno, operador y pagos la ven como «Inscripciones», solo de lectura.
+
+- Tres pasos explicados arriba y, resaltado en una nota azul, el requisito: la empresa ya debe estar registrada como proveedor en el SECOP.
+- Un campo para el NIT y «Consultar el NIT». Para probar sin una empresa real hay cuatro NIT ficticios: limpia, recién creada, sin renovar y una que no está en el SECOP.
+- El resultado dice el semáforo con su palabra, el límite de contratación y, regla por regla, el dato, la fuente y si hay que revisar. La primera fila es el requisito del SECOP («Cumple» o «No cumple»). Si no cumple, aparece «No se puede inscribir» y no hay botón.
+- Si cumple, se pide un correo y se confirma antes de inscribir.
+- Abajo, «Estado de las inscripciones»: código, empresa, NIT, fecha, semáforo, límite y estado («Inscrito» o «Inscrito · revisar»), con enlace a la ficha.
 
 ### Tablas
 

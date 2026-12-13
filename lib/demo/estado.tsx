@@ -5,9 +5,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { FacturaEntrada, SolicitudAsignacion } from "@/lib/reglas";
 import {
-  aplicarEvento, calcular, reconstruir, type AccionFactura, type Calculo, type EstadoDemo, type Evento, type EventoSinFirma, type FirmasEntrega,
+  aplicarEvento, calcular, reconstruir, type AccionFactura, type Calculo, type EstadoDemo, type Evento, type DatosInscripcion, type EventoSinFirma, type FirmasEntrega,
 } from "./eventos";
-import { HOY_DEMO, semilla } from "./datos";
+import { HOY_DEMO, recordarInscritos, semilla } from "./datos";
 import { cargadaPor, usuarioPorId, type UsuarioDemo } from "./usuarios";
 
 /** El único contratista con usuario en la demo: a su nombre se cargan las entregas de ejemplo. */
@@ -58,6 +58,8 @@ interface Contexto {
   asignar: (s: Omit<SolicitudAsignacion, "id">) => { id: string } | { error: string };
   cargarFactura: (f: Omit<FacturaEntrada, "id" | "recibido" | "cantidadRecibida">, existeEnDian: boolean) => { id: string } | { error: string };
   confirmarEntrega: (id: string, cantidad: number, observacion: string, firmas: FirmasEntrega) => string | null;
+  /** El contratista inscribe una empresa con los datos que Centinela trajo de las fuentes al consultar su NIT. */
+  inscribirProveedor: (proveedor: DatosInscripcion) => { id: string } | { error: string };
   /** Solo para la demo: deja tres entregas por confirmar, como si el contratista hubiera cargado tres facturas. */
   entregasDeEjemplo: () => string | null;
 }
@@ -194,7 +196,11 @@ export function ProveedorDemo({ children }: { children: ReactNode }) {
   }, [usuarioId, corrida, eventos, listo]);
 
   const { estado: guardado, error: errorReconstruir } = useMemo(() => reconstruir(eventos), [eventos]);
-  const datos = useMemo(() => calcular(guardado), [guardado]);
+  const datos = useMemo(() => {
+    // Antes de calcular, deja los nombres de los inscritos donde las pantallas los buscan (`nombreProveedor`).
+    recordarInscritos(guardado.inscritos);
+    return calcular(guardado);
+  }, [guardado]);
   const usuario = usuarioPorId(usuarioId ?? "") ?? null;
 
   /** Aplica un evento con las reglas; si pasa, lo agrega y lo manda al servidor. */
@@ -239,6 +245,10 @@ export function ProveedorDemo({ children }: { children: ReactNode }) {
     },
     cargarFactura: (factura, existeEnDian) => {
       const r = ejecutar({ tipo: "cargar_factura", factura, existeEnDian });
+      return r.ok ? { id: r.id } : { error: r.error };
+    },
+    inscribirProveedor: (proveedor) => {
+      const r = ejecutar({ tipo: "inscribir_proveedor", proveedor });
       return r.ok ? { id: r.id } : { error: r.error };
     },
     entregasDeEjemplo: () => {

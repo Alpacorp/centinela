@@ -5,13 +5,12 @@ import { Cop, EtqAlertas, Pagina, Sem } from "@/components/ui";
 import { TablaDatos, type Columna } from "@/components/tabla";
 import { VerificarNit } from "@/components/verificar-nit";
 import { useDemo } from "@/lib/demo/estado";
-import { semilla } from "@/lib/demo/datos";
 import { NOMBRES_ALERTA_PROVEEDOR } from "@/lib/reglas";
 
 export default function Proveedores() {
   const { datos } = useDemo();
   type Fila = (typeof datos.proveedores)[number];
-  const base = (p: Fila) => semilla.proveedores.find((x) => x.id === p.id)!;
+  const base = (p: Fila) => datos.padron.find((x) => x.id === p.id)!;
   const alertas = (p: Fila) => (Object.keys(p.alertas) as (keyof typeof p.alertas)[]).filter((k) => p.alertas[k]).map((k) => NOMBRES_ALERTA_PROVEEDOR[k]);
   const columnas: Columna<Fila>[] = [
     { id: "id", titulo: "Código", ancho: 90, orden: (p) => p.id, celda: (p) => <Link href={`/proveedores/${p.id}`} className="ficha">{p.id}</Link> },

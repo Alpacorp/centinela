@@ -5,7 +5,7 @@ import { z } from "zod";
 import {
   activarViaUrgente, cuadreRubros, decidirAsignacionEnRevision, decidirFacturaEnRevision, liberarRetenida, pedirSoporte,
   procesar, rechazarFactura, registrarPago, reservaCupo, resumenAportes, revisarCambio, revisarMovimiento, revisarViaUrgente,
-  type AsignacionFlujo, type CambioPorcentaje, type Decision, type FacturaEntrada, type FacturaFlujo, type Movimiento, type Reserva,
+  type AsignacionFlujo, type CambioPorcentaje, type Decision, type FacturaEntrada, type FacturaFlujo, type Movimiento, type Proveedor, type Reserva,
   type Resultado, type SolicitudAsignacion,
 } from "@/lib/reglas";
 import { HOY_DEMO, parametros, semilla } from "./datos";
@@ -32,6 +32,20 @@ const esquemaFirma = z.object({ nombre: z.string().max(80), trazo: z.string().ma
 export type Firma = z.infer<typeof esquemaFirma>;
 export interface FirmasEntrega { entrega: Firma; recibe: Firma }
 
+/** Lo que Centinela trajo de las fuentes al consultar el NIT. Lo que una fuente no dio va en `sinDato` y cuenta como alerta. */
+const esquemaInscripcion = z.object({
+  nit: z.string().regex(/^\d{6,15}$/), nombre: z.string().min(1).max(120), correo: z.string().max(120),
+  fechaMatricula: fecha, ultimoAnoRenovado: z.number().int().min(0).max(2100), contratosPrevios: entero, sanciones: entero, ingresos: entero,
+  ciiu: z.string().max(10), representanteServidor: z.boolean(), rutActivo: z.boolean(), beneficiariosFinales: z.boolean(), zonaAfectada: z.boolean(),
+  origen: z.enum(["croma", "ejemplo"]), sinDato: z.array(z.string().max(60)).max(10),
+  /** Requisito para inscribirse: ya estar registrada como proveedor en el SECOP. */
+  enSecop: z.boolean(),
+});
+export const REQUISITO_SECOP = "Para inscribirse, la empresa ya debe estar registrada como proveedor en el SECOP.";
+export type DatosInscripcion = z.infer<typeof esquemaInscripcion>;
+/** Un proveedor inscrito en la corrida: entra al padrón con las mismas reglas que los de la hoja. */
+export type ProveedorInscrito = Proveedor & { nombre: string; correo: string; origen: "croma" | "ejemplo"; sinDato: string[]; enSecop: boolean; inscritoPor: string };
+
 export const esquemaEvento = z.discriminatedUnion("tipo", [
   z.object({ ...base, tipo: z.literal("factura"), id: z.string().max(10), accion: accionFactura }),
   z.object({ ...base, tipo: z.literal("decidir_asignacion"), id: z.string().max(10), accion: z.enum(["aprobar", "rechazar"]), nota: texto }),
@@ -50,6 +64,8 @@ export const esquemaEvento = z.discriminatedUnion("tipo", [
   // El acta de entrega lleva tres firmas: la del revisor, que es quien registra el evento, la del representante
   // del proveedor (entrega) y la de quien recibe por la comunidad. El trazo es opcional; el nombre no.
   z.object({ ...base, tipo: z.literal("confirmar_entrega"), id: z.string().max(10), cantidad: entero, observacion: texto, firmas: z.object({ entrega: esquemaFirma, recibe: esquemaFirma }) }),
+  // Inscripción: el contratista se inscribe solo con el NIT y un correo; los datos salen de las fuentes.
+  z.object({ ...base, tipo: z.literal("inscribir_proveedor"), proveedor: esquemaInscripcion }),
   // Presupuesto: entra o sale plata del fondo, se verifica un respaldo o se pasan puntos de un rubro a otro.
   z.object({
     ...base, tipo: z.literal("registrar_movimiento"),
@@ -96,11 +112,17 @@ export interface EstadoDemo {
   cambios: (CambioPorcentaje & { aplicadoPor: string; justificacion: string })[];
   /** La revisión posterior de cada cambio, por una segunda persona. */
   repartosRevisados: Record<string, { quien: string; nota: string }>;
+  /** Proveedores inscritos en la corrida. */
+  inscritos: ProveedorInscrito[];
 }
+
+/** El padrón: los proveedores de la hoja más los inscritos en la corrida. */
+export const padronDe = (g: EstadoDemo): Proveedor[] => [...semilla.proveedores, ...g.inscritos];
 
 export const ESTADO_INICIAL: EstadoDemo = {
   facturas: {}, asignaciones: {}, nuevas: [], liberaciones: [], decisiones: [], facturasNuevas: [], noExistenDian: [], entregas: {},
-  movimientos: [], verificados: {}, cambios: [], repartosRevisados: {},
+  movimientos: [], verificados: {}, cambios: [], repartosRevisados: {}, 
+  inscritos: [],
 };
 
 /** Quién registró los movimientos y aplicó los cambios que ya trae la hoja de la demo. */
@@ -138,7 +160,8 @@ export function calcular(g: EstadoDemo) {
   const noExisten = new Set(g.noExistenDian);
   const movimientos = movimientosDe(g);
   const cambios = cambiosDe(g);
-  const r = procesar({ ...semilla, movimientos, cambios, asignaciones: [...semilla.asignaciones, ...g.nuevas], facturas: facturasEntrada }, parametros, {
+  const padron = padronDe(g);
+  const r = procesar({ ...semilla, proveedores: padron, movimientos, cambios, asignaciones: [...semilla.asignaciones, ...g.nuevas], facturas: facturasEntrada }, parametros, {
     rechazadas, existeEnDian: (cufe) => !noExisten.has(cufe),
   });
   const asignaciones = r.asignaciones.map((a) => ({
@@ -160,7 +183,7 @@ export function calcular(g: EstadoDemo) {
     movimientos, semilla.rubros, cambios, reservas,
     facturas.map((f) => ({ rubro: f.rubro, valor: f.evaluacion.valor, estado: f.flujo.estado })), parametros,
   );
-  return { ...r, asignaciones, facturas, reservas, cuadre, movimientos, cambios, aportes: resumenAportes(movimientos, reservas) };
+  return { ...r, asignaciones, facturas, reservas, cuadre, movimientos, cambios, aportes: resumenAportes(movimientos, reservas), padron, inscritos: g.inscritos };
 }
 
 export type Calculo = ReturnType<typeof calcular>;
@@ -234,7 +257,7 @@ export function aplicarEvento(g: EstadoDemo, e: Evento, datos: Calculo = calcula
       if (usuario.rol !== "coordinadora") return { ok: false, error: "Solo la coordinadora asigna." };
       const s = e.solicitud;
       if (!semilla.rubros.some((r) => r.nombre === s.rubro)) return { ok: false, error: "Rubro desconocido." };
-      if (!semilla.proveedores.some((p) => p.id === s.proveedor)) return { ok: false, error: "Proveedor desconocido." };
+      if (!padronDe(g).some((p) => p.id === s.proveedor)) return { ok: false, error: "Proveedor desconocido." };
       if (!semilla.municipios.some((m) => m.nombre === s.municipio)) return { ok: false, error: "Municipio desconocido." };
       if (!datos.movimientos.some((m) => m.id === s.fuente && m.tipo === "Entrada")) return { ok: false, error: "Fuente desconocida." };
       const id = siguienteId("A", semilla.asignaciones.length, g.nuevas.length);
@@ -244,7 +267,7 @@ export function aplicarEvento(g: EstadoDemo, e: Evento, datos: Calculo = calcula
     case "cargar_factura": {
       const f = e.factura;
       if (usuario.id !== cargadaPor(f.proveedor)) return { ok: false, error: "Cada contratista carga solo sus facturas." };
-      const prov = semilla.proveedores.find((p) => p.id === f.proveedor);
+      const prov = padronDe(g).find((p) => p.id === f.proveedor);
       if (!prov || prov.nit !== f.nit) return { ok: false, error: "El NIT no corresponde al proveedor." };
       if (!semilla.precios.some((p) => p.codigo === f.item)) return { ok: false, error: "Ítem de referencia desconocido." };
       const id = siguienteId("F", semilla.facturas.length, g.facturasNuevas.length);
@@ -315,6 +338,21 @@ export function aplicarEvento(g: EstadoDemo, e: Evento, datos: Calculo = calcula
       return listo({ ...g, repartosRevisados: { ...g.repartosRevisados, [e.id]: { quien: usuario.id, nota: e.nota.trim() } } }, "reparto", e.id,
         { objeto: "reparto", id: e.id, accion: "revisar_reparto", nota: e.nota.trim(), quien: usuario.id, cuando: t });
     }
+  }
+  if (e.tipo === "inscribir_proveedor") {
+    if (usuario.rol !== "contratista") return { ok: false, error: "La inscripción la hace el contratista, con su NIT." };
+    const p = e.proveedor;
+    const nombre = p.nombre.trim(), correo = p.correo.trim();
+    if (!nombre) return { ok: false, error: "Falta la razón social: el NIT debe aparecer en el RUES." };
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) return { ok: false, error: "Escribe un correo válido para los avisos." };
+    if (padronDe(g).some((x) => x.nit === p.nit)) return { ok: false, error: "Ese NIT ya está inscrito." };
+    if (!p.enSecop) return { ok: false, error: REQUISITO_SECOP };
+    if (p.fechaMatricula > HOY_DEMO) return { ok: false, error: "La fecha de matrícula no puede ser futura." };
+    const id = siguienteId("P", semilla.proveedores.length, g.inscritos.length);
+    // La fecha de inscripción es la de hoy: quien llega tarde tiene un límite menor (doc 03, límite del proveedor).
+    const nuevo: ProveedorInscrito = { ...p, id, nombre, correo, inscripcion: HOY_DEMO, inscritoPor: usuario.id };
+    return listo({ ...g, inscritos: [...g.inscritos, nuevo] }, "proveedor", id,
+      { objeto: "proveedor", id, accion: "inscribir", nota: `NIT ${p.nit} · ${p.origen === "croma" ? "consultado en fuentes oficiales" : "datos de ejemplo de la demo"}`, quien: usuario.id, cuando: t });
   }
   return { ok: false, error: "Evento desconocido." };
 }
