@@ -144,14 +144,14 @@ export function Filtros<T extends string>({ opciones, valor, onCambio }: {
   );
 }
 
-/** Tabla de pendientes: Nivel, Caso, Valor, Firmas, Plazo y una acción. Llega ordenada por riesgo. */
+/** Tabla de pendientes: Estado, Caso, Valor, Firmas, Plazo y una acción. Llega ordenada por riesgo. */
 export function TablaPendientes({ filas, vacio, accion }: {
   filas: FilaPendiente[]; vacio: ReactNode; accion?: (f: FilaPendiente) => ReactNode;
 }) {
   if (filas.length === 0) return <div className="panel vacio"><strong>Nada pendiente.</strong> {vacio}</div>;
   const conPlazo = filas.some((f) => f.plazo !== "—");
   const columnas: Columna<FilaPendiente>[] = [
-    { id: "nivel", titulo: "Riesgo", ancho: 130, orden: (f) => f.puntaje ?? 0, celda: (f) => <Sem palabra={f.nivel} puntaje={f.puntaje} /> },
+    { id: "nivel", titulo: "Estado", ayuda: "En qué va cada caso: frenado, por revisar o listo para seguir. En las facturas, el número son sus puntos de riesgo.", ancho: 130, orden: (f) => f.puntaje ?? 0, celda: (f) => <Sem palabra={f.nivel} puntaje={f.puntaje} /> },
     { id: "caso", titulo: "Caso", movil: "titulo", orden: (f) => f.titulo, celda: (f) => <><span className="caso-cabeza"><EtqTipo tipo={tipoPendiente(f.enlace)} /> <strong>{f.titulo}</strong></span><div className="sec celda-sub">{f.detalle}</div></> },
     { id: "valor", titulo: "Valor", num: true, ancho: 150, orden: (f) => f.valor, celda: (f) => <Cop v={f.valor} /> },
     { id: "firmas", titulo: "Firmas", ancho: 130, celda: (f) => f.firmas },

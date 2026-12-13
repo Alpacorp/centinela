@@ -9,6 +9,7 @@ import { useDemo } from "@/lib/demo/estado";
 import { nombreProveedor } from "@/lib/demo/datos";
 import { barrasRubro, cifras, entregado, esPagada, giradoDe } from "@/lib/demo/resumen";
 import { GuiaVista } from "@/components/guia";
+import { NOMBRE_RESERVADO, proveedoresNombrables } from "@/lib/demo/publico";
 
 interface Contrato {
   clave: string;
@@ -34,18 +35,34 @@ export default function Publico() {
   const { coincide, campo } = useBusqueda();
   const c = cifras(datos);
 
-  const mapa = new Map<string, Contrato>();
+  // Una alerta sin revisar no se publica con nombre propio (doc 02): esos proveedores salen sin nombre ni NIT.
+  const nombrables = proveedoresNombrables({ proveedores: datos.proveedores, asignaciones: datos.asignaciones, decisiones: guardado.decisiones });
+  // Primero, una fila por proveedor y rubro, con lo asignado sumado.
+  const pares = new Map<string, { proveedor: string; rubro: string; asignado: number }>();
   for (const r of datos.reservas) {
-    const clave = `${r.proveedor}|${r.rubro}`;
+    const k = `${r.proveedor}|${r.rubro}`;
+    const prev = pares.get(k);
+    if (prev) prev.asignado += r.monto;
+    else pares.set(k, { proveedor: r.proveedor, rubro: r.rubro, asignado: r.monto });
+  }
+  // Después, los proveedores con alertas por revisar de un rubro se juntan en una sola fila: la plata se ve, la cara no.
+  const mapa = new Map<string, Contrato>();
+  for (const x of pares.values()) {
+    const fs = datos.facturas.filter((f) => f.proveedor === x.proveedor && f.rubro === x.rubro && f.flujo.estado !== "Rechazada");
+    const cifrasFila = {
+      asignado: x.asignado, facturado: fs.reduce((s, f) => s + f.evaluacion.valor, 0), entregado: fs.reduce((s, f) => s + entregado(f), 0),
+      pagado: fs.filter(esPagada).reduce((s, f) => s + giradoDe(f), 0),
+    };
+    if (nombrables.has(x.proveedor)) {
+      const clave = `${x.proveedor}|${x.rubro}`;
+      const semaforo = datos.proveedores.find((p) => p.id === x.proveedor)?.semaforo ?? "—";
+      mapa.set(clave, { clave, proveedor: nombreProveedor(x.proveedor), nit: datos.padron.find((p) => p.id === x.proveedor)?.nit ?? "", rubro: x.rubro, ...cifrasFila, semaforo });
+      continue;
+    }
+    const clave = `reservado|${x.rubro}`;
     const prev = mapa.get(clave);
-    if (prev) { prev.asignado += r.monto; continue; }
-    const p = datos.proveedores.find((x) => x.id === r.proveedor);
-    const fs = datos.facturas.filter((f) => f.proveedor === r.proveedor && f.rubro === r.rubro && f.flujo.estado !== "Rechazada");
-    mapa.set(clave, {
-      clave, proveedor: nombreProveedor(r.proveedor), nit: datos.padron.find((x) => x.id === r.proveedor)?.nit ?? "", rubro: r.rubro,
-      asignado: r.monto, facturado: fs.reduce((s, f) => s + f.evaluacion.valor, 0), entregado: fs.reduce((s, f) => s + entregado(f), 0),
-      pagado: fs.filter(esPagada).reduce((s, f) => s + giradoDe(f), 0), semaforo: p?.semaforo ?? "—",
-    });
+    if (!prev) { mapa.set(clave, { clave, proveedor: NOMBRE_RESERVADO, nit: "", rubro: x.rubro, ...cifrasFila, semaforo: "En revisión" }); continue; }
+    prev.asignado += cifrasFila.asignado; prev.facturado += cifrasFila.facturado; prev.entregado += cifrasFila.entregado; prev.pagado += cifrasFila.pagado;
   }
   const contratos = [...mapa.values()].sort((a, b) => b.asignado - a.asignado);
   const rubros = [...new Set(contratos.map((x) => x.rubro))];
@@ -56,9 +73,10 @@ export default function Publico() {
   const puntos = fechadas;
   const porProveedor = new Map<string, { clave: string; nombre: string; valor: number; semaforo: string }>();
   for (const x of contratos) {
-    const prev = porProveedor.get(x.nit);
+    const k = x.nit || "reservado";
+    const prev = porProveedor.get(k);
     if (prev) prev.valor += x.asignado;
-    else porProveedor.set(x.nit, { clave: x.nit, nombre: x.proveedor, valor: x.asignado, semaforo: x.semaforo });
+    else porProveedor.set(k, { clave: k, nombre: x.proveedor, valor: x.asignado, semaforo: x.semaforo });
   }
   const proveedores = [...porProveedor.values()];
   const lasRetenidas = datos.facturas.filter((f) => f.flujo.estado === "Retenida");
@@ -133,7 +151,7 @@ export default function Publico() {
             {campo("Buscar proveedor, NIT o rubro")}
           </div>
           <TablaDatos filas={visibles} clave={(x) => x.clave} porPagina={10} rotulo="Contratos" vacio="Nada coincide con la búsqueda." columnas={[
-            { id: "proveedor", titulo: "Proveedor", movil: "titulo", orden: (x) => x.proveedor, celda: (x) => <><strong>{x.proveedor}</strong><div className="sec celda-sub">NIT <Copiable valor={x.nit} de="NIT" /></div></> },
+            { id: "proveedor", titulo: "Proveedor", movil: "titulo", orden: (x) => x.proveedor, celda: (x) => <><strong>{x.proveedor}</strong><div className="sec celda-sub">{x.nit ? <>NIT <Copiable valor={x.nit} de="NIT" /></> : "El nombre se publica cuando control interno revise sus alertas"}</div></> },
             { id: "rubro", titulo: "Rubro", orden: (x) => x.rubro, celda: (x) => <EtqRubro rubro={x.rubro} /> },
             { id: "asignado", titulo: "Asignado", num: true, orden: (x) => x.asignado, celda: (x) => <Cop v={x.asignado} /> },
             { id: "facturado", titulo: "Facturado", num: true, orden: (x) => x.facturado, celda: (x) => <Cop v={x.facturado} /> },
@@ -142,7 +160,7 @@ export default function Publico() {
             { id: "parte", titulo: "Parte del total", num: true, orden: (x) => x.asignado, celda: (x) => <span className="mono">{c.comprometido ? `${((x.asignado * 100) / c.comprometido).toFixed(1).replace(".", ",")} %` : "—"}</span> },
             { id: "semaforo", titulo: "Semáforo", ancho: 120, orden: (x) => x.semaforo, celda: (x) => <Sem palabra={x.semaforo} /> },
           ]} />
-          <p className="sec" style={{ fontSize: 12, margin: "6px 0 0" }}>Proveedores y NIT ficticios. Entregado: lo recibido en terreno sobre lo facturado.</p>
+          <p className="sec" style={{ fontSize: 12, margin: "6px 0 0" }}>Proveedores y NIT ficticios. Entregado: lo recibido en terreno sobre lo facturado. Una alerta sin revisar no se publica con nombre propio: puede ser un error y dañar a un proveedor honesto.</p>
         </Panel>
       </main>
     </Armazon>

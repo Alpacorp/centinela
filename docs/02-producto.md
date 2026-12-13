@@ -79,6 +79,8 @@ Reglas del tablero:
 
 - Es público solo lo agregado y lo resuelto.
 - Una alerta sin revisar no se publica con nombre propio: puede ser un error y dañar a un proveedor honesto.
+  - Cómo se aplica (13 de diciembre de 2026, `lib/demo/publico.ts`): un proveedor en verde se nombra. Uno con alertas (amarillo o rojo) solo se nombra cuando control interno ya aprobó o rechazó una de sus asignaciones y ninguna sigue En revisión.
+  - Mientras tanto, en la tabla, la gráfica y el CSV sale como «Proveedor con alertas por revisar», sin NIT, sumado con los demás de su rubro. Su plata sí cuenta en todas las cifras.
 - Las cédulas y los datos personales nunca salen al público (Ley 1581 de 2012).
 
 ## Quién opera Centinela

@@ -6,6 +6,7 @@ Este archivo registra lo que el equipo ya decidió y por qué, para no volver a 
 
 | Fecha | Decisión | Por qué |
 |---|---|---|
+| 2026-12-13 | El tablero público no nombra a un proveedor con alertas hasta que control interno revise una de sus asignaciones | Mostraba con nombre y «Riesgo alto» a tres proveedores sin revisión, en contra del doc 02 y de la Ley 1581. Los amarillos aprobados solos tampoco se nombran: su alerta nadie la ha mirado |
 | 2026-12-13 | La IA (Claude, solo en el servidor) sugiere el ítem de referencia al cargar la factura y resume el hallazgo a pedido; no ve nombres ni NIT | El reto pide IA y ningún archivo la usaba. Se construye lo que el doc 05 ya definía, sin tocar el motor de reglas |
 | 2026-12-13 | El doc 08 deja de decir que la factura se verifica en la DIAN en vivo | En la demo esa respuesta la marca quien carga la factura. Decirlo en el video sería falso |
 | 2026-12-13 | Los precios de referencia siguen saliendo de la hoja, no del SECOP | Los contratos de SECOP traen el valor total y no el precio por unidad; derivarlo sin la cantidad daría referencias falsas. Se dice de frente en el doc 08 |
