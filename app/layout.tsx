@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Montserrat, Spline_Sans_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans, Spline_Sans_Mono } from "next/font/google";
 import { ProveedorDemo } from "@/lib/demo/estado";
 import "./globals.css";
 
-// Montserrat para todo el texto: seminegra en titulares, normal en el cuerpo. No tiene eje de ancho: los titulares se ajustan por tamaño y espaciado.
+// Plus Jakarta Sans para todo el texto: geométrica y abierta, seminegra (650) en titulares y normal en el cuerpo (rediseño del 13 dic 2026).
 // Spline Sans Mono para cifras, NIT, CUFE y códigos: cero limpio, sin barra, para que los montos no se ensucien.
-const texto = Montserrat({ variable: "--font-texto", subsets: ["latin"] });
+const texto = Plus_Jakarta_Sans({ variable: "--font-texto", subsets: ["latin"] });
 const cifras = Spline_Sans_Mono({ variable: "--font-cifras", subsets: ["latin"] });
 
 export const metadata: Metadata = {

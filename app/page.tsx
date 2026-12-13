@@ -2,9 +2,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useDemo } from "@/lib/demo/estado";
-import { EntradasPorRol, useEntrar } from "@/components/entradas";
-import { Armazon, Cop, Millones, Sem } from "@/components/ui";
-import { Icono } from "@/components/iconos";
+import { useEntrar } from "@/components/entradas";
+import { Cop, Millones, Sem } from "@/components/ui";
+import { Icono, Logo } from "@/components/iconos";
 import { DistintivoEmergencia } from "@/components/armazon";
 import { nombreProveedor, parametros } from "@/lib/demo/datos";
 import { cifras, esPagada } from "@/lib/demo/resumen";
@@ -29,7 +29,7 @@ const FUENTES: { sigla: string; que: string; quien: string; url: string }[] = [
 const fechaLarga = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("es-CO", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 export default function Portada() {
-  const { reiniciar, datos } = useDemo();
+  const { datos } = useDemo();
   const entrar = useEntrar();
   const retenidas = datos.facturas.filter((f) => f.flujo.estado === "Retenida");
   const retenido = retenidas.reduce((s, f) => s + f.evaluacion.valor, 0);
@@ -65,32 +65,54 @@ export default function Portada() {
   const como = !caso || !original ? "" : original.cufe === caso.cufe ? "con el mismo CUFE" : original.numero === caso.numero ? "con el mismo NIT y número" : "con el mismo NIT, valor y fecha";
 
   return (
-    <Armazon sinMenu>
-      <main className="contenido portada" id="contenido">
-        <div className="portada-rejilla">
-          <section className="pila portada-entrada">
-            <div>
-              <DistintivoEmergencia claro />
-              <p className="antetitulo">Fondo de la emergencia · sismo del {fechaLarga(parametros.fecha_emergencia)}</p>
-              <h1>Cada peso del fondo, revisado antes de pagarse</h1>
-              <p className="portada-bajada">
-                Centinela valida al proveedor, controla el tope de cada rubro y contrasta cada factura con la DIAN, el RUES y SECOP.
-                Lo que no cuadra se retiene hasta que dos personas distintas lo revisen y firmen.
-              </p>
-            </div>
-            <div className="fila portada-acciones">
-              <Link className="btn btn-grande" href="/simulacion"><Icono nombre="simulacion" />Ver la simulación del sismo</Link>
-              <Link className="btn btn-sec btn-grande" href="/mapa"><Icono nombre="mapa" />Ver el mapa</Link>
-              <a className="btn btn-sec btn-grande" href="#roles">Entrar con un rol</a>
-            </div>
-            <dl className="portada-cifras">
+    <div className="landing">
+      <a className="saltar" href="#contenido">Saltar al contenido</a>
+      <header className="heroe">
+        <Image className="heroe-foto" src="/portada/bogota-monserrate.jpg" alt="" fill priority sizes="100vw" />
+        <span className="heroe-velo" aria-hidden="true" />
+        <div className="heroe-reja" aria-hidden="true">
+          <span className="reja-v reja-v1" /><span className="reja-v reja-v2" /><span className="reja-h" />
+          <span className="reja-cruz reja-c1" /><span className="reja-cruz reja-c2" />
+        </div>
+        <nav className="heroe-nav" aria-label="Portada">
+          <Link href="/" className="heroe-marca" aria-label="Centinela, inicio"><Logo tam={28} /><span className="marca">CENTINELA</span></Link>
+          <span className="heroe-enlaces">
+            <DistintivoEmergencia />
+            <Link href="/simulacion">Simulación</Link>
+            <Link href="/publico">Tablero público</Link>
+            <Link href="/entrar" className="heroe-entrar">Entrar con un rol</Link>
+          </span>
+        </nav>
+        <p className="heroe-dato heroe-dato-1">Fondo de la emergencia<br />Sismo del {fechaLarga(parametros.fecha_emergencia)}</p>
+        <p className="heroe-dato heroe-dato-2">Proveedor, tope y factura<br />revisados antes del pago</p>
+        <span className="heroe-anio mono">2026</span>
+        <p className="heroe-bajada">Cada factura se contrasta con la DIAN, el RUES y SECOP. Lo que no cuadra se retiene hasta que dos personas lo firmen.</p>
+        <h1 className="heroe-titulo">Cada peso,<br />revisado antes<br />de pagarse</h1>
+        <div className="heroe-acciones">
+          <Link className="btn btn-grande heroe-btn" href="/simulacion"><Icono nombre="simulacion" />Ver la emergencia en 20 segundos</Link>
+          <Link className="btn btn-grande heroe-btn-sec" href="/entrar">Entrar con un rol</Link>
+        </div>
+      </header>
+
+      <main className="portada" id="contenido">
+        <section className="editorial" aria-labelledby="archivo">
+          <p className="editorial-rotulo" id="archivo">Archivo del fondo</p>
+          <div className="editorial-cuerpo">
+            <p className="editorial-texto">
+              Centinela valida al proveedor, controla el tope de cada rubro y contrasta cada factura con la DIAN, el RUES y SECOP.
+              Lo que no cuadra se retiene hasta que dos personas distintas lo revisen y firmen. El motor propone; siempre decide una persona.
+            </p>
+            <dl className="editorial-cifras">
               <div><dt>Fondo disponible</dt><dd><Millones v={c.disponible} /></dd></div>
-              <div><dt>Retenido antes de pagarse</dt><dd className="cifra-roja"><Millones v={retenido} /></dd></div>
+              <div><dt>Retenido antes de pagarse</dt><dd><Millones v={retenido} /></dd></div>
               <div><dt>Facturas revisadas</dt><dd><span className="mono">{datos.facturas.length}</span></dd></div>
             </dl>
-          </section>
+          </div>
+        </section>
 
-          <section className="pila portada-muestra" aria-label="Un caso real de la demo">
+        <section className="editorial" aria-labelledby="caso-titulo">
+          <h2 className="editorial-titulo" id="caso-titulo">{caso ? <>La factura<br />que llegó<br />dos veces</> : <>Lo que se<br />retuvo</>}</h2>
+          <div className="pila portada-muestra" aria-label="Un caso real de la demo">
             <p className="antetitulo">Un caso · la misma factura llegó dos veces</p>
             {caso && original ? (
               <>
@@ -127,8 +149,8 @@ export default function Portada() {
                 <p className="titular-nota">En <span className="mono">{retenidas.length}</span> facturas que una regla marcó en rojo. Ninguna se paga hasta que dos personas distintas las revisen y firmen.</p>
               </div>
             )}
-          </section>
-        </div>
+          </div>
+        </section>
 
         <section className="aliados" aria-labelledby="aliados">
           <div className="aliados-fila">
@@ -211,32 +233,7 @@ export default function Portada() {
             ))}
           </div>
         </section>
-
-        <section className="bloque" id="roles" aria-labelledby="roles-titulo">
-          <div className="bloque-cabeza">
-            <h2 id="roles-titulo">Entra con un rol</h2>
-            <p className="sec">Sin contraseña: son usuarios de demostración. Cada uno abre en lo que tiene pendiente hoy.</p>
-          </div>
-          <EntradasPorRol conPendientes />
-        </section>
-
-        <div className="columnas">
-          <section className="panel" style={{ flex: "3 1 420px" }}>
-            <div className="panel-cabeza"><h2>Cómo probarlo en dos minutos</h2></div>
-            <ol className="pasos-num">
-              <li><span>Entra como <strong>control interno</strong>: la bandeja trae primero lo rojo. Abre la factura F35 (entrega parcial).</span></li>
-              <li><span>Mira el porqué: cada regla con su dato y su fuente. Pide la nota crédito o usa la vía urgente.</span></li>
-              <li><span>Entra como <strong>coordinadora</strong> y crea una asignación: verás en vivo si cabe en el tope y quién la paga.</span></li>
-              <li><span>Abre el <strong>tablero público</strong>: el cuadre por rubro cambia con cada decisión.</span></li>
-            </ol>
-          </section>
-          <section className="panel pila" style={{ flex: "2 1 300px", gap: 10 }}>
-            <h2 style={{ margin: 0 }}>Datos de la demo</h2>
-            <p className="sec" style={{ margin: 0 }}>Proveedores, NIT, facturas y cifras son ficticios: un fondo de <Cop v={1_000_000_000} /> y <span className="mono">{datos.facturas.length}</span> facturas. Tus decisiones se guardan en una corrida propia.</p>
-            <div><button className="btn btn-sec" onClick={() => reiniciar()}>Reiniciar la demo</button></div>
-          </section>
-        </div>
       </main>
-    </Armazon>
+    </div>
   );
 }

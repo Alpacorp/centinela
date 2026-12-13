@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { pesos } from "@/lib/reglas/numeros";
-import type { BarraRubro, FilaPendiente } from "@/lib/demo/resumen";
+import type { FilaPendiente } from "@/lib/demo/resumen";
 import { TONO_TIPO, tipoPendiente, tonoRubro, type TipoRegistro, type TonoEtiqueta } from "@/lib/demo/etiquetas";
 import { Icono } from "./iconos";
 import { TablaDatos, type Columna } from "./tabla";
@@ -99,7 +99,7 @@ export function Titular({ valor, frase, nota }: { valor: number; frase: string; 
   );
 }
 
-export interface Termino { rotulo: string; valor: number; nota?: ReactNode; op?: "−" | "="; aparte?: boolean; /** Si es un conteo y no pesos. */ conteo?: boolean }
+export interface Termino { rotulo: string; valor: number; nota?: ReactNode; op?: "−" | "="; aparte?: boolean; /** Fondo de la tarjeta de cifra. */ tinte?: "azul" | "amarillo"; /** Si es un conteo y no pesos. */ conteo?: boolean }
 
 /** Línea contable: los términos se leen como una cuenta (disponible − comprometido = saldo). */
 export function LineaContable({ terminos }: { terminos: Termino[] }) {
@@ -108,7 +108,7 @@ export function LineaContable({ terminos }: { terminos: Termino[] }) {
       {terminos.map((t) => (
         <Fragment key={t.rotulo}>
           {t.op && <span className="op" aria-hidden="true">{t.op}</span>}
-          <div className={`termino ${t.aparte ? "aparte" : ""}`}>
+          <div className={`termino ${t.aparte ? "aparte" : ""} ${t.tinte ? `tinte-${t.tinte}` : ""}`}>
             <div className="lc-rotulo">{t.rotulo}</div>
             <div className="lc-valor">{t.conteo ? t.valor.toLocaleString("es-CO") : <Millones v={t.valor} />}</div>
             {t.nota && <div className="nota">{t.nota}</div>}
@@ -121,67 +121,6 @@ export function LineaContable({ terminos }: { terminos: Termino[] }) {
 
 export const pct = (parte: number, total: number) => (total ? `${Math.round((parte * 100) / total)} % del disponible` : "—");
 
-/** Una barra por rubro, todas en la misma escala: comprometido, girado, entregado y la marca del tope. */
-/** Color de la barra de un rubro según su estado: el mismo código del semáforo, siempre con su palabra al lado o en el detalle. */
-const TONO_BARRA: Record<string, "verde" | "ambar" | "rojo"> = { Abierto: "verde", "En alerta": "ambar", Bloqueado: "rojo", Sobrecomprometido: "rojo" };
-
-export function BarrasRubro({ filas }: { filas: BarraRubro[] }) {
-  const m = (v: number) => (v / 1_000_000).toLocaleString("es-CO", { maximumFractionDigits: 1 });
-  const max = Math.max(1, ...filas.map((r) => Math.max(r.tope, r.comprometido, r.girado + r.conActaPorPagar)));
-  const w = (v: number) => `${(v * 100) / max}%`;
-  const pct = (v: number, de: number) => (de ? Math.round((v * 100) / de) : 0);
-  // El detalle sale al pasar el cursor por las barras o al enfocarlas, se puede recorrer con el cursor y se cierra con Escape (WCAG 1.4.13).
-  const [cerrado, setCerrado] = useState<string | null>(null);
-  return (
-    <div>
-      {filas.map((r, i) => {
-        const tono = TONO_BARRA[r.estado] ?? "verde";
-        const entregado = r.girado + r.conActaPorPagar;
-        const libre = Math.max(0, r.tope - r.comprometido);
-        const id = `rubro-detalle-${i}`;
-        return (
-          <div key={r.nombre} className="rubro">
-            <span>{r.nombre}</span>
-            <div className="rubro-grafica" data-cerrado={cerrado === r.nombre ? "" : undefined}
-              onKeyDown={(e) => { if (e.key === "Escape") setCerrado(r.nombre); }} onMouseLeave={() => setCerrado(null)} onBlur={() => setCerrado(null)}>
-            <div className="rubro-pista" role="img" tabIndex={0} aria-describedby={id}
-              aria-label={`${r.nombre}, ${r.estado.toLowerCase()}: tope ${m(r.tope)} millones, comprometido ${m(r.comprometido)}, entregado con constancia ${m(entregado)}, girado ${m(r.girado)}`}>
-              <span className="rubro-base" style={{ width: w(r.tope) }} />
-              <span className={`rubro-comp rubro-${tono}`} style={{ width: w(r.comprometido) }} />
-              <span className="rubro-acta" style={{ width: w(entregado) }} />
-              <span className="rubro-girado" style={{ width: w(r.girado) }} />
-              <span className="rubro-tope" style={{ left: w(r.tope) }} />
-            </div>
-            <div className="rubro-detalle" role="tooltip" id={id}>
-              <strong>{r.nombre} · {r.estado}</strong>
-              <dl>
-                <div><dt>Tope del rubro</dt><dd><Millones v={r.tope} /></dd></div>
-                <div><dt><i className="muestra" data-tono={tono} />Comprometido</dt><dd><Millones v={r.comprometido} /> · {pct(r.comprometido, r.tope)} %</dd></div>
-                <div><dt>Libre para asignar</dt><dd><Millones v={libre} /></dd></div>
-                <div><dt><i className="muestra" data-tono="turquesa" />Entregado con constancia</dt><dd><Millones v={entregado} /> · {pct(entregado, r.comprometido)} % de lo comprometido</dd></div>
-                <div><dt><i className="muestra" data-tono="azul" />Girado</dt><dd><Millones v={r.girado} /></dd></div>
-                {r.sinEntregar > 0 && <div><dt>Comprometido sin entregar</dt><dd><Millones v={r.sinEntregar} /></dd></div>}
-              </dl>
-              {r.sobreTope && <p>Lo comprometido o entregado pasa del tope: revisar.</p>}
-            </div>
-            </div>
-            <span className="mono rubro-cifra">{m(r.comprometido)} de {m(r.tope)} M · {pct(r.comprometido, r.tope)} %</span>
-            <Sem palabra={r.estado} />
-          </div>
-        );
-      })}
-      <ul className="clave clave-barras" aria-label="Cómo leer la gráfica">
-        <li><i className="muestra" data-tono="verde" />Comprometido, con cupo</li>
-        <li><i className="muestra" data-tono="ambar" />Cerca del tope</li>
-        <li><i className="muestra" data-tono="rojo" />En el tope</li>
-        <li><i className="muestra muestra-linea" data-tono="turquesa" />Entregado con constancia</li>
-        <li><i className="muestra muestra-linea" data-tono="azul" />Girado</li>
-        <li><i className="muestra muestra-tope" />Tope del rubro</li>
-        <li className="sec">Misma escala en todos los rubros. Pasa el cursor por las barras, o enfócalas, para ver el detalle.</li>
-      </ul>
-    </div>
-  );
-}
 
 /** Botones de filtro con su conteo (lienzo: «Todos (7)», «Con alerta»…). */
 export function Filtros<T extends string>({ opciones, valor, onCambio }: {

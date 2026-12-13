@@ -3,7 +3,8 @@
 import { Copiable } from "@/components/copiar";
 import Link from "next/link";
 import { useState } from "react";
-import { BarrasRubro, Cop, EtqRubro, Filtros, LineaContable, Pagina, Panel, Sem, Titular, pct, useBusqueda } from "@/components/ui";
+import { Cop, EtqRubro, Filtros, Pagina, Panel, Sem, Titular, useBusqueda } from "@/components/ui";
+import { FondoBarra, RubrosGrafico } from "@/components/graficos";
 import { TablaDatos } from "@/components/tabla";
 import { Icono } from "@/components/iconos";
 import { INICIO_ROL, useDemo } from "@/lib/demo/estado";
@@ -17,6 +18,7 @@ export default function Control() {
   const [vista, setVista] = useState<Vista>("todos");
   const { coincide, campo } = useBusqueda();
   const c = cifras(datos);
+  const barras = barrasRubro(datos);
   const suma = (fs: typeof datos.facturas) => fs.reduce((t, f) => t + f.evaluacion.valor, 0);
   const retenidas = datos.facturas.filter((f) => f.flujo.estado === "Retenida");
   const enRevision = datos.facturas.filter((f) => f.flujo.estado === "En revisión");
@@ -39,17 +41,13 @@ export default function Control() {
       acciones={<><Link href={inicio} className="btn btn-sec">Ver pendientes</Link><Link href="/publico" className="btn btn-sec">Ver tablero público</Link></>}>
       <Titular valor={retenido} frase="retenidos antes de pagarse"
         nota={<>En <span className="mono">{retenidas.length}</span> facturas en rojo que solo se liberan con dos firmas. Otras <span className="mono">{enRevision.length}</span> esperan revisión por <Cop v={suma(enRevision)} />.</>} />
-      <LineaContable terminos={[
-        { rotulo: "Disponible", valor: c.disponible, nota: "tope de los rubros" },
-        { rotulo: "Comprometido", valor: c.comprometido, nota: pct(c.comprometido, c.disponible), op: "−" },
-        { rotulo: "Saldo por asignar", valor: c.disponible - c.comprometido, nota: pct(c.disponible - c.comprometido, c.disponible), op: "=" },
-        { rotulo: "Entregado con constancia", valor: c.conActa, nota: pct(c.conActa, c.disponible), aparte: true },
-        { rotulo: "Girado a proveedores", valor: c.girado, nota: pct(c.girado, c.disponible), aparte: true },
-      ]} />
+      <Panel titulo="Cómo va el fondo" nota="pasa el cursor por cada parte para ver la cifra" fuente="asignaciones aprobadas, entregas confirmadas y pagos registrados en Centinela">
+        <FondoBarra filas={barras} disponible={c.disponible} />
+      </Panel>
 
       <div className="columnas">
-        <Panel titulo="Presupuesto por rubro" nota="millones de pesos" fuente="asignaciones aprobadas, entregas confirmadas y pagos registrados en Centinela" style={{ flex: "2 1 560px" }}>
-          <BarrasRubro filas={barrasRubro(datos)} />
+        <Panel titulo="Presupuesto por rubro" nota="todos en la misma escala" fuente="asignaciones aprobadas, entregas confirmadas y pagos registrados en Centinela" style={{ flex: "2 1 560px" }}>
+          <RubrosGrafico filas={barras} />
         </Panel>
         <Panel titulo={<>Alertas abiertas <span className="mono">({abiertas.length})</span></>} style={{ flex: "1 1 340px" }}
           nota={<Link href={inicio}>Ver todas</Link>}>
