@@ -1,0 +1,63 @@
+"use client";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { Cop, Pagina, Sem } from "@/components/ui";
+import { useDemo } from "@/lib/demo/estado";
+import { parametros as par, semilla } from "@/lib/demo/datos";
+import { diasEntre, pesos } from "@/lib/reglas/numeros";
+import { NOMBRES_ALERTA_PROVEEDOR, type AlertasProveedor } from "@/lib/reglas";
+
+export default function Ficha() {
+  const { id } = useParams<{ id: string }>();
+  const { datos } = useDemo();
+  const p = semilla.proveedores.find((x) => x.id === id);
+  const e = datos.proveedores.find((x) => x.id === id);
+  if (!p || !e) return <Pagina titulo="Proveedor no encontrado"><Link href="/proveedores">Volver</Link></Pagina>;
+  const dias = diasEntre(par.fecha_emergencia, p.fechaMatricula);
+  const filas: [keyof AlertasProveedor, string, string][] = [
+    ["recienCreado", `Matriculado el ${p.fechaMatricula}: ${dias < 0 ? `${-dias} días después` : `${dias} días antes`} de la emergencia (alerta si son menos de ${par.dias_recien_creado})`, "RUES"],
+    ["sinRenovar", `Último año renovado: ${p.ultimoAnoRenovado}`, "RUES"],
+    ["sinTrayectoria", `${p.contratosPrevios} contratos públicos previos`, "SECOP, perfil"],
+    ["sancionado", `${p.sanciones} sanciones registradas`, "SECOP, sanciones, y Procuraduría"],
+    ["conflictoInteres", p.representanteServidor ? "El representante legal es servidor público" : "El representante no aparece como servidor público", "SIGEP"],
+    ["tamanoAtipico", `Comprometido COP ${pesos(e.comprometido)} frente a ingresos declarados COP ${pesos(p.ingresos)}`, "RUES, información financiera"],
+    ["sinRutOBeneficiarios", `RUT ${p.rutActivo ? "activo" : "inactivo"} · beneficiarios finales ${p.beneficiariosFinales ? "registrados" : "sin registrar"}`, "DIAN y RUB (simulado)"],
+  ];
+  const asig = datos.asignaciones.filter((a) => a.proveedor === id);
+  const fact = datos.facturas.filter((f) => f.proveedor === id);
+  return (
+    <Pagina titulo={p.nombre ?? p.id} sub={<>NIT <span className="mono">{p.nit}</span> (ficticio) · CIIU <span className="mono">{p.ciiu}</span> · inscrito en Centinela el {p.inscripcion}{p.zonaAfectada ? " · de la zona afectada" : ""}</>}
+      acciones={<Link href="/proveedores">Volver</Link>}>
+      <section className="panel fila" style={{ alignItems: "center", gap: 28 }}>
+        <div><div className="sec" style={{ fontSize: 12 }}>Semáforo</div><Sem palabra={e.semaforo} /></div>
+        <div><div className="sec" style={{ fontSize: 12 }}>Límite</div><Cop v={e.limite} /></div>
+        <div><div className="sec" style={{ fontSize: 12 }}>Comprometido</div><Cop v={e.comprometido} /></div>
+        <div className="sec" style={{ marginLeft: "auto", fontSize: 13 }}>
+          Datos de la demo: ficticios. En vivo salen de Croma; el botón Refrescar se conecta en el bloque de integración.
+          <button className="btn btn-sec" disabled style={{ marginLeft: 8 }}>Refrescar</button>
+        </div>
+      </section>
+      <table className="tabla">
+        <thead><tr><th>Revisión</th><th>Resultado</th><th>Dato</th><th>Fuente</th></tr></thead>
+        <tbody>
+          {filas.map(([k, dato, fuente]) => (
+            <tr key={k}><td>{NOMBRES_ALERTA_PROVEEDOR[k]}</td><td><span className={`sem ${e.alertas[k] ? "sem-rojo" : "sem-verde"}`}>{e.alertas[k] ? "Revisar" : "Bien"}</span></td><td>{dato}</td><td className="sec">{fuente}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="sec" style={{ fontSize: 12, marginTop: -8 }}>
+        Límite = COP {pesos(par.limite_base)}{diasEntre(p.inscripcion, par.fecha_emergencia) > par.tarde_dias ? ` × ${par.factor_tarde_bp / 100} % por inscripción tardía` : ""}{p.zonaAfectada ? ` × ${par.factor_local_bp / 100} % por ser local` : ""}.
+      </p>
+      <div className="fila">
+        <section style={{ flex: 1 }}>
+          <h2>Asignaciones</h2>
+          <table className="tabla"><tbody>{asig.map((a) => <tr key={a.id}><td className="mono">{a.id}</td><td>{a.rubro}</td><td className="num"><Cop v={a.monto} /></td><td><Sem palabra={a.decisionActual} /></td></tr>)}</tbody></table>
+        </section>
+        <section style={{ flex: 1 }}>
+          <h2>Facturas</h2>
+          <table className="tabla"><tbody>{fact.map((f) => <tr key={f.id}><td><Link className="mono" href={`/facturas/${f.id}`}>{f.id}</Link></td><td>{f.rubro}</td><td className="num"><Cop v={f.evaluacion.valor} /></td><td><Sem palabra={f.flujo.estado} /></td></tr>)}</tbody></table>
+        </section>
+      </div>
+    </Pagina>
+  );
+}

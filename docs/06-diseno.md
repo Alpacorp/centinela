@@ -1,0 +1,136 @@
+# 06 · Diseño
+
+Centinela controla dinero público, y su estética sale del libro contable, el documento oficial y el periodismo de datos: papel, tinta, tablas densas y cifras alineadas. El color se reserva para lo que significa algo: el semáforo y las acciones.
+
+## Por qué importa
+
+Una interfaz se ve «hecha con IA» cuando todo queda con los valores por defecto. El jurado verá 9 equipos con la misma idea, así que verse distinto y serio suma en Ejecución. Las señales que hay que evitar:
+
+- degradados morados o azul eléctrico, y fondos con brillos;
+- la fuente Inter en todo;
+- tarjetas muy redondeadas con sombra suave y efecto de vidrio;
+- íconos genéricos, emojis en los títulos y textos como «¡Bienvenido! 🚀»;
+- animaciones de aparición en cada elemento;
+- tablas convertidas en tarjetas, y mucho espacio vacío.
+
+## Valores
+
+| Decisión | Valor |
+|---|---|
+| Fondo | Papel cálido `#F5F2EA`. Superficies en blanco `#FFFFFF` |
+| Texto | Tinta `#1C1B19`. Secundario `#5B5850` |
+| Líneas | `#D9D4C7`, de 1 px. Bordes en vez de sombras |
+| Acento | Azul tinta `#1F4E79`, solo para acciones y enlaces |
+| Rojo | Texto `#A4282B` sobre `#F6DCDC` |
+| Ámbar | Texto `#8A5700` sobre `#FBEBC8` |
+| Verde | Texto `#2E6B3F` sobre `#DCEFE1` |
+| Tipografía | IBM Plex Sans para texto. IBM Plex Mono para cifras, NIT, CUFE y códigos, con números tabulares |
+| Formas | Esquinas de 2 px. Sin degradados, sin vidrio, sin sombras salvo en los diálogos |
+| Espaciado | Múltiplos de 4 px. La pantalla puede ser densa, como una hoja de trabajo |
+| Cifras | Pesos con punto de miles (COP 1.250.000), alineadas a la derecha |
+| Movimiento | Solo para cambios de estado, en 150 ms o menos. Se respeta el movimiento reducido |
+| Textos | En español, con datos reales de la demo y verbos claros: «Asignar», «Retener factura», «Liberar con justificación». Nada de relleno |
+
+**El color nunca va solo.** Cada estado lleva su palabra:
+
+| Objeto | Rojo | Ámbar | Verde |
+|---|---|---|---|
+| Proveedor | Rojo · revisar antes de comprometer | Amarillo · aviso | Verde |
+| Asignación | Bloqueada | En revisión | Aprobada |
+| Factura | Retenida | En revisión | Para pago |
+| Rubro | Bloqueado o Sobrecomprometido | En alerta | Abierto |
+
+## Pantallas
+
+Los roles y el flujo de las pantallas siguen el lienzo de Jean Pierre, [«Centinela · Presupuesto y alertas»](https://claude.ai/artifact/HRnveUVkPXDuXX1eEJWA2r): 68 pantallas para gobierno, proveedor, revisor en terreno y público. El prototipo inicial de Wally ya no se usa. El estilo, las palabras del semáforo, las reglas y las cifras son los de este documento, de [03-logica-de-negocio.md](03-logica-de-negocio.md) y de la hoja: el prototipo se ajusta a ellos, no al revés. Decidido el 12 de diciembre de 2026. En la aplicación se dice «asignación» donde el lienzo dice «orden de compra».
+
+### Portada de la demo
+
+- Una línea sobre qué es Centinela.
+- Botones de entrada por rol: «Entrar como coordinadora», «como contratista», «como revisor», «como control interno», «como pagos» y «Ver tablero público». Un clic y el jurado está adentro, sin contraseña.
+- «Cómo probarlo en dos minutos», en 4 pasos.
+- «Reiniciar la demo».
+
+### Inicio de cada rol: «Lo que tienes pendiente hoy»
+
+Es una lista ordenada por riesgo: primero lo rojo, luego lo ámbar. Cada fila muestra:
+
+- el objeto (factura, proveedor o asignación);
+- el monto, en mono y alineado a la derecha;
+- el semáforo, con su palabra;
+- la razón en una línea («sobreprecio de 45 % +43»);
+- una sola acción principal.
+
+Una bandeja vacía dice «Nada pendiente» y muestra lo último que se resolvió.
+
+### Detalle de una alerta
+
+| Zona | Contenido |
+|---|---|
+| Arriba | Semáforo, puntaje y estado |
+| Por qué | Cada regla que se disparó, con su dato y su fuente: «Precio unitario COP 17.400, referencia COP 12.000 (+45 %)» |
+| Evidencia | Factura en la DIAN (existe, emisor, total, eventos), entrega en terreno y asignación |
+| Acciones | Aprobar con nota, pedir soporte o nota crédito, rechazar. Liberar una factura en rojo pide una segunda firma |
+| Historial | Quién hizo qué y cuándo. No se puede editar |
+
+### Rubros
+
+Es una tabla, no tarjetas. Columnas: tope, comprometido, saldo, facturado, para pago, en revisión o retenido, uso del tope y estado. La barra de uso cambia a rojo al llegar al tope.
+
+### Presupuesto y fuentes
+
+- Tabla de movimientos: fecha, tipo, monto, actor, registro, respaldo verificado y destino. Un aporte sin respaldo se ve en ámbar y no suma.
+- Por cada aporte: cuánto cuenta, cuánto se ha asignado con él, su saldo y la lista de asignaciones que financió. Responde «de dónde salió la plata».
+
+### Asignación
+
+- Formulario corto: rubro, proveedor, monto, municipio y fuente. La fuente viene propuesta por orden de llegada y se puede cambiar.
+- Debajo, las cinco revisiones en orden (tope, Reporte 054, límite del proveedor, fuente y semáforo), cada una con su dato: «Cabe: quedan COP 10.000.000 en el rubro. La paga M01».
+- La decisión con su palabra: Aprobada, En revisión o Bloqueada.
+
+### Proveedor
+
+- Ficha con el semáforo, cada alerta y el dato que la explica.
+- Fuente y fecha de cada dato («RUES, consultado el 12 dic 2026»).
+- Botón «Refrescar», con su costo en créditos.
+
+### Contratista
+
+- Inscripción: NIT y correo para avisos. Nada más. Debajo, cada verificación con su fuente (RUES, DIAN, CIIU, SECOP), el semáforo con su palabra y el límite que le corresponde.
+- Carga de factura: subir el XML o escribir el CUFE. Centinela llena el resto y muestra en el acto lo que dice la DIAN.
+- Estado de cada factura, como una lista de pasos: cargada, verificada en la DIAN, precio y cupo, recibido en terreno, para pago, pagada. Si está retenida o en revisión, dice por qué.
+
+### Entrega en terreno (revisor)
+
+- Pantalla para celular: cantidad recibida (ya viene la esperada), estado, foto y confirmar. Si falta algo, pide observación y foto. Sin modo sin conexión en el MVP.
+
+### Tablero público
+
+Ver [02-producto.md](02-producto.md). Barras por rubro, semáforo general, concentración por proveedor y tiempos.
+
+## Recorrido guiado
+
+La primera vez que entra cada rol, 3 o 4 pasos señalan la zona real de la pantalla. Se puede saltar y volver a abrir.
+
+Ejemplo, para control interno:
+
+1. «Esta es tu bandeja. Lo rojo va primero.»
+2. «Abre una alerta para ver por qué salió.»
+3. «Decide: aprobar con nota, pedir soporte o rechazar. Todo queda registrado.»
+
+## Herramientas
+
+- Referencias: Mobbin (pantallas de productos reales), Are.na y Godly. Busquen software contable y periodismo de datos, no plantillas de tableros.
+- Fuentes: IBM Plex en Google Fonts.
+- Componentes: Tailwind con los valores de arriba en el `tailwind.config`. Si se usa shadcn/ui, se cambian color, tipografía y radio en la primera hora.
+
+## Lista de revisión antes de grabar
+
+- [ ] No hay degradados, vidrio, brillos ni sombras grandes.
+- [ ] No aparece Inter ni la fuente del sistema.
+- [ ] Los datos de tabla están en tablas, no en tarjetas.
+- [ ] El color solo aparece en estados y acciones, y cada estado tiene su palabra.
+- [ ] Las cifras están alineadas y en formato colombiano.
+- [ ] No hay emojis, íconos decorativos ni textos de relleno.
+- [ ] Las animaciones solo muestran cambios de estado.
+- [ ] Una persona ajena al equipo entiende cada pantalla en cinco segundos.

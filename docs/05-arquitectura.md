@@ -1,0 +1,149 @@
+# 05 · Arquitectura
+
+Una sola aplicación Next.js en Vercel. Las reglas son funciones puras con pruebas, las consultas a Croma salen solo del servidor y todo cambio queda en un registro que no se borra.
+
+## Stack
+
+| Pieza | Elección | Por qué |
+|---|---|---|
+| Aplicación | Next.js (App Router) con TypeScript | Interfaz y API en el mismo proyecto. Las llamadas a Croma van en rutas del servidor |
+| Despliegue | Vercel, desde la primera hora | Link público para el jurado en todo momento |
+| Base de datos | Supabase: Postgres, autenticación y almacenamiento | Una sola cuenta para datos, usuarios, XML de facturas y fotos de entrega |
+| Analítica (opcional) | ClickHouse | Patrocina el reto. Útil para el tablero y las alertas si sobra tiempo. No es obligatorio |
+| Correo | Resend | Avisos de alertas asignadas y pagos retenidos |
+| Interfaz | Tailwind, con los valores de [06-diseno.md](06-diseno.md). shadcn/ui solo si se cambian sus colores, fuentes y radios en la primera hora | |
+| Pruebas | Vitest | Los 35 casos de factura y 19 de asignación de la hoja como pruebas de las reglas |
+
+## Componentes
+
+```mermaid
+flowchart TB
+    subgraph Navegador
+        UI[Pantallas por rol<br/>bandeja de alertas]
+        PUB[Tablero público]
+    end
+    subgraph Vercel["Next.js en Vercel"]
+        API[Rutas del servidor<br/>/api/...]
+        REG[Motor de reglas<br/>funciones puras]
+        CRO[Cliente de Croma<br/>con caché]
+    end
+    subgraph Supabase
+        DB[(Postgres)]
+        ST[(Almacenamiento<br/>XML y fotos)]
+        AU[Autenticación]
+    end
+    UI --> API
+    PUB --> API
+    API --> REG
+    API --> CRO
+    CRO --> CROMA[api.croma.run]
+    API --> DB
+    API --> ST
+    UI --> AU
+    API --> MAIL[Resend]
+    DB -. opcional .-> CH[(ClickHouse)]
+```
+
+- **El motor de reglas no conoce la base de datos.** Recibe datos y parámetros y devuelve alertas, puntaje, semáforo y la explicación. Así se prueba con los casos de la hoja.
+- **El adaptador de fuentes** tiene dos modos detrás de la misma interfaz: simulado (por defecto, con los datos de la hoja, como pide el reto) y Croma en vivo. Ver D4 en [10-plan-de-trabajo.md](10-plan-de-trabajo.md).
+- **El cliente de Croma** es un módulo: busca en caché, si no hay llama a Croma, guarda la respuesta y la normaliza. Para trabajos en cola, consulta `/jobs/<id>` hasta que terminan.
+- **La llave de Croma** es la variable de entorno `CROMA_API_KEY`, configurada en Vercel. Nunca se escribe en el repositorio.
+
+### Dónde entra la IA
+
+El reto pide que la IA extraiga los datos de las facturas. El XML ya trae NIT, CUFE, cantidades y valores, y esos se leen sin IA. Claude entra en dos sitios, siempre desde el servidor:
+
+1. **Ítem de referencia.** Cuando la línea del XML no trae un código que coincida con R01, R02…, Claude sugiere el ítem de la lista a partir de la descripción («colchoneta espuma 1,90 m» → R03). Una persona lo confirma antes de calcular el puntaje.
+2. **Resumen del expediente.** En cada alerta, Claude resume en dos líneas qué reglas se dispararon y con qué datos, a partir de la explicación que ya da el motor de reglas.
+
+La IA nunca decide ni cambia un puntaje: el motor de reglas es determinista y sus pruebas no dependen de ella. Si Claude no responde, la persona elige el ítem de la lista y el expediente muestra la explicación del motor.
+
+## Modelo de datos
+
+```mermaid
+erDiagram
+    EMERGENCIA ||--o{ MOVIMIENTO : tiene
+    EMERGENCIA ||--o{ RUBRO : reparte
+    EMERGENCIA ||--o{ PARAMETRO : configura
+    EMERGENCIA ||--o{ CAMBIO_PORCENTAJE : registra
+    MOVIMIENTO ||--o{ ASIGNACION : financia
+    MUNICIPIO ||--o{ ASIGNACION : ubica
+    PRECIO_REFERENCIA ||--o{ FACTURA : compara
+    PROVEEDOR ||--o{ VALIDACION : tiene
+    RUBRO ||--o{ ASIGNACION : recibe
+    PROVEEDOR ||--o{ ASIGNACION : recibe
+    ASIGNACION ||--o{ ENTREGA : se_confirma_con
+    ASIGNACION ||--o{ FACTURA : se_cobra_con
+    FACTURA ||--o{ ALERTA : levanta
+    FACTURA ||--o| PAGO : se_paga_con
+    ALERTA ||--o{ DECISION : se_resuelve_con
+```
+
+| Tabla | Campos clave | Notas |
+|---|---|---|
+| `emergencias` | id, nombre, fecha, estado | Una por evento |
+| `usuarios` | nombre, correo, rol (coordinadora, operador, contratista, revisor, control interno, pagos, público), NIT si es contratista, municipio si es revisor | Usuarios de demo, uno por botón de la portada. El rol decide qué puede hacer (RLS y separación de funciones) |
+| `movimientos` | emergencia, fecha, tipo (entrada o salida), monto, motivo, actor, tipo de actor (público, cooperación o privado), registro (obligatorio o voluntario), respaldo verificado, destino (libre o un rubro), descuenta de (para salidas) | Solo se agregan filas. El saldo de cada aporte se calcula |
+| `rubros` | emergencia, nombre, porcentaje inicial | Los porcentajes suman 100 % |
+| `cambios_porcentaje` | emergencia, fecha, rubro que cede, rubro que recibe, puntos, justificación, aplicado_por, revisado_por, estado de la revisión | Solo se agregan filas. Aplica con una firma y se revisa después |
+| `parametros` | emergencia, clave, valor, propuesto_por, firmado_por | Un cambio exige dos firmas |
+| `proveedores` | nit, razón social, actividad CIIU, fecha de inscripción en Centinela, zona afectada, cuenta registrada | El límite se calcula con la inscripción y la zona |
+| `validaciones` | proveedor, fecha, fuente, respuesta normalizada (matrícula, último año renovado, contratos previos, sanciones, representante es servidor, ingresos, RUT activo, beneficiarios finales), alertas, semáforo | Historial. La última manda |
+| `asignaciones` | rubro, proveedor, monto, fecha, municipio, fuente (movimiento que la paga), ítem, cantidad y precio unitario (opcionales), resultado de cada revisión (tope, Reporte 054, límite, fuente), semáforo del proveedor en esa fecha, por qué, decisión | Bloqueada, En revisión, Aprobada o Rechazada. Solo Aprobada y En revisión reservan cupo. Control interno decide las que están En revisión: Aprobada conserva el cupo, Rechazada lo libera |
+| `entregas` | asignación, cantidad recibida, foto, quién, cuándo | |
+| `facturas` | asignación, proveedor, rubro, número, CUFE, fecha, ítem, cantidad, precio unitario, valor, municipio de entrega, entidad que compra, recibido, cantidad recibida, estado, vía urgente (activada por, justificación, revisada por, resultado) | Un solo ítem por factura. El XML va al almacenamiento. Estados: Cargada, En revisión, Retenida, Para pago, Pagada, Pagada con observación y Rechazada |
+| `municipios` | código DIVIPOLA, nombre, departamento, en el Reporte 054 | La muestra de la demo es simulada |
+| `precios_referencia` | código, ítem, unidad, rubro, precio (mediana de SECOP II), número de contratos, actividades CIIU que corresponden, fuente del precio | Base del sobreprecio y de «actividad no corresponde» |
+| `alertas` | factura o proveedor, tipo, puntos, explicación, estado | |
+| `decisiones` | alerta, factura o asignación, acción, nota, quién, cuándo | Aprobar, pedir soporte, rechazar, liberar, activar o revisar la vía urgente |
+| `pagos` | factura, fecha, monto, cuenta | En el MVP, manual o por CSV |
+| `cache_croma` | clave, respuesta, as_of, consultado_en, créditos | |
+| `auditoria` | tabla, id, acción, antes, después, quién, cuándo, hash anterior, hash | Solo se agregan filas. Registro encadenado con SHA-256 (D12): cambiar una fila rompe la cadena |
+
+Los saldos no se guardan: se calculan. Tope, comprometido, facturado, para pago y retenido salen de los movimientos, las asignaciones y las facturas.
+
+## Seguridad
+
+| Riesgo | Control |
+|---|---|
+| Alguien edita o borra un registro | Las tablas de movimientos, decisiones y auditoría solo admiten `INSERT`, con políticas de Supabase (RLS) y un disparador que rechaza `UPDATE` y `DELETE` |
+| Un rol hace lo que no le toca | RLS por rol, según la tabla de separación de funciones de [03-logica-de-negocio.md](03-logica-de-negocio.md) |
+| Cambio silencioso de parámetros | Un cambio queda propuesto hasta la segunda firma, y se publica |
+| Reasignación de porcentajes sin control | Aplica al instante con la firma de quien coordina, queda publicada con su justificación y entra a la bandeja del operador para revisión. Quien la aplicó no puede revisarla |
+| Fuga de la llave de Croma | Solo en el servidor. Las rutas validan el rol antes de llamar a Croma |
+| Datos personales | La cédula del representante se guarda cifrada. El tablero público lee solo vistas agregadas |
+| Abuso de la demo | Usuarios de demo en una emergencia de demo, y un botón que la reinicia desde la semilla |
+
+## Estructura sugerida del repositorio
+
+```text
+/
+├── CLAUDE.md
+├── README.md
+├── docs/                 ← esta carpeta
+├── app/
+│   ├── (roles)/          ← pantallas por rol
+│   ├── publico/          ← tablero público
+│   └── api/
+├── lib/
+│   ├── reglas/           ← proveedor.ts, asignacion.ts, factura.ts, puntaje.ts
+│   ├── croma/            ← cliente.ts, cache.ts, normalizar.ts
+│   └── db/
+├── supabase/
+│   ├── migrations/
+│   └── seed.sql          ← datos de demo, desde la hoja
+└── tests/
+    └── reglas.test.ts    ← los casos de la hoja
+```
+
+## Orden de construcción en las 24 horas
+
+Las horas, los responsables y los cortes están en los bloques de [10-plan-de-trabajo.md](10-plan-de-trabajo.md). En resumen:
+
+1. Repositorio, despliegue vacío en Vercel y proyecto de Supabase (H0 a H1).
+2. Tablas, semilla y motor de reglas con las pruebas de la hoja en verde (H1 a H5).
+3. Del aporte a la asignación, con el cliente de Croma, su caché y la validación del proveedor (H5 a H10).
+4. Facturas, recibido en terreno y bandeja de control interno (H10 a H15).
+5. Cuadre, bitácora y tablero público (H15 a H19).
+6. Reinicio de la demo, recorrido guiado y prueba de punta a punta; se congelan funciones a las H22 (H19 a H22).
+7. Video y entrega (H22 a H24).

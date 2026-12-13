@@ -1,0 +1,159 @@
+# 09 · Decisiones y pendientes
+
+Este archivo registra lo que el equipo ya decidió y por qué, para no volver a discutirlo, y lo que falta resolver. Cada decisión nueva se agrega arriba de su tabla con su fecha.
+
+## Decisiones
+
+| Fecha | Decisión | Por qué |
+|---|---|---|
+| 2026-12-12 | El tope del sobreprecio (50), el medio punto por punto porcentual y el puntaje máximo (100) son parámetros, no números en el código | Ningún umbral va en el código. Estaban en el texto y en la fórmula de la hoja, no como filas |
+| 2026-12-12 | Los mensajes de la asignación escriben «COP» en todos los montos | El ejemplo del límite del proveedor no lo llevaba; el código lo pone siempre |
+| 2026-12-12 | Una asignación En revisión que control interno rechaza queda «Rechazada» y libera el cupo y el saldo de la fuente | El documento decía que se liberaba, pero no nombraba el estado |
+| 2026-12-12 | Repositorio `centinela/`: `docs/`, `datos/centinela_datos_demo.xlsx`, `herramientas/` (generador de la hoja y extractor de casos), `lib/reglas/` y `tests/` | El motor y sus pruebas leen los casos de `tests/fixtures/`, que salen de la hoja |
+| 2026-12-12 | Vía urgente: la activa control interno sobre una factura Retenida, con justificación pública; pasa a Para pago y sigue en rojo. Otra persona de control interno la revisa en 48 horas. Si la rechaza ya pagada, queda «Pagada con observación» y se abre un recobro; el pago no se deshace | Lo vital no espera, la alerta no se borra y nada se borra. Pruebas U3 a U6 en [07-casos-de-prueba.md](07-casos-de-prueba.md) |
+| 2026-12-12 | Las asignaciones En revisión (proveedor en rojo) las decide control interno, nunca la coordinadora que asignó | Separación de funciones. Pruebas U7 y U8 |
+| 2026-12-12 | La asignación lleva ítem, cantidad y precio unitario opcionales. El contratista elige la asignación al cargar la factura, y cada factura lleva un solo ítem | El revisor en terreno necesita la cantidad esperada. Las reglas y los 35 casos no cambian |
+| 2026-12-12 | «No existe en la DIAN» suma 100 puntos. «Sin datos financieros», «datos compartidos» y «cuenta cambiada» son avisos sin puntos en el MVP | Es la regla que se ve en la demo. Las otras tres no tienen casos ni datos confirmados en el RUES |
+| 2026-12-12 | La IA sugiere el ítem de referencia desde la descripción del XML y resume el expediente. Una persona confirma el ítem, y la IA nunca decide ni cambia un puntaje | Cumple «la IA extrae datos» sin volver aleatorio al motor de reglas |
+| 2026-12-12 | Cifras del pitch: 84 % de contratos directos y $58,29 billones (reto), y 1.243 contratos, de 275.000 a 289.000 millones, con el 77 % del valor por urgencia manifiesta (consulta propia). No se usan 1.871 contratos ni $401.207 millones | Solo cifras con fuente verificada |
+| 2026-12-12 | El guion del video dura 90 segundos | El evento admite hasta 2 minutos y el reto sugiere de 1 a 1,5 |
+| 2026-12-12 | Al repositorio van `centinela-docs/`, `centinela_datos_demo.xlsx`, `hoja_centinela.py` y `cachear_valores.py`. No van la copia con NIT reales, `lupa_previa_datos_demo.xlsx`, `probar_lupa.py`, `probar_validacion.py`, las versiones v1 a v3 de la hoja ni los JSON de SECOP | Los que no van tienen NIT o nombres de empresas reales, o ya no se usan. Sujeto al permiso de la organización |
+| 2026-12-12 | El sobreprecio se mide contra la mediana del precio unitario del ítem en SECOP II, no contra el percentil 75 | La mediana es la cifra que entiende cualquiera y no infla la referencia con los contratos más caros. El lienzo de Jean Pierre usaba el P75 y el prototipo de Wally la mediana |
+| 2026-12-12 | El prototipo de referencia es el lienzo de Jean Pierre, [«Centinela · Presupuesto y alertas»](https://claude.ai/artifact/HRnveUVkPXDuXX1eEJWA2r). El prototipo inicial de Wally ya no se usa | Es el más completo (68 pantallas, cuatro tipos de usuario) y el que el equipo eligió |
+| 2026-12-12 | «Revisor» es quien verifica la entrega en terreno, como en el lienzo de Jean Pierre. Quien decide sobre las alertas se llama «control interno» | Los dos prototipos usaban «revisor» para cosas distintas. Un nombre por rol evita confusiones en pantallas, pruebas y video |
+| 2026-12-12 | El plazo de la bandeja de control interno es de 48 horas (antes 4), igual que la revisión de la vía urgente. Si nadie decide en ese plazo, la alerta pasa a la siguiente persona de control interno | Un plazo realista para control interno en una emergencia, y uno solo para recordar |
+| 2026-12-12 | Los roles son los del lienzo de Jean Pierre: coordinadora (absorbe administración y compras), contratista (se inscribe con su NIT y carga su factura), revisor (verifica en terreno) y control interno (decide sobre las alertas). Pagos y el operador se mantienen para la separación de funciones | El lienzo muestra mejor cómo trabaja cada persona. Pagos y el operador firman lo que nadie puede hacer solo |
+| 2026-12-12 | En diseño, reglas y cifras manda la documentación: el lienzo se ajusta a [06-diseno.md](06-diseno.md), [03-logica-de-negocio.md](03-logica-de-negocio.md) y la hoja | Un solo criterio para que la aplicación, las pruebas y el video no se contradigan |
+| 2026-12-12 | Los casos de prueba son los de este repositorio: 35 facturas (F01 a F35) y 19 asignaciones (A01 a A19), con la hoja `centinela_datos_demo.xlsx`. La tabla «Casos de prueba (32)» del Miro (C01 a C32, reglas R1 a R10) queda como borrador y no se usa | Las pruebas en Vitest, la demo y el video tienen que usar los mismos datos. Este set ya cubre las reglas del reto oficial, el presupuesto por rubro y la fuente de cada asignación |
+| 2026-12-12 | Las facturas entran por XML o por CUFE. La lectura de PDF queda fuera del MVP | La factura electrónica ya trae sus datos en el XML y se verifica en la DIAN con el CUFE. Leer PDF suma trabajo y errores sin cambiar ninguna regla |
+| 2026-12-12 | Los cambios de porcentaje entre rubros aplican con una firma y se revisan después. Los cambios de parámetros siguen con dos firmas antes de aplicar | El reto pide reasignar rápido. Dos firmas antes frenarían compras urgentes; la revisión posterior y el registro público mantienen el control |
+| 2026-12-12 | Cada asignación lleva su fuente (el aporte que la paga). Por defecto, el aporte libre más antiguo con saldo; los aportes con destino solo pagan su rubro | Para saber de qué movimiento salió cada peso y rendir cuentas a cooperación y privados. Probado con M05, A18 y A19 |
+| 2026-12-12 | Stack: Next.js en Vercel, Supabase, Resend. ClickHouse es opcional | Interfaz y API en un proyecto. Datos, autenticación y archivos en una cuenta. ClickHouse patrocina, pero no es obligatorio |
+| 2026-12-12 | Demo con datos mixtos: cifras del sismo en SECOP y validación en vivo de un NIT, reales; proveedores (NIT 999…), asignaciones y facturas de la demo, simulados | Las facturas de la emergencia no son públicas, y el repositorio no nombra empresas reales |
+| 2026-12-12 | Pagos manuales o por CSV en el MVP | SIIF Nación no está en Croma ni tiene datos abiertos conocidos |
+| 2026-12-12 | Centinela se presenta como complemento de Colombia Compra y la Contraloría, no como competencia | Cubre el hueco del pago. Muestra que el equipo conoce el ecosistema |
+| 2026-12-12 | Gobierno en tres papeles: entidad que usa, operador neutral que firma y código abierto | Nadie tiene todo el poder. Resiste los cambios de gobierno |
+| 2026-12-11 | Nombre: Centinela (antes Lupa Previa) | Lo propuso Carlos. Se integraron su compra partida y su puntaje de 0 a 100 |
+| 2026-12-11 | La constancia de recibido es el evento 032 de la DIAN | Es el evento oficial «recibo del bien o prestación del servicio» (Resolución DIAN 227 de 2025) |
+| 2026-12-11 | Las repetidas se detectan también por CUFE | Es el identificador único de la factura electrónica |
+| 2026-12-11 | Tamaño atípico al 100 % de los ingresos (antes 50 %) | Con 50 %, un proveedor con 34 contratos salía en amarillo por poco |
+| 2026-12-11 | Las facturas retenidas o en revisión no gastan cupo | Si se rechazan, no deben bloquear el rubro |
+| 2026-12-11 | Una asignación a un proveedor en rojo queda «En revisión» y reserva su cupo | El dinero alcanza, pero el proveedor necesita una persona antes de comprometerlo |
+| 2026-12-11 | Si sale presupuesto, no se deshace nada: el rubro queda sobrecomprometido | Deshacer compromisos ya firmados no es realista |
+| 2026-12-11 | Reto 03 Reconstrucción | El reto pide justo esto, y Croma tiene las fuentes |
+
+## Pendientes
+
+### Antes de programar (revisión final del 12 dic.)
+
+Revisión general antes de crear el proyecto. Ya están verificados:
+
+- los 25 parámetros de la hoja contra [03-logica-de-negocio.md](03-logica-de-negocio.md);
+- las 35 facturas, las 19 asignaciones, los proveedores y el cuadre por rubro contra [07-casos-de-prueba.md](07-casos-de-prueba.md);
+- las cifras del recorrido de la demo.
+
+Todo coincide. Queda lo siguiente; entre paréntesis va la recomendación.
+
+**Recomendaciones aplicadas el 12 dic.** en 02, 03, 05, 06, 07, 08, 10 y en la hoja; los puntos marcados [x] ya están en esos documentos. Siguen abiertos los nombres de los frentes y el permiso de la organización.
+
+**Bloquea el arranque**
+
+- [ ] **Nombres de los frentes A, B y C** en [10-plan-de-trabajo.md](10-plan-de-trabajo.md), sección 3.
+- [ ] **Permiso de la organización** para subir al repositorio los documentos y la hoja preparados antes del evento.
+- [x] **Qué va al repositorio público.**
+  - Sí van:
+    - la carpeta `centinela-docs/`;
+    - `centinela_datos_demo.xlsx`, que no tiene NIT reales;
+    - `hoja_centinela.py` y `cachear_valores.py`.
+  - No van:
+    - `centinela_datos_demo_con_nits_reales.xlsx`, `lupa_previa_datos_demo.xlsx`, `probar_lupa.py` y `probar_validacion.py`, que tienen NIT y nombres de empresas reales;
+    - las versiones v1 a v3 de la hoja, que ya no se usan;
+    - los JSON de SECOP descargados.
+
+**Reglas que faltan por definir**
+
+- [x] **Vía urgente.** La regla tiene su plazo de 48 horas, pero no su flujo ni un caso de prueba.
+  - Lo que ya muestra el lienzo:
+    - la activa control interno desde el expediente de una factura Retenida, con una justificación obligatoria que se publica;
+    - la factura pasa a Para pago y sigue visible en rojo.
+  - Falta decidir qué pasa si la revisión de las 48 horas la rechaza cuando ya se pagó. Recomendación: no se deshace el pago; queda «Pagada con observación», se abre un pendiente de recobro y entra en la exportación para la Contraloría.
+  - Falta también una prueba en Vitest, aparte de la hoja.
+- [x] **Quién decide una asignación «En revisión»** (proveedor en rojo). [03-logica-de-negocio.md](03-logica-de-negocio.md) dice quién no puede, pero no quién sí. (Control interno; nunca la coordinadora que asignó.)
+- [x] **Asignación con ítem y cantidad.** La orden de compra del lienzo y el flujo de [02-producto.md](02-producto.md) llevan ítem, cantidad y precio unitario. La tabla `asignaciones` y la hoja no los llevan, y el revisor necesita la cantidad esperada.
+  - Recomendación: agregarlos a `asignaciones` como campos opcionales; las reglas no cambian.
+  - Al cargar la factura, el contratista elige su asignación, como en el lienzo.
+  - En el MVP, cada factura tiene un solo ítem.
+- [x] **Reglas marcadas [nueva] en [03-logica-de-negocio.md](03-logica-de-negocio.md):** sin datos financieros, datos compartidos, no existe en la DIAN y cuenta cambiada. Ninguna tiene puntos ni caso de prueba. (Para el MVP: «no existe en la DIAN» con 100 puntos y una prueba, porque sale en el paso 7 de la demo. Las otras tres se muestran como aviso sin puntos, o se dejan fuera.)
+- [x] **Dónde entra la IA.** El reto pide que la IA extraiga los datos de las facturas, pero el XML ya trae los datos estructurados.
+  - Recomendación: Claude sugiere el ítem de referencia (R01…) a partir de la descripción de la línea del XML y una persona lo confirma; también resume el expediente de cada alerta.
+  - Nunca decide.
+  - Preguntar a los mentores cómo se activan los créditos.
+- [x] **Cifras del pitch.** D14 en [10-plan-de-trabajo.md](10-plan-de-trabajo.md) usa 1.871 contratos y $401.207 millones, que no tienen fuente en estos documentos. [01-contexto.md](01-contexto.md) y el guion usan 1.243 contratos, de 275.000 a 289.000 millones, con el 77 % del valor por urgencia manifiesta. El 84 % del reto se mide sobre el número de contratos y puede ir junto al 77 %, que se mide sobre el valor. (Usar el 84 % del reto y las cifras de 01; quitar 1.871 y 401.207.)
+- [x] **Duración del video.** El evento admite hasta 2 minutos; el reto sugiere de 1 a 1,5. El guion de [08-demo-y-entrega.md](08-demo-y-entrega.md) dura 2 minutos. (Recortarlo a 90 segundos.)
+
+**Arreglo pendiente en la hoja**
+
+- [x] La fila «Plazo de la bandeja de revisión» de Parámetros dice «Si un revisor no decide…»; debe decir control interno.
+  - Hay que corregir el texto en `hoja_centinela.py` y regenerar las dos hojas.
+  - Ninguna cifra cambia.
+
+**Menor, se puede decidir construyendo**
+
+- [x] El ejemplo del flujo en [02-producto.md](02-producto.md) usa una inundación en el Chocó con COP 5.000 millones y carpas a COP 400.000. Pasarlo al sismo y a las cifras de la hoja.
+- [x] F34 la compra la Fundación, pero entra en el cuadre del fondo, y el aporte M04 de la Fundación no tiene respaldo. Aclararlo en [07-casos-de-prueba.md](07-casos-de-prueba.md) o dejarlo así: es una compra registrada, no plata del fondo.
+- [x] Vocabulario: el lienzo dice «orden de compra» donde estos documentos dicen «asignación». (En la aplicación, «asignación».)
+
+
+### Del evento (preguntar a la organización)
+
+- [ ] **¿Se puede subir esta carpeta de documentos al repositorio?** La regla dice que no se puede llegar con código hecho, solo la idea. Estos archivos son investigación y especificación, no código. Confírmenlo antes de subirlos. Si la respuesta es no, se usan como notas del equipo y se reescriben en el evento.
+- [ ] ¿La hoja de cálculo cuenta como código previo? Si hay duda, se rehace en el evento como parte del trabajo.
+- [ ] ¿Qué rubros y porcentajes usa el PNUD? ¿Hay una matriz de ejemplo?
+- [ ] ¿El jurado traerá facturas o datos de prueba propios?
+- [ ] ¿Hay créditos de Croma adicionales para los equipos?
+- [ ] ¿Quién se queda con el proyecto si gana? Las bases dicen que la propiedad intelectual es del equipo: confirmen qué pasa después.
+
+### Del producto
+
+- [ ] Acordar con el PNUD el umbral de tamaño atípico.
+- [ ] Probar la Procuraduría con la cédula de un representante legal.
+- [ ] Verificar si el RUES trae dirección, teléfono y cédula del representante (para «datos compartidos»).
+- [ ] Ver si Colombia Compra publica los precios del instrumento de Atención a Emergencias de la Tienda Virtual del Estado, para usarlos como referencia. Desde el sismo hubo 27 órdenes de compra por COP 1.333 millones.
+- [ ] Confirmar la ruta exacta y el costo de la consulta de factura electrónica de la DIAN en el OpenAPI de Croma.
+- [ ] Reportar a Croma lo de `added_value` en `secop/modifications-search`.
+
+### Del tablero (frames 10 a 14 del Miro, 12 dic)
+
+El plan técnico, la votación del stack y el prototipo que se subieron al Miro proponen cosas que estos documentos no tienen o que contradicen. Hay que cerrarlas antes de programar:
+
+- [ ] **Stack.** La votación del frame 14 sigue abierta. El plan técnico (frame 13) propone dos bases obligatorias, Supabase para la operación y ClickHouse para las consultas, más un trabajador autónomo con webhooks y tareas programadas y las tablas `agent_jobs` y `human_inbox_actions`. Aquí vale lo decidido: Supabase, con ClickHouse opcional y sin ese trabajador. Si la votación lo cambia, se actualizan [05-arquitectura.md](05-arquitectura.md) y esta tabla.
+- [ ] **Facturas en PDF.** El plan técnico lee facturas en PDF con Firecrawl. Contradice la decisión de arriba (solo XML o CUFE): avisar en el Miro. Firecrawl queda para los informes de Transparencia Reconstruye y del Fondo Milagro.
+- [x] **Recibido en terreno.** Resuelto con el lienzo de Jean Pierre: el revisor confirma desde el celular la cantidad, el estado y una foto. El SMS del prototipo de Wally queda fuera.
+- [x] **Facturas por correo.** Resuelto con el lienzo de Jean Pierre: el contratista carga el XML en el portal. El buzón del prototipo de Wally queda fuera del MVP.
+
+### Ajustes al lienzo de Jean Pierre (manda la documentación)
+
+Lo que hay que cambiar en el lienzo para que cuadre con estos documentos. Revisado el 12 de diciembre sobre el índice y seis pantallas (inicio, presupuesto, expediente rojo, reglas, empresa vinculada y verificar entrega).
+
+- [ ] **Escenario y cifras.** El lienzo usa una inundación en La Mojana (Sucre) con 1.840 familias, $4.800 M y los rubros Agua, Salud, Vivienda, Alimentación y Aseo. La demo, las pruebas y el video usan el sismo del 10 de agosto con los 35 casos y las 19 asignaciones de la hoja (Salud con tope de 198 millones, Albergue de 275 millones).
+- [ ] **Plazo de control interno.** La pantalla de reglas dice «1 firma · 4 h» para el ámbar; son 48 horas.
+- [ ] **Rubro al 90 %.** El lienzo bloquea lo nuevo al 90 %. Según [03-logica-de-negocio.md](03-logica-de-negocio.md), al 90 % el rubro queda En alerta y sigue aceptando asignaciones que quepan; se bloquea al 100 %.
+- [ ] **Cuadre.** El expediente exige «facturado ≤ asignado». Lo facturado sí puede pasar lo asignado (D6 de [10-plan-de-trabajo.md](10-plan-de-trabajo.md)): suma puntos, no bloquea.
+- [ ] **Límite del proveedor.** Dice $750 M. Con las reglas, el máximo es 200 millones × 1,5 = 300 millones.
+- [ ] **Lectura de PDF.** La pantalla de fuentes la muestra como «Híbrido». Las facturas entran solo por XML o CUFE.
+- [ ] **NIT ficticios.** Usa NIT que empiezan por 900 (por ejemplo 900.123.456-7). Los ficticios empiezan por 999 para no coincidir con empresas reales.
+- [ ] **Precio de referencia.** Compara contra el P75 de SECOP; debe decir «mediana de SECOP» (decidido el 12 de diciembre, ver [03-logica-de-negocio.md](03-logica-de-negocio.md)).
+- [ ] **Firmas en rojo.** Dice «revisor de pagos 1 y 2». Según [03-logica-de-negocio.md](03-logica-de-negocio.md), firman control interno y pagos, nunca quien compró.
+- [ ] **Nombres de rol.** «Revisor de pagos» pasa a «Control interno». El revisor en terreno se queda como está.
+- [ ] **Estilo final.** El lienzo es un esquema en grises con la fuente del sistema. Al construir: IBM Plex, colores del semáforo de [06-diseno.md](06-diseno.md) y su palabra (Retenida, En revisión, Para pago) en vez de «■ Rojo · 50». Sin flechas ni símbolos decorativos.
+- [ ] **Deshacer.** Los movimientos no se borran: «Deshacer» escribe un movimiento contrario.
+- [ ] **Otros detalles del lienzo.**
+  - El rol «Compras» de la orden de compra es la coordinadora.
+  - En «Radicar factura» sobra la frase «también puedes enviarla por correo o WhatsApp».
+  - La nota de Wally en «8i · Reglas y fuentes» (verde por debajo de 20, ámbar de 20 a 44, rojo desde 45) no aplica: mandan los cortes de C2.
+- [ ] **Fuera del MVP, salvo que el equipo decida otra cosa.** Reparto y compras sugeridos por IA, licitaciones a las que se postula el proveedor, orden de compra que el proveedor acepta, factura bloqueada sin acta (en los docs entra y queda en revisión por «sin constancia»), modo sin conexión, firmas del proveedor y la comunidad en el teléfono del revisor, reporte ciudadano de irregularidades y reserva mínima por rubro.
+
+### Antes del pitch
+
+- [ ] Confirmar con la UNGRD las cifras del sismo y su fecha de corte.
+- [ ] No nombrar empresas reales en el video ni en el repositorio.
