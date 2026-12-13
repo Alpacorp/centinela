@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { Cop, Pagina, Sem } from "@/components/ui";
+import { Cop, Filtros, Pagina, Sem } from "@/components/ui";
 import { useDemo } from "@/lib/demo/estado";
 import { item, nombreProveedor } from "@/lib/demo/datos";
 
@@ -13,15 +13,10 @@ export default function Facturas() {
   const cuenta = (e: string) => datos.facturas.filter((f) => f.flujo.estado === e).length;
   const lista = datos.facturas.filter((f) => filtro === "Todas" || f.flujo.estado === filtro);
   return (
-    <Pagina titulo="Facturas" sub="Cada factura con su puntaje, su semáforo y el porqué" roles={["coordinadora", "control_interno", "pagos"]}>
-      <div className="fila" style={{ gap: 8 }}>
-        {FILTROS.map((x) => (
-          <button key={x} className={`btn ${filtro === x ? "" : "btn-sec"}`} onClick={() => setFiltro(x)} aria-pressed={filtro === x}>
-            {x} <span className="mono">({x === "Todas" ? datos.facturas.length : cuenta(x)})</span>
-          </button>
-        ))}
-      </div>
-      <table className="tabla">
+    <Pagina titulo="Trazabilidad de facturas" sub="Cada factura con su puntaje, su semáforo y el porqué · datos sintéticos" roles={["coordinadora", "control_interno", "pagos"]}>
+      <Filtros valor={filtro} onCambio={setFiltro}
+        opciones={FILTROS.map((x) => ({ id: x, texto: x, n: x === "Todas" ? datos.facturas.length : cuenta(x) }))} />
+      <table className="tabla tabla-alta">
         <thead>
           <tr><th>ID</th><th>Fecha</th><th>Proveedor</th><th>Ítem</th><th>Rubro</th><th className="num">Valor</th><th className="num">Puntaje</th><th>Estado</th><th>Por qué</th></tr>
         </thead>

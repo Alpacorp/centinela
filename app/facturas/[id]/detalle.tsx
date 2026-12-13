@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import { Cop, Pagina, Sem } from "@/components/ui";
+import { Cop, Pagina, Panel, Sem } from "@/components/ui";
 import { USUARIOS, useDemo, type AccionFactura } from "@/lib/demo/estado";
 import { motivosFactura } from "@/lib/demo/explicar";
 import { item, nombreProveedor, parametros } from "@/lib/demo/datos";
@@ -60,49 +60,60 @@ export default function Detalle() {
   }
   const pideNota = acciones.some((a) => a.accion.tipo !== "pagar" && !(a.accion.tipo === "firmar_liberacion" && rol === "pagos"));
 
+  const prov = datos.proveedores.find((x) => x.id === f.proveedor);
+  const principal = motivos.slice().sort((a, b) => b.puntos - a.puntos)[0];
+  const firmasQueFaltan = f.flujo.estado === "Retenida" ? (firma1 ? "1 de 2: falta pagos" : "0 de 2: control interno y pagos") : f.flujo.estado === "En revisión" ? "1: control interno" : "Ninguna";
+  const pasos: { texto: React.ReactNode; resultado: string; tono?: "rojo" | "ambar" }[] = [
+    { texto: <>Factura cargada por {nombreUsuario(f.flujo.cargadaPor)}</>, resultado: "Hecho" },
+    { texto: <>CUFE en la DIAN <span className="sec">(simulado)</span></>, resultado: ev.alertas.noExisteDian ? "No existe" : "Existe", tono: ev.alertas.noExisteDian ? "rojo" : undefined },
+    { texto: <>Emisor <span className="mono">{f.nit}</span> = proveedor asignado</>, resultado: "Coincide" },
+    { texto: "Proveedor en RUES, SECOP, Procuraduría y SIGEP", resultado: prov?.semaforo ?? "—", tono: prov?.semaforo === "Rojo" ? "rojo" : prov?.semaforo === "Amarillo" ? "ambar" : undefined },
+    { texto: <>Precio frente a la referencia</>, resultado: ev.alertas.sobreprecio ? "Por encima" : "Dentro", tono: ev.alertas.sobreprecio ? "ambar" : undefined },
+    { texto: "Cuadre: facturado ≤ asignado ≤ tope", resultado: ev.alertas.superaAsignado ? "Supera" : "Cuadra", tono: ev.alertas.superaAsignado ? "rojo" : undefined },
+    { texto: "Entrega confirmada en terreno", resultado: !f.recibido ? "Sin constancia" : ev.alertas.entregaParcial ? "Parcial" : "Completa", tono: !f.recibido ? "ambar" : ev.alertas.entregaParcial ? "ambar" : undefined },
+    { texto: <>Puntaje <span className="mono">{ev.puntaje}</span> por reglas fijas</>, resultado: ev.semaforo, tono: ev.semaforo === "Rojo" ? "rojo" : ev.semaforo === "Ámbar" ? "ambar" : undefined },
+    { texto: "Resultado del giro", resultado: f.flujo.estado, tono: f.flujo.estado === "Retenida" ? "rojo" : f.flujo.estado === "En revisión" ? "ambar" : undefined },
+  ];
+
   return (
     <Pagina
-      titulo={`Factura ${f.id} · ${nombreProveedor(f.proveedor)}`}
-      sub={<><span className="mono">{f.numero}</span> · {f.fecha} · {f.rubro} · {f.municipio} · {f.entidad}</>}
-      acciones={<Link href={rol === "pagos" ? "/pagos" : rol === "control_interno" ? "/control" : "/facturas"}>Volver</Link>}
+      titulo={<>Expediente {f.id} <Sem palabra={ev.semaforo} puntaje={ev.puntaje} /></>}
+      sub={<>{nombreProveedor(f.proveedor)} · <span className="mono">{f.numero}</span> · {f.fecha} · {f.rubro} · {f.municipio} · {f.entidad}</>}
+      acciones={<Link className="accion" href={rol === "pagos" ? "/pagos" : rol === "control_interno" ? "/pendientes" : "/facturas"}>‹ Volver a {rol === "pagos" || rol === "control_interno" ? "pendientes" : "facturas"}</Link>}
     >
-      <section className="panel fila" style={{ alignItems: "center", gap: 28 }}>
-        <div><div className="sec" style={{ fontSize: 12 }}>Estado</div><Sem palabra={f.flujo.estado} /> {v && <span className="marca-urgente">{marcaViaUrgente(f.flujo)}</span>}</div>
-        <div><div className="sec" style={{ fontSize: 12 }}>Semáforo</div><Sem palabra={ev.semaforo} /></div>
-        <div><div className="sec" style={{ fontSize: 12 }}>Puntaje</div><span className="mono" style={{ fontSize: 22, fontWeight: 600 }}>{ev.puntaje}</span><span className="sec"> / 100</span></div>
-        <div><div className="sec" style={{ fontSize: 12 }}>Valor</div><span style={{ fontSize: 18 }}><Cop v={ev.valor} /></span></div>
-        <div className="sec" style={{ marginLeft: "auto", maxWidth: 360, fontSize: 13 }}>
-          Verde con 0 puntos, ámbar de 1 a {parametros.puntaje_rojo - 1}, rojo desde {parametros.puntaje_rojo}. La urgencia no borra la alerta.
-        </div>
-      </section>
-
-      <div className="fila">
-        <section className="panel" style={{ flex: 3 }}>
-          <h2>Por qué</h2>
-          {motivos.length === 0 ? <p className="sec">Sin alertas: pasó sola a pago.</p> : (
-            <table className="tabla" style={{ border: 0 }}>
+      <div className="columnas">
+        <Panel titulo="Hallazgo" style={{ flex: "3 1 520px" }} nota={<><Sem palabra={f.flujo.estado} /> {v && <span className="marca-urgente">{marcaViaUrgente(f.flujo)}</span>}</>}>
+          <p style={{ margin: "0 0 8px", fontSize: 18, fontWeight: 600 }}>{principal ? principal.dato : "Sin alertas: pasó sola a pago."}</p>
+          <dl className="pares">
+            <div><dt>Proveedor</dt><dd><Link href={`/proveedores/${f.proveedor}`}>{nombreProveedor(f.proveedor)}</Link> <Sem palabra={prov?.semaforo ?? "—"} /></dd></div>
+            <div><dt>Asignado al proveedor en {f.rubro}</dt><dd><Cop v={asignado} /></dd></div>
+            <div><dt>Facturado</dt><dd><span className="mono">{f.cantidad.toLocaleString("es-CO")}</span> × <Cop v={f.precioUnitario} /> = <Cop v={ev.valor} /></dd></div>
+            <div><dt>Referencia ({ref?.item})</dt><dd><Cop v={ref?.precio ?? 0} /> por {ref?.unidad}</dd></div>
+            <div><dt>Recibido en terreno</dt><dd>{f.recibido ? <><span className="mono">{f.cantidadRecibida}</span> de <span className="mono">{f.cantidad}</span></> : "Sin constancia"}</dd></div>
+            <div><dt>CUFE</dt><dd className="mono" style={{ fontSize: 12, wordBreak: "break-all" }}>{f.cufe}</dd></div>
+            <div><dt>Firmas para liberar</dt><dd>{firmasQueFaltan} · no quien cargó</dd></div>
+          </dl>
+          {motivos.length > 0 && (
+            <table className="tabla" style={{ border: 0, marginTop: 10 }}>
               <thead><tr><th>Regla</th><th>Dato</th><th>Fuente</th><th className="num">Puntos</th></tr></thead>
               <tbody>
                 {motivos.map((m) => (
                   <tr key={m.alerta}><td><strong>{m.nombre}</strong></td><td>{m.dato}</td><td className="sec">{m.fuente}</td><td className="num mono">+{m.puntos}</td></tr>
                 ))}
               </tbody>
-              <tfoot><tr><td colSpan={3}>Puntaje (máximo 100)</td><td className="num mono">{ev.puntaje}</td></tr></tfoot>
+              <tfoot><tr><td colSpan={3}>Puntaje (máximo 100). Verde con 0, ámbar de 1 a {parametros.puntaje_rojo - 1}, rojo desde {parametros.puntaje_rojo}.</td><td className="num mono">{ev.puntaje}</td></tr></tfoot>
             </table>
           )}
-        </section>
+        </Panel>
 
-        <section className="panel" style={{ flex: 2 }}>
-          <h2>Evidencia</h2>
-          <ul className="pasos">
-            <li><span className="sec" style={{ width: 120 }}>DIAN</span><span>{ev.alertas.noExisteDian ? "No existe" : "Existe"} · CUFE <span className="mono">{f.cufe}</span> · emisor NIT <span className="mono">{f.nit}</span> · total <Cop v={ev.valor} /> <span className="sec">(simulado)</span></span></li>
-            <li><span className="sec" style={{ width: 120 }}>Factura</span><span><span className="mono">{f.cantidad.toLocaleString("es-CO")}</span> × <Cop v={f.precioUnitario} /> · {ref?.item} ({ref?.codigo})</span></li>
-            <li><span className="sec" style={{ width: 120 }}>Referencia</span><span><Cop v={ref?.precio ?? 0} /> por {ref?.unidad}</span></li>
-            <li><span className="sec" style={{ width: 120 }}>Entrega</span><span>{f.recibido ? <>Recibido <span className="mono">{f.cantidadRecibida}</span> de <span className="mono">{f.cantidad}</span></> : "Sin constancia de recibido"}</span></li>
-            <li><span className="sec" style={{ width: 120 }}>Asignación</span><span>Asignado al proveedor en {f.rubro}: <Cop v={asignado} /></span></li>
-            <li><span className="sec" style={{ width: 120 }}>Proveedor</span><Link href={`/proveedores/${f.proveedor}`}>Ver ficha de {nombreProveedor(f.proveedor)}</Link></li>
-          </ul>
-        </section>
+        <Panel titulo="Verificación paso a paso" style={{ flex: "2 1 360px" }}>
+          <ol className="pasos-num">
+            {pasos.map((p, i) => (
+              <li key={i}><span>{p.texto}</span>{p.tono ? <span className={`sem sem-${p.tono}`}>{p.resultado}</span> : <span className="sec">{p.resultado}</span>}</li>
+            ))}
+          </ol>
+          <p className="sec" style={{ fontSize: 12, margin: "8px 0 0" }}>La urgencia no borra la alerta. Nada se decide solo: el motor propone y una persona firma.</p>
+        </Panel>
       </div>
 
       {v && (
@@ -118,7 +129,7 @@ export default function Detalle() {
       )}
 
       <section className="panel pila" style={{ gap: 10 }}>
-        <h2 style={{ margin: 0 }}>Acciones</h2>
+        <h2 style={{ margin: 0 }}>Decisión</h2>
         {firma1 && <div className="aviso">Firma 1 de 2 de {nombreUsuario(firma1.revisa)}: «{firma1.justificacion}». Falta la firma de pagos.</div>}
         {acciones.length === 0 ? (
           <p className="sec" style={{ margin: 0 }}>

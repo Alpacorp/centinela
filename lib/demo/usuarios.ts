@@ -32,7 +32,7 @@ export const INICIO_ROL: Record<Rol, string> = {
   operador: "/presupuesto",
   contratista: "/contratista",
   revisor: "/revisor",
-  control_interno: "/control",
+  control_interno: "/pendientes",
   pagos: "/pagos",
   publico: "/publico",
 };

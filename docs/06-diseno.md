@@ -63,6 +63,10 @@ Es una lista ordenada por riesgo: primero lo rojo, luego lo ámbar. Cada fila mu
 
 Una bandeja vacía dice «Nada pendiente» y muestra lo último que se resolvió.
 
+### Control del gasto
+
+Tablero interno para coordinadora, control interno y pagos, con la estructura del lienzo de wireframes del equipo. Arriba, cuatro cifras: disponible, comprometido, entregado con constancia y girado, cada una con su parte del total. Debajo, una barra apilada por rubro (girado, con constancia por pagar, comprometido sin entregar y saldo, sobre el tope) con el estado del rubro en palabra, las alertas abiertas y la tabla de trazabilidad de cada gasto con sus soportes (asignación, entrega, DIAN), con filtros y búsqueda por NIT, factura o CUFE.
+
 ### Detalle de una alerta
 
 | Zona | Contenido |
