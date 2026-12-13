@@ -271,6 +271,8 @@ Ejemplo, en `/presupuesto/repartos` para la coordinadora: «En esta vista puedes
 - **Tablero público**: primero el presupuesto («En qué se gasta» y «A quién se le asigna») y luego las facturas («Cómo va cada factura» y «Facturas en el tiempo»).
 - **Simulación**: lleva el mapa integrado, «Dónde va el gasto», con su tabla al lado: cada municipio se enciende cuando le llega una asignación o una factura de la línea de tiempo. Va antes de las cifras del presupuesto y de las facturas.
 - **Pagos**: el pago ya no se registra desde la tabla de pendientes; la fila lleva a «Ver y pagar», al expediente, donde se confirma. Al registrarlo sale un aviso verde con ícono: cuánto se giró, a quién, que la factura quedó Pagada y que el tablero público ya lo muestra, con «Volver a lo pendiente».
-- **Movimientos**: el registro va en una barra lateral, a la derecha, y a la izquierda se ve el efecto con los topes de todos los rubros; los que cambian se resaltan en tinte azul.
+- **Movimientos**: el registro va en un cajón lateral que abre el botón «Registrar movimiento», arriba a la derecha; no se muestra de entrada. Dentro van los datos, el efecto y los topes de todos los rubros, con los que cambian resaltados en tinte azul. Se cierra con la ×, con Escape o al pulsar fuera.
 - **Reasignar entre rubros**: la tabla muestra todos los rubros para comparar, con el que cede y el que recibe resaltados y los demás «sin cambio». La justificación es una sola por cambio.
+- **Portada**: el semáforo de las facturas ya no dice «Rojo», «Ámbar» ni «Verde»: dice «Riesgo alto», «Por revisar» y «Sin alertas», como el resto de la plataforma.
+- **Celular**: los menús del encabezado (roles, emergencias, «Demo») van como hoja a lo ancho de la pantalla, sin salirse por un lado. Los campos usan letra de 16 px en pantallas táctiles o angostas, para que Safari no amplíe la pantalla al enfocarlos; el zoom con los dedos sigue disponible (WCAG 1.4.4).
 

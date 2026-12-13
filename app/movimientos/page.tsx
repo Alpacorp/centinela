@@ -1,7 +1,7 @@
 "use client";
 // Movimientos del fondo: toda la plata que entra o sale. El presupuesto no se escribe: es la suma de estos movimientos.
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState, type RefObject } from "react";
 import { Cop, EtqRubro, EtqTipo, Filtros, LineaContable, Pagina, Sem, useBusqueda } from "@/components/ui";
 import { Ayuda } from "@/components/ayuda";
 import { Icono } from "@/components/iconos";
@@ -19,7 +19,7 @@ const ACTORES: { id: Movimiento["tipoActor"]; texto: string }[] = [
   { id: "Privado", texto: "Privado (empresa, fundación)" },
 ];
 
-function Registrar() {
+function Registrar({ caja }: { caja: RefObject<HTMLDialogElement | null> }) {
   const { datos, usuario, registrarMovimiento } = useDemo();
   const [tipo, setTipo] = useState<"Entrada" | "Salida">("Entrada");
   const [actor, setActor] = useState("");
@@ -69,49 +69,15 @@ function Registrar() {
   };
 
   return (
-    <section className="panel pila" style={{ gap: 14 }} aria-labelledby="registrar-movimiento">
-      <div className="panel-cabeza">
+    <dialog ref={caja} className="cajon" aria-labelledby="registrar-movimiento" onClick={(e) => { if (e.target === e.currentTarget) caja.current?.close(); }}>
+      <header className="cajon-cabeza">
         <h2 id="registrar-movimiento" style={{ margin: 0 }}>Registrar un movimiento</h2>
         <p className="sec" style={{ margin: "4px 0 0" }}>
-          Aquí se anota la plata que llega al fondo o que sale de él. Con cada movimiento Centinela recalcula sola el presupuesto y el tope de cada rubro: a la izquierda ves el efecto en los topes antes de registrarlo.
+          Aquí se anota la plata que llega al fondo o que sale de él. Con cada movimiento Centinela recalcula sola el presupuesto y el tope de cada rubro: debajo ves el efecto en los topes antes de registrarlo.
         </p>
-      </div>
-      <div className="mov-dos">
-        <div className="pila mov-efecto" style={{ gap: 14 }}>
-      <div className={`veredicto ${motivo ? "veredicto-rojo" : (tipo === "Entrada" && !respaldo) || descubierto > 0 ? "veredicto-ambar" : "veredicto-verde"}`} role="status">
-        <div className="veredicto-texto">
-          <div className="veredicto-cabeza"><span className="sec">Qué pasa si lo registras</span></div>
-          {motivo ? <strong>No se puede registrar: {motivo}.</strong> : tipo === "Entrada" && !respaldo ? (
-            <><strong>Queda anunciado, pero no suma al fondo.</strong><span>Sin respaldo el presupuesto no cambia. Sumará desde el día en que control interno verifique el soporte.</span></>
-          ) : (
-            <>
-              <strong>El fondo pasa de <Cop v={antesFondo} /> a <Cop v={despuesFondo} /> ({despuesFondo >= antesFondo ? "+" : "−"}<Cop v={Math.abs(despuesFondo - antesFondo)} />).</strong>
-              <span>{nuevo.destino ? `Solo cambia el tope de ${nuevo.destino}, porque el aporte tiene destino.` : "Cambian los topes de todos los rubros, cada uno según su porcentaje."}</span>
-              {descubierto > 0 && <span><strong>Revisar:</strong> a ese aporte solo le quedan <Cop v={saldoAporte} /> sin asignar. Quedarían <Cop v={descubierto} /> ya comprometidos sin plata que los respalde.</span>}
-            </>
-          )}
-        </div>
-      </div>
-      {(
-        <div className="tabla-caja"><div className="tabla-desliza" tabIndex={0} role="group" aria-label="Tabla: se desliza con las flechas si no cabe"><table className="tabla tabla-compacta tabla-apilable">
-          <caption className="tabla-titulo">Topes de los rubros{cambia.length > 0 && !motivo ? ` · cambian ${cambia.length}` : ""} <span className="sec">· el tope de un rubro es su porcentaje del fondo de uso libre, más los aportes con destino a ese rubro</span></caption>
-          <thead><tr><th>Rubro</th><th className="num">Tope hoy</th><th className="num">Tope después</th><th className="num">Diferencia</th><th className="num">Comprometido</th><th>Cómo queda</th></tr></thead>
-          <tbody>
-            {topes.map((r) => (
-              <tr key={r.nombre} className={r.estadoDespues === "Sobrecomprometido" ? "fila-roja" : r.antes !== r.despues && !motivo ? "fila-cambia" : undefined}>
-                <td className="celda-titulo"><EtqRubro rubro={r.nombre} /></td>
-                <td className="num" data-titulo="Tope hoy"><Cop v={r.antes} /></td>
-                <td className="num" data-titulo="Tope después"><strong><Cop v={r.despues} /></strong></td>
-                <td className="num" data-titulo="Diferencia"><span className="mono">{r.despues >= r.antes ? "+" : "−"}{Math.abs(r.despues - r.antes).toLocaleString("es-CO")}</span></td>
-                <td className="num" data-titulo="Comprometido"><Cop v={r.comprometido} /></td>
-                <td data-titulo="Cómo queda"><Sem palabra={r.estadoDespues} />{r.estadoDespues !== r.estadoAntes && <span className="sec"> antes: {r.estadoAntes}</span>}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table></div></div>
-      )}
-        </div>
-        <aside className="pila mov-registro" aria-label="Datos del movimiento" style={{ gap: 12 }}>
+        <button type="button" className="modal-cerrar cajon-cerrar" aria-label="Cerrar" onClick={() => caja.current?.close()}>×</button>
+      </header>
+      <div className="cajon-cuerpo pila mov-registro" style={{ gap: 12 }}>
       <Filtros valor={tipo} onCambio={(v) => { setTipo(v); setPorConfirmar(false); }} opciones={[
         { id: "Entrada", texto: "Entra plata (aporte)" },
         { id: "Salida", texto: "Sale plata (devolución o recorte)" },
@@ -151,6 +117,20 @@ function Registrar() {
         </div>
       )}
 
+      <div className={`veredicto ${motivo ? "veredicto-rojo" : (tipo === "Entrada" && !respaldo) || descubierto > 0 ? "veredicto-ambar" : "veredicto-verde"}`} role="status">
+        <div className="veredicto-texto">
+          <div className="veredicto-cabeza"><span className="sec">Qué pasa si lo registras</span></div>
+          {motivo ? <strong>No se puede registrar: {motivo}.</strong> : tipo === "Entrada" && !respaldo ? (
+            <><strong>Queda anunciado, pero no suma al fondo.</strong><span>Sin respaldo el presupuesto no cambia. Sumará desde el día en que control interno verifique el soporte.</span></>
+          ) : (
+            <>
+              <strong>El fondo pasa de <Cop v={antesFondo} /> a <Cop v={despuesFondo} /> ({despuesFondo >= antesFondo ? "+" : "−"}<Cop v={Math.abs(despuesFondo - antesFondo)} />).</strong>
+              <span>{nuevo.destino ? `Solo cambia el tope de ${nuevo.destino}, porque el aporte tiene destino.` : "Cambian los topes de todos los rubros, cada uno según su porcentaje."}</span>
+              {descubierto > 0 && <span><strong>Revisar:</strong> a ese aporte solo le quedan <Cop v={saldoAporte} /> sin asignar. Quedarían <Cop v={descubierto} /> ya comprometidos sin plata que los respalde.</span>}
+            </>
+          )}
+        </div>
+      </div>
       {porConfirmar ? (
           <div className="confirmar" role="alertdialog" aria-label="Confirmar el movimiento">
             <span>Vas a registrar una <strong>{tipo.toLowerCase()}</strong> de <Cop v={m} />. No se borra: para corregirla se registra el movimiento contrario.</span>
@@ -164,14 +144,33 @@ function Registrar() {
       {!puede && <p className="sec" style={{ margin: 0, fontSize: 12 }}>Solo la coordinadora registra movimientos. Puedes probar el efecto sin registrar.</p>}
       {error && <div className="error" role="alert">{error}</div>}
       {hecho && <div className="aviso" role="status" style={{ color: "var(--verde)", background: "var(--verde-fondo)" }}>{hecho}</div>}
-        </aside>
+      {(
+        <div className="tabla-caja"><div className="tabla-desliza" tabIndex={0} role="group" aria-label="Tabla: se desliza con las flechas si no cabe"><table className="tabla tabla-compacta tabla-apilable">
+          <caption className="tabla-titulo">Topes de los rubros{cambia.length > 0 && !motivo ? ` · cambian ${cambia.length}` : ""} <span className="sec">· el tope de un rubro es su porcentaje del fondo de uso libre, más los aportes con destino a ese rubro</span></caption>
+          <thead><tr><th>Rubro</th><th className="num">Tope hoy</th><th className="num">Tope después</th><th className="num">Diferencia</th><th className="num">Comprometido</th><th>Cómo queda</th></tr></thead>
+          <tbody>
+            {topes.map((r) => (
+              <tr key={r.nombre} className={r.estadoDespues === "Sobrecomprometido" ? "fila-roja" : r.antes !== r.despues && !motivo ? "fila-cambia" : undefined}>
+                <td className="celda-titulo"><EtqRubro rubro={r.nombre} /></td>
+                <td className="num" data-titulo="Tope hoy"><Cop v={r.antes} /></td>
+                <td className="num" data-titulo="Tope después"><strong><Cop v={r.despues} /></strong></td>
+                <td className="num" data-titulo="Diferencia"><span className="mono">{r.despues >= r.antes ? "+" : "−"}{Math.abs(r.despues - r.antes).toLocaleString("es-CO")}</span></td>
+                <td className="num" data-titulo="Comprometido"><Cop v={r.comprometido} /></td>
+                <td data-titulo="Cómo queda"><Sem palabra={r.estadoDespues} />{r.estadoDespues !== r.estadoAntes && <span className="sec"> antes: {r.estadoAntes}</span>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table></div></div>
+      )}
       </div>
-    </section>
+    </dialog>
   );
 }
 
 export default function Movimientos() {
   const { datos } = useDemo();
+  // El registro va en un cajón lateral que abre «Registrar movimiento» (13 dic 2026, a pedido del equipo).
+  const cajon = useRef<HTMLDialogElement>(null);
   const [filtro, setFiltro] = useState<Filtro>("Todos");
   const { coincide, campo } = useBusqueda();
 
@@ -200,7 +199,10 @@ export default function Movimientos() {
   return (
     <Pagina titulo="Movimientos del fondo" sub="Toda la plata que entra al fondo de la emergencia o sale de él. El presupuesto no se escribe a mano: es la suma de estos movimientos."
       roles={["coordinadora", "control_interno", "pagos", "operador"]}
-      acciones={<Link className="btn btn-sec" href="/presupuesto">Ver cómo se reparte<Icono nombre="flecha" tam={16} /></Link>}>
+      acciones={<>
+        <Link className="btn btn-sec" href="/presupuesto">Ver cómo se reparte<Icono nombre="flecha" tam={16} /></Link>
+        <button type="button" className="btn" onClick={() => cajon.current?.showModal()}><Icono nombre="movimientos" tam={16} />Registrar movimiento</button>
+      </>}>
       <LineaContable terminos={[
         { rotulo: "Entró con respaldo", valor: entro, nota: `${movs.filter((m) => m.tipo === "Entrada" && m.respaldoVerificado).length} aportes` },
         { rotulo: "Salió", valor: salio, nota: `${movs.filter((m) => m.tipo === "Salida").length} salidas`, op: "−" },
@@ -213,7 +215,7 @@ export default function Movimientos() {
         <li><strong>Cambian los topes de los rubros.</strong> Cada rubro recibe su porcentaje del fondo. Nadie escribe un tope a mano.</li>
       </ol>
 
-      <Registrar />
+      <Registrar caja={cajon} />
 
       <section className="pila" style={{ gap: 12 }} aria-labelledby="lista-movimientos">
         <div>

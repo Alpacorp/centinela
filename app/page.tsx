@@ -58,9 +58,9 @@ export default function Portada() {
       cifra: String(datos.facturas.filter((f) => f.flujo.estado === "Para pago" && !esPagada(f)).length), detalle: `listas para pago · ${datos.facturas.filter(esPagada).length} pagadas` },
   ];
   const niveles: { tono: "verde" | "ambar" | "rojo"; palabra: string; rango: string; pasa: string; n: number }[] = [
-    { tono: "verde", palabra: "Verde", rango: "puntaje 0", pasa: "Ninguna regla se disparó. Pasa sola a pago.", n: cuenta("Verde") },
-    { tono: "ambar", palabra: "Ámbar", rango: `puntaje de 1 a ${parametros.puntaje_rojo - 1}`, pasa: "Queda En revisión: control interno la aprueba con nota, pide soporte o la rechaza.", n: cuenta("Ámbar") },
-    { tono: "rojo", palabra: "Rojo", rango: `puntaje de ${parametros.puntaje_rojo} o más`, pasa: "Queda Retenida: solo se libera con dos firmas de personas distintas, y nunca de quien la cargó.", n: cuenta("Rojo") },
+    { tono: "verde", palabra: "Sin alertas", rango: "puntaje 0", pasa: "Ninguna regla se disparó. Pasa sola a pago.", n: cuenta("Verde") },
+    { tono: "ambar", palabra: "Por revisar", rango: `puntaje de 1 a ${parametros.puntaje_rojo - 1}`, pasa: "Queda En revisión: control interno la aprueba con nota, pide soporte o la rechaza.", n: cuenta("Ámbar") },
+    { tono: "rojo", palabra: "Riesgo alto", rango: `puntaje de ${parametros.puntaje_rojo} o más`, pasa: "Queda Retenida: solo se libera con dos firmas de personas distintas, y nunca de quien la cargó.", n: cuenta("Rojo") },
   ];
 
   const como = !caso || !original ? "" : original.cufe === caso.cufe ? "con el mismo CUFE" : original.numero === caso.numero ? "con el mismo NIT y número" : "con el mismo NIT, valor y fecha";
@@ -148,7 +148,7 @@ export default function Portada() {
               <div className="titular">
                 <span className="titular-cifra"><Millones v={retenido} /></span>
                 <span className="titular-frase">retenidos antes de pagarse</span>
-                <p className="titular-nota">En <span className="mono">{retenidas.length}</span> facturas que una regla marcó en rojo. Ninguna se paga hasta que dos personas distintas las revisen y firmen.</p>
+                <p className="titular-nota">En <span className="mono">{retenidas.length}</span> facturas que una regla marcó con riesgo alto. Ninguna se paga hasta que dos personas distintas las revisen y firmen.</p>
               </div>
             )}
           </div>
@@ -162,7 +162,7 @@ export default function Portada() {
           <div className="recorrido">
             <aside className="recorrido-semaforo" aria-labelledby="recorrido-semaforo">
               <h3 id="recorrido-semaforo">El semáforo de las facturas</h3>
-              <p>Cada factura sale con un color según las reglas que se disparan. Así quedaron las de esta demo:</p>
+              <p>Cada factura sale con un nivel de riesgo según las reglas que se disparan. Así quedaron las de esta demo:</p>
               {/* Un semáforo de verdad: la caja marina con sus tres luces, de arriba abajo rojo, ámbar y verde. Cada luz lleva su cifra y, al lado, su palabra: nada se entiende solo por el color. */}
               <ul className="semaforo-luces" aria-label="Cómo quedaron las facturas">
                 {[...niveles].reverse().map((n) => (
