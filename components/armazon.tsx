@@ -266,7 +266,7 @@ export function Armazon({ children, sinMenu, completa }: { children: ReactNode; 
 }
 
 /** Pie de toda la plataforma: la marca, los accesos que sirven a cualquiera y la nota sobre los datos. */
-function PiePlataforma() {
+export function PiePlataforma() {
   return (
     <footer className="pie">
       <div className="pie-fila">

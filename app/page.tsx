@@ -5,7 +5,7 @@ import { useDemo } from "@/lib/demo/estado";
 import { useEntrar } from "@/components/entradas";
 import { Cop, Millones, Sem } from "@/components/ui";
 import { Icono, Logo } from "@/components/iconos";
-import { DistintivoEmergencia } from "@/components/armazon";
+import { DistintivoEmergencia, PiePlataforma } from "@/components/armazon";
 import { nombreProveedor, parametros } from "@/lib/demo/datos";
 import { cifras, esPagada } from "@/lib/demo/resumen";
 
@@ -152,6 +152,58 @@ export default function Portada() {
           </div>
         </section>
 
+        <section className="bloque" aria-labelledby="como-funciona">
+          <div className="bloque-cabeza">
+            <h2 id="como-funciona">El recorrido de un peso</h2>
+            <p className="sec">Seis controles, en orden. Las cifras son las de esta demo y cambian con cada decisión.</p>
+          </div>
+          <ol className="recorrido-peso">
+            {etapas.map((e, i) => (
+              <li key={e.titulo} className={`etapa etapa-${i + 1}`}>
+                <div className="etapa-cuerpo">
+                  <div className="etapa-cabeza">
+                    <span className="etapa-icono"><Icono nombre={e.icono} tam={20} /></span>
+                    <span className="etapa-num mono">Paso {i + 1} de {etapas.length}</span>
+                  </div>
+                  <h3>{e.titulo}</h3>
+                  <p>{e.que}</p>
+                  <div className="etapa-fuentes">{e.fuentes.map((x) => <span key={x} className="soporte">{x}</span>)}</div>
+                  {i === 2 && (
+                    <ul className="etapa-semaforo" aria-label="Cómo quedaron las facturas">
+                      {niveles.map((n) => (
+                        <li key={n.palabra}>
+                          <span className={`sem sem-${n.tono}`}>{n.palabra}</span>
+                          <span className="etapa-semaforo-que">{n.tono === "verde" ? "pasaron solas" : n.tono === "ambar" ? "a revisión" : "retenidas"}</span>
+                          <span className="mono">{n.n}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {i === etapas.length - 1 && <Link className="etapa-enlace" href="/publico">Ver el tablero público <Icono nombre="flecha" tam={14} /></Link>}
+                </div>
+                <div className="etapa-cifra"><span className="mono">{e.cifra}</span> <span>{e.detalle}</span></div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="bloque" aria-labelledby="semaforo">
+          <div className="bloque-cabeza">
+            <h2 id="semaforo">Qué pasa según el semáforo</h2>
+            <p className="sec">Cada regla que se dispara suma puntos, con su dato y su fuente a la vista. El motor propone; siempre decide una persona.</p>
+          </div>
+          <div className="niveles">
+            {niveles.map((n) => (
+              <div key={n.palabra} className={`nivel nivel-${n.tono}`}>
+                <div className="nivel-cabeza"><span className={`sem sem-${n.tono}`}>{n.palabra}</span><span className="sec mono">{n.rango}</span></div>
+                <p>{n.pasa}</p>
+                <div className="nivel-cifra"><span className="mono">{n.n}</span> de <span className="mono">{datos.facturas.length}</span> facturas</div>
+                <div className="uso" aria-hidden="true"><span style={{ width: `${datos.facturas.length ? (n.n * 100) / datos.facturas.length : 0}%` }} /></div>
+              </div>
+            ))}
+          </div>
+        </section>
+
         <section className="aliados" aria-labelledby="aliados">
           <div className="aliados-fila">
             <div className="aliados-rotulo">
@@ -195,45 +247,8 @@ export default function Portada() {
             </ul>
           </div>
         </section>
-
-        <section className="bloque" aria-labelledby="como-funciona">
-          <div className="bloque-cabeza">
-            <h2 id="como-funciona">El recorrido de un peso</h2>
-            <p className="sec">Seis controles, en orden. Las cifras son las de esta demo y cambian con cada decisión.</p>
-          </div>
-          <ol className="recorrido-peso">
-            {etapas.map((e, i) => (
-              <li key={e.titulo} className="etapa">
-                <div className="etapa-cabeza">
-                  <span className="etapa-icono"><Icono nombre={e.icono} tam={20} /></span>
-                  <span className="etapa-num mono">{i + 1}</span>
-                </div>
-                <h3>{e.titulo}</h3>
-                <p>{e.que}</p>
-                <div className="etapa-fuentes">{e.fuentes.map((x) => <span key={x} className="soporte">{x}</span>)}</div>
-                <div className="etapa-cifra"><span className="mono">{e.cifra}</span> {e.detalle}</div>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section className="bloque" aria-labelledby="semaforo">
-          <div className="bloque-cabeza">
-            <h2 id="semaforo">Qué pasa según el semáforo</h2>
-            <p className="sec">Cada regla que se dispara suma puntos, con su dato y su fuente a la vista. El motor propone; siempre decide una persona.</p>
-          </div>
-          <div className="niveles">
-            {niveles.map((n) => (
-              <div key={n.palabra} className={`nivel nivel-${n.tono}`}>
-                <div className="nivel-cabeza"><span className={`sem sem-${n.tono}`}>{n.palabra}</span><span className="sec mono">{n.rango}</span></div>
-                <p>{n.pasa}</p>
-                <div className="nivel-cifra"><span className="mono">{n.n}</span> de <span className="mono">{datos.facturas.length}</span> facturas</div>
-                <div className="uso" aria-hidden="true"><span style={{ width: `${datos.facturas.length ? (n.n * 100) / datos.facturas.length : 0}%` }} /></div>
-              </div>
-            ))}
-          </div>
-        </section>
       </main>
+      <PiePlataforma />
     </div>
   );
 }

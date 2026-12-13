@@ -60,6 +60,7 @@ Este archivo registra lo que el equipo ya decidió y por qué, para no volver a 
 | 2026-12-12 | Montserrat reemplaza a Archivo para el texto; Spline Sans Mono sigue para cifras y códigos | Se probó en todas las vistas: se ve más amable y se lee bien en tablas. Los titulares bajaron de tamaño porque es más ancha |
 | 2026-12-12 | Letra más liviana: titulares en 650 y negrita del cuerpo en 600 | La letra negra y muy condensada se veía pesada en pantallas de trabajo |
 | 2026-12-13 | La simulación es una sola vista: indicadores y el gráfico de presupuesto, asignado y facturado; sale la pantalla de carga marino | Lo pidió Alejandro tras revisar el rediseño: menos texto y más gráficos fáciles de explicar |
+| 2026-12-13 | Portada: el recorrido de un peso en bento y los aliados con las fuentes oficiales al final | Lo pidió Alejandro, para distribuir mejor la información |
 | 2026-12-13 | Pie de página común, franja tricolor de vuelta al borde superior del menú y sin la tira de puntos en el tablero público | Lo pidió Alejandro: la franja se había perdido en el rediseño y los puntos confundían |
 | 2026-12-13 | Cada vista abre con una guía de dos frases (qué se ve y qué puede hacer el rol) que sale una sola vez por vista y por rol; reemplaza al recorrido de la pantalla de inicio | Lo pidió Alejandro, para que un revisor entienda cada pantalla sin explicación |
 | 2026-12-13 | El selector de roles vive en el encabezado, como menú, y la simulación deja de llevar las tarjetas de rol | Lo pidió Alejandro: las tarjetas empujaban la gráfica hacia abajo |
