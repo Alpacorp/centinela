@@ -2,39 +2,42 @@
 
 /* Paleta y reglas de docs/06-diseno.md y CLAUDE.md */
 :root {
-  --papel: #F5F2EA;
+  --papel: #FFFFFF;
   --superficie: #FFFFFF;
-  --tinta: #1C1B19;
-  --secundario: #5B5850;
-  --linea: #D9D4C7;
-  --acento: #1F4E79;
-  --rojo: #A4282B;
-  --rojo-fondo: #F6DCDC;
-  --ambar: #8A5700;
-  --ambar-fondo: #FBEBC8;
-  --verde: #2E6B3F;
-  --verde-fondo: #DCEFE1;
+  --tinta: #0B0D10;
+  --secundario: #4A5261;
+  --linea: #D3D8E0;
+  --acento: #1D3FE0;
+  --acento-oscuro: #142CA8;
+  --senal: #FFD400;
+  --banda: #F1F3F6;
+  --rojo: #C8102E;
+  --rojo-fondo: #FFE1E4;
+  --ambar: #8A5000;
+  --ambar-fondo: #FFE7A3;
+  --verde: #086B35;
+  --verde-fondo: #D5F2DF;
 }
 
 @theme inline {
-  --font-sans: var(--font-plex-sans);
-  --font-mono: var(--font-plex-mono);
+  --font-sans: var(--font-texto);
+  --font-mono: var(--font-cifras);
 }
 
 html, body { background: var(--papel); color: var(--tinta); }
-body { font-family: var(--font-plex-sans), system-ui, sans-serif; font-size: 14px; line-height: 1.45; }
+body { font-family: var(--font-texto), system-ui, sans-serif; font-size: 14px; line-height: 1.45; }
 a { color: var(--acento); text-decoration: underline; text-underline-offset: 2px; }
 a:hover { text-decoration-thickness: 2px; }
 h1 { font-size: 28px; font-weight: 600; margin: 0; letter-spacing: -0.01em; line-height: 1.15; }
 h2 { font-size: 12px; font-weight: 600; margin: 0 0 8px; text-transform: uppercase; letter-spacing: 0.08em; }
 .sec { color: var(--secundario); }
-.mono, .num, code { font-family: var(--font-plex-mono), ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.mono, .num, code { font-family: var(--font-cifras), ui-monospace, monospace; font-variant-numeric: tabular-nums; }
 
 .contenedor { max-width: 1280px; margin: 0 auto; padding: 16px 32px 48px; }
 /* Libro contable: las secciones no van en cajas; las abre una regla de tinta */
 .panel { border-top: 2px solid var(--tinta); padding: 10px 0 0; }
 .fuente { font-size: 12px; color: var(--secundario); margin: 8px 0 0; }
-.folio { font-family: var(--font-plex-mono), monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--secundario); margin-bottom: 6px; }
+.folio { font-family: var(--font-cifras), monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--secundario); margin-bottom: 6px; }
 .fila { display: flex; gap: 16px; align-items: flex-start; }
 .pila { display: flex; flex-direction: column; gap: 20px; }
 
@@ -74,7 +77,7 @@ h2 { font-size: 12px; font-weight: 600; margin: 0 0 8px; text-transform: upperca
 /* Filas numeradas, como renglones de un libro */
 .tabla-alta tbody { counter-reset: renglon; }
 .tabla-alta tbody tr { counter-increment: renglon; }
-.tabla-alta tbody td:first-child::before { content: counter(renglon, decimal-leading-zero); font-family: var(--font-plex-mono), monospace; font-size: 11px; color: var(--secundario); margin-right: 10px; }
+.tabla-alta tbody td:first-child::before { content: counter(renglon, decimal-leading-zero); font-family: var(--font-cifras), monospace; font-size: 11px; color: var(--secundario); margin-right: 10px; }
 .tabla-alta tbody td[colspan]::before { content: none; }
 /* Marca de margen: la fila con algo en ámbar o en rojo lleva una regla de ese color */
 .tabla tbody tr:has(.sem-ambar) > td:first-child { box-shadow: inset 3px 0 0 var(--ambar); }
@@ -85,10 +88,10 @@ h2 { font-size: 12px; font-weight: 600; margin: 0 0 8px; text-transform: upperca
 .sem-rojo { color: var(--rojo); background: var(--rojo-fondo); }
 .sem-ambar { color: var(--ambar); background: var(--ambar-fondo); }
 .sem-verde { color: var(--verde); background: var(--verde-fondo); }
-.sem-neutro { color: var(--secundario); background: #EAE6DB; }
+.sem-neutro { color: var(--secundario); background: #E9ECF1; }
 .marca-urgente { display: inline-block; border: 1px solid var(--rojo); color: var(--rojo); padding: 0 6px; border-radius: 2px; font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
 /* Sello del expediente */
-.sello { display: inline-block; font-family: var(--font-plex-mono), monospace; font-size: 15px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; padding: 3px 12px; border: 2px solid currentColor; border-radius: 2px; transform: rotate(-3deg); }
+.sello { display: inline-block; font-family: var(--font-cifras), monospace; font-size: 15px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; padding: 3px 12px; border: 2px solid currentColor; border-radius: 2px; transform: rotate(-3deg); }
 .sello-rojo { color: var(--rojo); background: var(--rojo-fondo); }
 .sello-ambar { color: var(--ambar); background: var(--ambar-fondo); }
 .sello-verde { color: var(--verde); background: var(--verde-fondo); }
@@ -96,9 +99,9 @@ h2 { font-size: 12px; font-weight: 600; margin: 0 0 8px; text-transform: upperca
 
 /* Botones y campos */
 .btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--acento); background: var(--acento); color: #fff; border-radius: 2px; padding: 7px 14px; font-weight: 600; cursor: pointer; text-decoration: none; font-size: 14px; }
-.btn:hover { background: #173C5E; }
+.btn:hover { background: var(--acento-oscuro); }
 .btn-sec { background: var(--superficie); color: var(--acento); }
-.btn-sec:hover { background: #EEF2F6; }
+.btn-sec:hover { background: #E8ECFD; }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .campo { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--secundario); }
 .campo input, .campo select, .campo textarea { font: inherit; font-size: 14px; color: var(--tinta); background: var(--superficie); border: 1px solid var(--linea); border-radius: 2px; padding: 7px 9px; }
@@ -108,7 +111,7 @@ h2 { font-size: 12px; font-weight: 600; margin: 0 0 8px; text-transform: upperca
 
 /* Titular: una cifra protagonista y su frase, como en un periódico */
 .titular { display: flex; align-items: baseline; gap: 6px 18px; flex-wrap: wrap; }
-.titular-cifra { font-family: var(--font-plex-mono), monospace; font-variant-numeric: tabular-nums; font-size: 56px; font-weight: 500; letter-spacing: -0.03em; line-height: 1; }
+.titular-cifra { font-family: var(--font-cifras), monospace; font-variant-numeric: tabular-nums; font-size: 56px; font-weight: 500; letter-spacing: -0.03em; line-height: 1; }
 .titular-frase { font-size: 22px; font-weight: 600; line-height: 1.2; }
 .titular-nota { flex-basis: 100%; margin: 4px 0 0; color: var(--secundario); max-width: 760px; }
 
@@ -116,16 +119,16 @@ h2 { font-size: 12px; font-weight: 600; margin: 0 0 8px; text-transform: upperca
 .linea-contable { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0; margin: 0; border-top: 1px solid var(--tinta); border-bottom: 1px solid var(--tinta); }
 .linea-contable .termino { padding: 8px 22px 8px 0; line-height: 1.35; }
 .linea-contable dt { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--secundario); }
-.linea-contable dd { margin: 0; font-family: var(--font-plex-mono), monospace; font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 600; }
+.linea-contable dd { margin: 0; font-family: var(--font-cifras), monospace; font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 600; }
 .linea-contable .nota { font-size: 12px; color: var(--secundario); }
-.linea-contable .op { align-self: center; padding: 0 22px 0 0; font-family: var(--font-plex-mono), monospace; font-size: 22px; color: var(--secundario); }
+.linea-contable .op { align-self: center; padding: 0 22px 0 0; font-family: var(--font-cifras), monospace; font-size: 22px; color: var(--secundario); }
 .linea-contable .aparte { border-left: 1px solid var(--linea); padding-left: 22px; }
 
 /* Barras por rubro, todas en la misma escala, con el tope marcado */
 .rubro { display: grid; grid-template-columns: 170px 1fr 200px 120px; align-items: center; gap: 12px; font-size: 13px; min-height: 30px; border-bottom: 1px solid var(--linea); }
 .rubro-pista { position: relative; height: 22px; }
 .rubro-pista span { position: absolute; left: 0; transition: width 150ms; }
-.rubro-base { top: 5px; height: 12px; background: #E6E1D4; }
+.rubro-base { top: 5px; height: 12px; background: #E3E7EE; }
 .rubro-comp { top: 5px; height: 12px; background: var(--tinta); }
 .rubro-girado { top: 5px; height: 12px; background: var(--acento); }
 .rubro-acta { top: 19px; height: 3px; background: var(--secundario); }
@@ -155,7 +158,7 @@ h2 { font-size: 12px; font-weight: 600; margin: 0 0 8px; text-transform: upperca
 .pares dd { margin: 0; text-align: right; font-weight: 600; }
 .pasos-num { list-style: none; counter-reset: paso; margin: 0; padding: 0; }
 .pasos-num li { counter-increment: paso; display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: baseline; border-bottom: 1px solid var(--linea); padding: 6px 0; font-size: 13px; }
-.pasos-num li::before { content: counter(paso); font-family: var(--font-plex-mono), monospace; color: var(--secundario); }
+.pasos-num li::before { content: counter(paso); font-family: var(--font-cifras), monospace; color: var(--secundario); }
 
 /* Barra de uso */
 .uso { position: relative; height: 10px; background: #EEEBE3; border-radius: 2px; min-width: 90px; }
@@ -225,12 +228,58 @@ h2 { font-size: 12px; font-weight: 600; margin: 0 0 8px; text-transform: upperca
 .recorrido h2 { color: var(--acento); }
 .recorrido ol { list-style: none; counter-reset: paso; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 28px; }
 .recorrido li { counter-increment: paso; display: grid; grid-template-columns: 22px 1fr; }
-.recorrido li::before { content: counter(paso); font-family: var(--font-plex-mono), monospace; font-weight: 600; color: var(--acento); }
+.recorrido li::before { content: counter(paso); font-family: var(--font-cifras), monospace; font-weight: 600; color: var(--acento); }
 
 /* Simulación de la emergencia */
-.sim-fecha { font-family: var(--font-plex-mono), monospace; font-variant-numeric: tabular-nums; font-size: 26px; font-weight: 500; }
+.sim-fecha { font-family: var(--font-cifras), monospace; font-variant-numeric: tabular-nums; font-size: 26px; font-weight: 500; }
 .sim-avance { height: 3px; background: var(--linea); }
 .sim-avance span { display: block; height: 100%; background: var(--tinta); transition: width 150ms linear; }
 .sim-libro { min-height: 372px; }
 .sim-libro td { height: 44px; vertical-align: middle; }
 .sim-libro tbody tr:first-child { background: rgba(28, 27, 25, 0.05); }
+
+/* ---- Paleta de alto contraste: tinta, cobalto y una señal amarilla ---- */
+.barra { background: var(--tinta); color: #fff; border-bottom: 0; }
+.barra .marca { color: #fff; }
+.barra .nav a { color: #B4BBC8; }
+.barra .nav a:hover { color: #fff; }
+.barra .nav a[aria-current="page"] { color: #fff; border-bottom-color: var(--senal); }
+.barra .sec, .barra .rol { color: #B4BBC8; }
+.barra .rol strong { color: #fff; }
+.barra .enlace { color: #fff; }
+.barra .rol select { background: var(--tinta); color: #fff; border-color: #4A5261; }
+.barra a:focus-visible, .barra .enlace:focus-visible { outline-color: var(--senal); }
+.barra .aviso { color: var(--tinta); background: var(--senal); border-left: 0; }
+
+/* El titular va en una banda de tinta: es lo primero que se lee */
+.titular { background: var(--tinta); color: #fff; padding: 22px 26px 20px; border-left: 8px solid var(--rojo); }
+.titular-frase { color: var(--senal); }
+.titular .titular-nota { color: #C9CED8; }
+.cabezote { border-bottom: 4px solid var(--tinta); }
+.cabezote .marca { background: var(--tinta); color: #fff; padding: 4px 12px; }
+
+.tabla thead th { background: var(--banda); color: var(--tinta); }
+.panel { border-top-width: 3px; }
+.recorrido { background: #EEF1FE; padding: 10px 14px 12px; border-bottom: 0; }
+.filtro[aria-pressed="true"] { border-bottom-color: var(--acento); border-bottom-width: 3px; }
+.entrada strong { color: var(--acento); }
+.linea-contable { border-top-width: 3px; }
+.sim-avance span { background: var(--acento); }
+@media (max-width: 760px) { .titular { padding: 16px 16px 14px; } }
+
+/* ---- Letras: Archivo (condensada en titulares) y Spline Sans Mono para cifras ---- */
+h1 { font-family: var(--font-texto), sans-serif; font-stretch: 75%; font-weight: 800; font-size: 36px; letter-spacing: 0; line-height: 1.05; }
+h2 { font-family: var(--font-texto), sans-serif; font-stretch: 100%; font-weight: 700; font-size: 12px; letter-spacing: 0.1em; }
+.marca { font-family: var(--font-texto), sans-serif; font-stretch: 125%; font-weight: 900; letter-spacing: 0.04em; }
+.titular-cifra { font-family: var(--font-texto), sans-serif; font-stretch: 62%; font-weight: 800; font-size: 88px; letter-spacing: 0; line-height: 0.95; font-variant-numeric: tabular-nums; }
+.titular-cifra .mono { font-family: inherit; }
+.titular-frase { font-family: var(--font-texto), sans-serif; font-stretch: 75%; font-weight: 700; font-size: 30px; }
+.btn { font-weight: 700; }
+.sim-fecha { font-family: var(--font-texto), sans-serif; font-stretch: 75%; font-weight: 700; font-size: 30px; }
+.sello { font-family: var(--font-texto), sans-serif; font-stretch: 75%; font-weight: 800; font-size: 18px; letter-spacing: 0.12em; }
+@media (max-width: 760px) {
+  h1 { font-size: 28px; }
+  .titular-cifra { font-size: 60px; }
+  .titular-frase { font-size: 22px; }
+}
+.titular-cifra { word-spacing: 0.12em; }

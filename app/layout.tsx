@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { Archivo, Spline_Sans_Mono } from "next/font/google";
 import { ProveedorDemo } from "@/lib/demo/estado";
 import "./globals.css";
 
-const plexSans = IBM_Plex_Sans({ variable: "--font-plex-sans", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
-const plexMono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: ["400", "600"] });
+// Archivo para todo el texto: condensada y pesada en titulares, de ancho normal en el cuerpo.
+// Spline Sans Mono para cifras, NIT, CUFE y códigos: cero limpio, sin barra, para que los montos no se ensucien.
+const texto = Archivo({ variable: "--font-texto", subsets: ["latin"], axes: ["wdth"] });
+const cifras = Spline_Sans_Mono({ variable: "--font-cifras", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Centinela · revisa cada peso antes de pagarlo",
@@ -13,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es-CO" className={`${plexSans.variable} ${plexMono.variable}`}>
+    <html lang="es-CO" className={`${texto.variable} ${cifras.variable}`}>
       <body>
         <ProveedorDemo>{children}</ProveedorDemo>
       </body>

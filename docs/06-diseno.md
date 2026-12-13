@@ -17,14 +17,15 @@ Una interfaz se ve «hecha con IA» cuando todo queda con los valores por defect
 
 | Decisión | Valor |
 |---|---|
-| Fondo | Papel cálido `#F5F2EA`. Superficies en blanco `#FFFFFF` |
-| Texto | Tinta `#1C1B19`. Secundario `#5B5850` |
-| Líneas | `#D9D4C7`, de 1 px. Bordes en vez de sombras |
-| Acento | Azul tinta `#1F4E79`, solo para acciones y enlaces |
-| Rojo | Texto `#A4282B` sobre `#F6DCDC` |
-| Ámbar | Texto `#8A5700` sobre `#FBEBC8` |
-| Verde | Texto `#2E6B3F` sobre `#DCEFE1` |
-| Tipografía | IBM Plex Sans para texto. IBM Plex Mono para cifras, NIT, CUFE y códigos, con números tabulares |
+| Fondo | Blanco `#FFFFFF`. Bandas de tinta para la barra superior y el titular; banda gris `#F1F3F6` en los encabezados de tabla |
+| Texto | Tinta `#0B0D10`. Secundario `#4A5261` |
+| Líneas | `#D3D8E0`, de 1 px. Bordes en vez de sombras |
+| Acento | Cobalto `#1D3FE0` (`#142CA8` al pasar el cursor), solo para acciones y enlaces |
+| Señal | Amarillo `#FFD400`, solo sobre tinta: la sección activa del menú y la frase del titular. No es un estado |
+| Rojo | Texto `#C8102E` sobre `#FFE1E4` |
+| Ámbar | Texto `#8A5000` sobre `#FFE7A3` |
+| Verde | Texto `#086B35` sobre `#D5F2DF` |
+| Tipografía | Archivo para todo el texto: condensada y pesada en titulares y en la cifra protagonista, de ancho normal en el cuerpo. Spline Sans Mono para cifras, NIT, CUFE y códigos, con números tabulares y cero sin barra |
 | Formas | Esquinas de 2 px. Sin degradados, sin vidrio, sin sombras salvo en los diálogos |
 | Espaciado | Múltiplos de 4 px. La pantalla puede ser densa, como una hoja de trabajo |
 | Cifras | Pesos con punto de miles (COP 1.250.000), alineadas a la derecha |
@@ -135,7 +136,7 @@ Ejemplo, para control interno:
 ## Herramientas
 
 - Referencias: Mobbin (pantallas de productos reales), Are.na y Godly. Busquen software contable y periodismo de datos, no plantillas de tableros.
-- Fuentes: IBM Plex en Google Fonts.
+- Fuentes: Archivo y Spline Sans Mono en Google Fonts.
 - Componentes: Tailwind con los valores de arriba en el `tailwind.config`. Si se usa shadcn/ui, se cambian color, tipografía y radio en la primera hora.
 
 ## Lista de revisión antes de grabar

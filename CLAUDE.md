@@ -29,9 +29,9 @@ Si el código y un documento no coinciden, avisa y propón cuál corregir. No ca
 
 Usa estas restricciones en cada pantalla. No son sugerencias.
 
-- Estética de libro contable y periodismo de datos: papel `#F5F2EA`, superficies `#FFFFFF`, tinta `#1C1B19`, texto secundario `#5B5850`, líneas `#D9D4C7` de 1 px, acento `#1F4E79` solo para acciones y enlaces.
-- Semáforo: rojo `#A4282B` sobre `#F6DCDC`, ámbar `#8A5700` sobre `#FBEBC8`, verde `#2E6B3F` sobre `#DCEFE1`. Siempre con su palabra (Retenida, En revisión, Para pago, Bloqueada, Aprobada), nunca solo el color.
-- IBM Plex Sans para texto. IBM Plex Mono con números tabulares para cifras, NIT, CUFE y códigos.
+- Estética de libro contable y periodismo de datos, en alto contraste: fondo blanco `#FFFFFF`, tinta `#0B0D10`, texto secundario `#4A5261`, líneas `#D3D8E0` de 1 px, acento cobalto `#1D3FE0` solo para acciones y enlaces. La barra superior y el titular van en banda de tinta; el amarillo `#FFD400` es la señal sobre tinta (menú activo y frase del titular), nunca un estado.
+- Semáforo: rojo `#C8102E` sobre `#FFE1E4`, ámbar `#8A5000` sobre `#FFE7A3`, verde `#086B35` sobre `#D5F2DF`. Siempre con su palabra (Retenida, En revisión, Para pago, Bloqueada, Aprobada), nunca solo el color.
+- Archivo para el texto: condensada y pesada en titulares y en la cifra protagonista, de ancho normal en el cuerpo. Spline Sans Mono con números tabulares para cifras, NIT, CUFE y códigos.
 - Esquinas de 2 px. Sin degradados, sin vidrio, sin sombras salvo en diálogos. Sin Inter, sin emojis, sin íconos decorativos, sin textos de relleno.
 - Los datos tabulares van en tablas densas, no en tarjetas. Pesos colombianos con punto de miles, alineados a la derecha.
 - Animación solo para cambios de estado, de 150 ms o menos, y respetando el movimiento reducido.
