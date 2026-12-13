@@ -29,11 +29,12 @@ Si el código y un documento no coinciden, avisa y propón cuál corregir. No ca
 
 Usa estas restricciones en cada pantalla. No son sugerencias.
 
-- Estética de libro contable y periodismo de datos, en alto contraste: fondo blanco `#FFFFFF`, tinta `#0B0D10`, texto secundario `#4A5261`, líneas `#D3D8E0` de 1 px, acento cobalto `#1D3FE0` solo para acciones y enlaces. La barra superior y el titular van en banda de tinta; el amarillo `#FFD400` es la señal sobre tinta (menú activo y frase del titular), nunca un estado.
-- Semáforo: rojo `#C8102E` sobre `#FFE1E4`, ámbar `#8A5000` sobre `#FFE7A3`, verde `#086B35` sobre `#D5F2DF`. Siempre con su palabra (Retenida, En revisión, Para pago, Bloqueada, Aprobada), nunca solo el color.
+- Aspecto de plataforma institucional: encabezado fijo en marino `#0A2240` con un filo tricolor, menú lateral del rol y tarjetas blancas `#FFFFFF` sobre fondo gris claro `#F3F5F8`. Tinta `#0B0D10`, texto secundario `#4A5261`, líneas `#DDE2EA` de 1 px, acento azul institucional `#0B55B8` solo para acciones, enlaces y la sección activa del menú. El amarillo `#FFD100` es la señal sobre marino (frase del titular), nunca un estado. Sin tonos morados.
+- Semáforo: rojo `#C8102E` sobre `#FFE1E4`, ámbar `#8A5000` sobre `#FFE7A3`, verde `#086B35` sobre `#D5F2DF`. Píldora con punto y siempre con su palabra (Retenida, En revisión, Para pago, Bloqueada, Aprobada), nunca solo el color.
 - Archivo para el texto: condensada y pesada en titulares y en la cifra protagonista, de ancho normal en el cuerpo. Spline Sans Mono con números tabulares para cifras, NIT, CUFE y códigos.
-- Esquinas de 2 px. Sin degradados, sin vidrio, sin sombras salvo en diálogos. Sin Inter, sin emojis, sin íconos decorativos, sin textos de relleno.
-- Los datos tabulares van en tablas densas, no en tarjetas. Pesos colombianos con punto de miles, alineados a la derecha.
+- Esquinas de 8 px en tarjetas y tablas y de 6 px en controles; sombra leve solo en tarjetas y tablas. Sin degradados, sin vidrio, sin Inter, sin emojis, sin textos de relleno. Íconos de línea solo donde nombran algo (menú, buscador, orden, flecha de acción).
+- Los datos tabulares van en tablas dentro de una tarjeta, no en mosaicos de tarjetas: encabezado en banda, códigos como fichas, orden y paginación con `TablaDatos` (`components/tabla.tsx`) en las listas largas. Pesos colombianos con punto de miles, alineados a la derecha.
+- La marca es el escudo de `components/iconos.tsx` (original; no copia el escudo nacional ni el de ninguna entidad).
 - Animación solo para cambios de estado, de 150 ms o menos, y respetando el movimiento reducido.
 - La pantalla de inicio de cada rol es «Lo que tienes pendiente hoy», ordenada por riesgo.
 

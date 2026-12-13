@@ -11,7 +11,7 @@ export default function Pagos() {
   const filas = pendientesPagos(datos, guardado);
   return (
     <Pagina titulo="Lo que tienes pendiente hoy" sub="Pagos · segundas firmas primero, luego lo listo para pagar" roles={["pagos"]}
-      acciones={<Link href="/control" className="accion">Ver control del gasto ›</Link>}>
+      acciones={<Link href="/control" className="btn btn-sec">Ver control del gasto</Link>}>
       {error && <div className="error" role="alert">{error}</div>}
       <TablaPendientes filas={filas} vacio="Una factura en rojo solo se libera con la firma de control interno y la tuya."
         accion={(f) => {

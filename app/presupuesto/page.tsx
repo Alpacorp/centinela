@@ -10,7 +10,7 @@ export default function Presupuesto() {
   return (
     <Pagina titulo="Presupuesto y rubros" sub="Saldos calculados desde los movimientos, las asignaciones y las facturas. Nada se guarda a mano."
       roles={["coordinadora", "control_interno", "pagos", "operador"]}>
-      <table className="tabla">
+      <div className="tabla-caja"><div className="tabla-desliza"><table className="tabla">
         <thead>
           <tr><th>Rubro</th><th className="num">%</th><th className="num">Tope</th><th className="num">Comprometido</th><th className="num">Saldo</th><th className="num">Facturado</th><th className="num">Para pago</th><th className="num">En revisión o retenido</th><th>Uso del tope</th><th>Estado</th></tr>
         </thead>
@@ -46,7 +46,7 @@ export default function Presupuesto() {
             <td className="num"><Cop v={total.facturado} /></td><td className="num"><Cop v={total.paraPago} /></td><td className="num"><Cop v={total.revisionORetenido} /></td><td></td><td></td>
           </tr>
         </tfoot>
-      </table>
+      </table></div></div>
       <p className="sec" style={{ fontSize: 12, marginTop: -8 }}>
         Tope = porcentaje vigente × presupuesto libre + aportes con destino al rubro. En alerta desde el {parametros.alerta_bp / 100} % del tope.
         Comprometido = asignaciones Aprobadas y En revisión.
@@ -54,14 +54,14 @@ export default function Presupuesto() {
 
       <section>
         <h2>Movimientos</h2>
-        <table className="tabla">
+        <div className="tabla-caja"><div className="tabla-desliza"><table className="tabla">
           <thead><tr><th>ID</th><th>Fecha</th><th>Tipo</th><th className="num">Monto</th><th>Actor</th><th>Registro</th><th>Respaldo</th><th>Destino</th><th className="num">Cuenta</th></tr></thead>
           <tbody>
             {semilla.movimientos.map((m) => {
               const a = datos.aportes.find((x) => x.id === m.id)!;
               return (
                 <tr key={m.id} style={!m.respaldoVerificado ? { background: "var(--ambar-fondo)" } : undefined}>
-                  <td className="mono">{m.id}</td><td className="mono">{m.fecha}</td><td>{m.tipo}{m.descuentaDe ? ` (de ${m.descuentaDe})` : ""}</td>
+                  <td><span className="ficha">{m.id}</span></td><td className="mono">{m.fecha}</td><td>{m.tipo}{m.descuentaDe ? ` (de ${m.descuentaDe})` : ""}</td>
                   <td className="num"><Cop v={m.monto} /></td><td>{m.actor}</td><td>{a.registro}</td>
                   <td>{m.respaldoVerificado ? "Verificado" : <strong style={{ color: "var(--ambar)" }}>Sin respaldo: no suma</strong>}</td>
                   <td>{m.destino ?? "Libre"}</td><td className="num"><Cop v={a.cuenta} /></td>
@@ -69,26 +69,26 @@ export default function Presupuesto() {
               );
             })}
           </tbody>
-        </table>
+        </table></div></div>
       </section>
 
       <section>
         <h2>De dónde salió la plata</h2>
-        <table className="tabla">
+        <div className="tabla-caja"><div className="tabla-desliza"><table className="tabla">
           <thead><tr><th>Aporte</th><th className="num">Cuenta</th><th className="num">Asignado con él</th><th className="num">Saldo sin asignar</th><th>Asignaciones que financió</th></tr></thead>
           <tbody>
             {datos.aportes.filter((a) => a.saldo !== null).map((a) => {
               const financio = datos.asignaciones.filter((x) => x.fuente === a.id && x.revision.reservaCupo && x.decisionActual !== "Rechazada");
               return (
                 <tr key={a.id}>
-                  <td className="mono">{a.id}</td><td className="num"><Cop v={a.cuenta} /></td><td className="num"><Cop v={a.asignado} /></td>
+                  <td><span className="ficha">{a.id}</span></td><td className="num"><Cop v={a.cuenta} /></td><td className="num"><Cop v={a.asignado} /></td>
                   <td className="num"><strong><Cop v={a.saldo!} /></strong></td>
                   <td>{financio.length === 0 ? <span className="sec">Ninguna</span> : financio.map((x) => <span key={x.id} title={`${nombreProveedor(x.proveedor)} · ${x.rubro}`} className="mono" style={{ marginRight: 8 }}>{x.id}</span>)}</td>
                 </tr>
               );
             })}
           </tbody>
-        </table>
+        </table></div></div>
       </section>
     </Pagina>
   );

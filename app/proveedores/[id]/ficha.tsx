@@ -37,25 +37,25 @@ export default function Ficha() {
           <button className="btn btn-sec" disabled style={{ marginLeft: 8 }}>Refrescar</button>
         </div>
       </section>
-      <table className="tabla">
+      <div className="tabla-caja"><div className="tabla-desliza"><table className="tabla">
         <thead><tr><th>Revisión</th><th>Resultado</th><th>Dato</th><th>Fuente</th></tr></thead>
         <tbody>
           {filas.map(([k, dato, fuente]) => (
             <tr key={k}><td>{NOMBRES_ALERTA_PROVEEDOR[k]}</td><td><span className={`sem ${e.alertas[k] ? "sem-rojo" : "sem-verde"}`}>{e.alertas[k] ? "Revisar" : "Bien"}</span></td><td>{dato}</td><td className="sec">{fuente}</td></tr>
           ))}
         </tbody>
-      </table>
+      </table></div></div>
       <p className="sec" style={{ fontSize: 12, marginTop: -8 }}>
         Límite = COP {pesos(par.limite_base)}{diasEntre(p.inscripcion, par.fecha_emergencia) > par.tarde_dias ? ` × ${par.factor_tarde_bp / 100} % por inscripción tardía` : ""}{p.zonaAfectada ? ` × ${par.factor_local_bp / 100} % por ser local` : ""}.
       </p>
       <div className="fila">
         <section style={{ flex: 1 }}>
           <h2>Asignaciones</h2>
-          <table className="tabla"><tbody>{asig.map((a) => <tr key={a.id}><td className="mono">{a.id}</td><td>{a.rubro}</td><td className="num"><Cop v={a.monto} /></td><td><Sem palabra={a.decisionActual} /></td></tr>)}</tbody></table>
+          <div className="tabla-caja"><div className="tabla-desliza"><table className="tabla"><tbody>{asig.map((a) => <tr key={a.id}><td className="mono">{a.id}</td><td>{a.rubro}</td><td className="num"><Cop v={a.monto} /></td><td><Sem palabra={a.decisionActual} /></td></tr>)}</tbody></table></div></div>
         </section>
         <section style={{ flex: 1 }}>
           <h2>Facturas</h2>
-          <table className="tabla"><tbody>{fact.map((f) => <tr key={f.id}><td><Link className="mono" href={`/facturas/${f.id}`}>{f.id}</Link></td><td>{f.rubro}</td><td className="num"><Cop v={f.evaluacion.valor} /></td><td><Sem palabra={f.flujo.estado} /></td></tr>)}</tbody></table>
+          <div className="tabla-caja"><div className="tabla-desliza"><table className="tabla"><tbody>{fact.map((f) => <tr key={f.id}><td><Link className="mono" href={`/facturas/${f.id}`}>{f.id}</Link></td><td>{f.rubro}</td><td className="num"><Cop v={f.evaluacion.valor} /></td><td><Sem palabra={f.flujo.estado} /></td></tr>)}</tbody></table></div></div>
         </section>
       </div>
     </Pagina>

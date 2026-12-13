@@ -72,17 +72,17 @@ export default function Contratista() {
         {errorCarga && <div className="error" role="alert">{errorCarga}</div>}
         {creada && <div className="aviso" role="status" style={{ color: "var(--verde)", background: "var(--verde-fondo)" }}>Cargada como {creada}. Abajo ves en qué paso va.</div>}
       </section>
-      <table className="tabla">
+      <div className="tabla-caja"><div className="tabla-desliza"><table className="tabla">
         <thead><tr><th>ID</th><th>Número</th><th>Ítem</th><th className="num">Valor</th><th>Estado</th><th>En qué va</th><th>Por qué</th></tr></thead>
         <tbody>
           {mias.map((f) => (
             <tr key={f.id}>
-              <td className="mono">{f.id}</td><td className="mono">{f.numero}</td><td>{item(f.item)?.item}</td><td className="num"><Cop v={f.evaluacion.valor} /></td>
+              <td><span className="ficha">{f.id}</span></td><td className="mono">{f.numero}</td><td>{item(f.item)?.item}</td><td className="num"><Cop v={f.evaluacion.valor} /></td>
               <td><Sem palabra={f.flujo.estado} /></td><td><Pasos f={f} /></td><td className="sec">{f.evaluacion.explicacion}</td>
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div></div>
     </Pagina>
   );
 }

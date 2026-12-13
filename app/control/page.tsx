@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { BarrasRubro, Cop, Filtros, LineaContable, Pagina, Panel, Sem, Titular, pct, useBusqueda } from "@/components/ui";
+import { TablaDatos } from "@/components/tabla";
+import { Icono } from "@/components/iconos";
 import { INICIO_ROL, useDemo } from "@/lib/demo/estado";
 import { nombreProveedor } from "@/lib/demo/datos";
 import { alertaPrincipal, barrasRubro, cifras, entregado } from "@/lib/demo/resumen";
@@ -33,7 +35,7 @@ export default function Control() {
 
   return (
     <Pagina folio="control del gasto" titulo="Control del gasto" sub="Las mismas cifras que ve el tablero público" roles={["coordinadora", "control_interno", "pagos"]}
-      acciones={<><Link href={inicio} className="accion">Ver pendientes ›</Link><Link href="/publico" className="accion">Ver tablero público ›</Link></>}>
+      acciones={<><Link href={inicio} className="btn btn-sec">Ver pendientes</Link><Link href="/publico" className="btn btn-sec">Ver tablero público</Link></>}>
       <Titular valor={retenido} frase="retenidos antes de pagarse"
         nota={<>En <span className="mono">{retenidas.length}</span> facturas en rojo que solo se liberan con dos firmas. Otras <span className="mono">{enRevision.length}</span> esperan revisión por <Cop v={suma(enRevision)} />.</>} />
       <LineaContable terminos={[
@@ -49,7 +51,7 @@ export default function Control() {
           <BarrasRubro filas={barrasRubro(datos)} />
         </Panel>
         <Panel titulo={<>Alertas abiertas <span className="mono">({abiertas.length})</span></>} style={{ flex: "1 1 340px" }}
-          nota={<Link href={inicio}>Ver pendientes ›</Link>}>
+          nota={<Link href={inicio}>Ver todas</Link>}>
           {abiertas.length === 0 ? <p className="sec" style={{ margin: 0 }}>Ninguna.</p> : (
             <ul className="lista-alertas">
               {abiertas.slice(0, 6).map((f) => (
@@ -70,7 +72,7 @@ export default function Control() {
       </div>
 
       <Panel titulo="Trazabilidad de gastos" nota="asignación, entrega en terreno y factura de cada gasto" fuente="facturas cargadas en Centinela; la consulta a la DIAN es simulada en la demo">
-        <div className="herramientas" style={{ marginBottom: 8 }}>
+        <div className="herramientas">
           <Filtros valor={vista} onCambio={setVista} opciones={[
             { id: "todos", texto: "Todos", n: datos.facturas.length },
             { id: "alerta", texto: "Con alerta", n: datos.facturas.filter(filtro.alerta).length },
@@ -79,33 +81,23 @@ export default function Control() {
           ]} />
           {campo("Buscar NIT, factura, CUFE o proveedor")}
         </div>
-        <table className="tabla tabla-alta">
-          <thead>
-            <tr><th>Gasto</th><th>Proveedor</th><th>Rubro</th><th className="num">Valor</th><th>Soportes</th><th>Estado</th><th></th></tr>
-          </thead>
-          <tbody>
-            {filas.map((f) => {
-              const a = asignado(f.proveedor, f.rubro);
-              const acta = f.recibido ? Math.round((entregado(f) * 100) / (f.evaluacion.valor || 1)) : 0;
-              return (
-                <tr key={f.id}>
-                  <td><span className="mono">{f.id}</span> <span className="sec mono" style={{ fontSize: 12 }}>{f.numero}</span></td>
-                  <td>{nombreProveedor(f.proveedor)}</td>
-                  <td>{f.rubro}</td>
-                  <td className="num"><Cop v={f.evaluacion.valor} /></td>
-                  <td style={{ fontSize: 13 }}>
-                    Asignación {a > 0 ? "sí" : <strong style={{ color: "var(--rojo)" }}>no</strong>}
-                    {" · "}Entrega {f.recibido ? <span className="mono">{Math.min(acta, 100)} %</span> : <strong style={{ color: "var(--rojo)" }}>sin constancia</strong>}
-                    {" · "}DIAN {f.evaluacion.alertas.noExisteDian ? <strong style={{ color: "var(--rojo)" }}>no existe</strong> : "sí"}
-                  </td>
-                  <td><Sem palabra={f.flujo.estado} /></td>
-                  <td><Link href={`/facturas/${f.id}`} className="accion">Ver rastro ›</Link></td>
-                </tr>
-              );
-            })}
-            {filas.length === 0 && <tr><td colSpan={7} className="sec">Nada coincide con la búsqueda.</td></tr>}
-          </tbody>
-        </table>
+        <TablaDatos filas={filas} clave={(f) => f.id} porPagina={10} rotulo="Trazabilidad de gastos" vacio="Nada coincide con la búsqueda." columnas={[
+          { id: "gasto", titulo: "Gasto", ancho: 170, orden: (f) => f.id, celda: (f) => <><Link href={`/facturas/${f.id}`} className="ficha">{f.id}</Link> <span className="sec mono celda-sub">{f.numero}</span></> },
+          { id: "proveedor", titulo: "Proveedor", orden: (f) => nombreProveedor(f.proveedor), celda: (f) => <><strong>{nombreProveedor(f.proveedor)}</strong><div className="sec celda-sub">{f.rubro}</div></> },
+          { id: "valor", titulo: "Valor", num: true, ancho: 140, orden: (f) => f.evaluacion.valor, celda: (f) => <Cop v={f.evaluacion.valor} /> },
+          { id: "soportes", titulo: "Soportes", celda: (f) => {
+            const acta = f.recibido ? Math.round((entregado(f) * 100) / (f.evaluacion.valor || 1)) : 0;
+            return (
+              <span className="soportes">
+                <span className={asignado(f.proveedor, f.rubro) > 0 ? "soporte" : "soporte soporte-falta"}>Asignación {asignado(f.proveedor, f.rubro) > 0 ? "sí" : "no"}</span>
+                <span className={f.recibido ? "soporte" : "soporte soporte-falta"}>Entrega {f.recibido ? <span className="mono">{Math.min(acta, 100)} %</span> : "sin constancia"}</span>
+                <span className={f.evaluacion.alertas.noExisteDian ? "soporte soporte-falta" : "soporte"}>DIAN {f.evaluacion.alertas.noExisteDian ? "no existe" : "sí"}</span>
+              </span>
+            );
+          } },
+          { id: "estado", titulo: "Estado", ancho: 130, orden: (f) => f.flujo.estado, celda: (f) => <Sem palabra={f.flujo.estado} /> },
+          { id: "accion", titulo: "", ancho: 120, celda: (f) => <Link href={`/facturas/${f.id}`} className="accion">Ver rastro<Icono nombre="flecha" tam={14} /></Link> },
+        ]} />
       </Panel>
     </Pagina>
   );

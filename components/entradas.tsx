@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { INICIO_ROL, USUARIOS, useDemo } from "@/lib/demo/estado";
 import { cuantosPendientes } from "@/lib/demo/resumen";
+import { Icono } from "./iconos";
 
 const ENTRADAS: { id: string; texto: string; que: string }[] = [
   { id: "coord-1", texto: "Entrar como coordinadora", que: "Topes por rubro, fuentes y asignaciones" },
@@ -35,7 +36,7 @@ export function EntradasPorRol({ conPendientes = false }: { conPendientes?: bool
             <span className="mono sec">{String(i + 1).padStart(2, "0")}</span>
             <strong>{e.texto}</strong>
             <span className="sec">{e.que}{n !== null && <> · <span className="mono" style={{ color: "var(--tinta)" }}>{n}</span> pendientes hoy</>}</span>
-            <span aria-hidden="true">›</span>
+            <Icono nombre="flecha" tam={16} />
           </button>
         );
       })}

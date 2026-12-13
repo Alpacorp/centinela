@@ -1,7 +1,8 @@
 "use client";
 // Tablero ciudadano (lienzo «Público»): sin registro, sin datos personales, las mismas cifras del gobierno.
 import { useState } from "react";
-import { Barra, BarrasRubro, Cop, Filtros, Folio, LineaContable, Panel, Sem, Titular, pct, useBusqueda } from "@/components/ui";
+import { Armazon, BarrasRubro, Cop, Filtros, LineaContable, Panel, Sem, Titular, pct, useBusqueda } from "@/components/ui";
+import { TablaDatos } from "@/components/tabla";
 import { useDemo } from "@/lib/demo/estado";
 import { nombreProveedor, semilla } from "@/lib/demo/datos";
 import { barrasRubro, cifras, entregado, esPagada } from "@/lib/demo/resumen";
@@ -64,12 +65,10 @@ export default function Publico() {
   };
 
   return (
-    <>
-      <Barra />
-      <main className="contenedor pila">
+    <Armazon>
+      <main className="contenido pila" id="contenido">
         <div className="cabeza">
           <div>
-            <Folio seccion="tablero público" />
             <h1>¿En qué va la plata del sismo?</h1>
             <div className="sec cabeza-sub">Sismo del Eje Cafetero · portal ciudadano sin registro · sin datos personales</div>
           </div>
@@ -109,37 +108,27 @@ export default function Publico() {
         </div>
 
         <Panel titulo="Contratos" nota="por proveedor y rubro">
-          <div className="herramientas" style={{ marginBottom: 8 }}>
+          <div className="herramientas">
             <Filtros valor={rubro} onCambio={setRubro} opciones={[
               { id: "todos", texto: "Todos", n: contratos.length },
               ...rubros.map((r) => ({ id: r, texto: r })),
             ]} />
             {campo("Buscar proveedor, NIT o rubro")}
           </div>
-          <table className="tabla tabla-alta">
-            <thead>
-              <tr><th>Proveedor</th><th>Rubro</th><th className="num">Asignado</th><th className="num">Facturado</th><th className="num">Entregado</th><th className="num">Pagado</th><th className="num">Parte del total</th><th>Semáforo</th></tr>
-            </thead>
-            <tbody>
-              {visibles.map((x) => (
-                <tr key={x.clave}>
-                  <td>{x.proveedor}<div className="sec mono" style={{ fontSize: 12 }}>{x.nit}</div></td>
-                  <td>{x.rubro}</td>
-                  <td className="num"><Cop v={x.asignado} /></td>
-                  <td className="num"><Cop v={x.facturado} /></td>
-                  <td className="num mono">{x.facturado ? `${Math.round((x.entregado * 100) / x.facturado)} %` : "—"}</td>
-                  <td className="num"><Cop v={x.pagado} /></td>
-                  <td className="num mono">{c.comprometido ? `${((x.asignado * 100) / c.comprometido).toFixed(1).replace(".", ",")} %` : "—"}</td>
-                  <td><Sem palabra={x.semaforo} /></td>
-                </tr>
-              ))}
-              {visibles.length === 0 && <tr><td colSpan={8} className="sec">Nada coincide con la búsqueda.</td></tr>}
-            </tbody>
-          </table>
+          <TablaDatos filas={visibles} clave={(x) => x.clave} porPagina={10} rotulo="Contratos" vacio="Nada coincide con la búsqueda." columnas={[
+            { id: "proveedor", titulo: "Proveedor", orden: (x) => x.proveedor, celda: (x) => <><strong>{x.proveedor}</strong><div className="sec mono celda-sub">NIT {x.nit}</div></> },
+            { id: "rubro", titulo: "Rubro", orden: (x) => x.rubro, celda: (x) => x.rubro },
+            { id: "asignado", titulo: "Asignado", num: true, orden: (x) => x.asignado, celda: (x) => <Cop v={x.asignado} /> },
+            { id: "facturado", titulo: "Facturado", num: true, orden: (x) => x.facturado, celda: (x) => <Cop v={x.facturado} /> },
+            { id: "entregado", titulo: "Entregado", num: true, orden: (x) => (x.facturado ? x.entregado / x.facturado : -1), celda: (x) => <span className="mono">{x.facturado ? `${Math.round((x.entregado * 100) / x.facturado)} %` : "—"}</span> },
+            { id: "pagado", titulo: "Pagado", num: true, orden: (x) => x.pagado, celda: (x) => <Cop v={x.pagado} /> },
+            { id: "parte", titulo: "Parte del total", num: true, orden: (x) => x.asignado, celda: (x) => <span className="mono">{c.comprometido ? `${((x.asignado * 100) / c.comprometido).toFixed(1).replace(".", ",")} %` : "—"}</span> },
+            { id: "semaforo", titulo: "Semáforo", ancho: 120, orden: (x) => x.semaforo, celda: (x) => <Sem palabra={x.semaforo} /> },
+          ]} />
           <p className="sec" style={{ fontSize: 12, margin: "6px 0 0" }}>Proveedores y NIT ficticios. Entregado: lo recibido en terreno sobre lo facturado.</p>
         </Panel>
-        <p className="sec" style={{ fontSize: 12, margin: 0 }}>Cifras en pesos colombianos (COP). Datos de demostración, ficticios.</p>
+        <p className="pie-pagina">Cifras en pesos colombianos (COP). Datos de demostración, ficticios.</p>
       </main>
-    </>
+    </Armazon>
   );
 }

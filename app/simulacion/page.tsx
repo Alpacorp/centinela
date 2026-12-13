@@ -1,8 +1,7 @@
 "use client";
 // Simulación de la emergencia: la semilla de la hoja en orden de fecha, con el resultado que dio el motor.
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Cop, LineaContable, Sem, Titular } from "@/components/ui";
+import { Armazon, Cop, LineaContable, Sem, Titular } from "@/components/ui";
 import { EntradasPorRol } from "@/components/entradas";
 import { FECHA_SISMO, lineaDeTiempo, type Acumulado } from "@/lib/demo/simulacion";
 import { diasEntre } from "@/lib/reglas/numeros";
@@ -42,7 +41,7 @@ export default function Simulacion() {
           <span className="sec mono" style={{ fontSize: 12 }}>{i} de {n}</span>
         </div>
         <div className="sim-libro">
-          <table className="tabla">
+          <div className="tabla-caja"><div className="tabla-desliza"><table className="tabla">
             <thead><tr><th style={{ width: 110 }}>Fecha</th><th>Qué pasó</th><th className="num" style={{ width: 150 }}>Monto</th><th style={{ width: 150 }}>Resultado</th></tr></thead>
             <tbody>
               {visibles.map((s) => (
@@ -55,7 +54,7 @@ export default function Simulacion() {
               ))}
               {visibles.length === 0 && <tr><td colSpan={4} className="sec">El libro está en blanco.</td></tr>}
             </tbody>
-          </table>
+          </table></div></div>
         </div>
       </section>
   );
@@ -73,15 +72,12 @@ export default function Simulacion() {
   );
 
   return (
-    <main className="contenedor pila" style={{ maxWidth: 1080, paddingTop: 28 }}>
-      <header className="cabezote">
-        <Link href="/" className="marca" style={{ fontSize: 20 }}>CENTINELA</Link>
-        <span className="folio" style={{ margin: 0 }}>Simulación de la emergencia · sismo del Eje Cafetero</span>
-      </header>
+    <Armazon sinMenu>
+    <main className="contenido pila" id="contenido" style={{ maxWidth: 1120 }}>
 
       <div className="cabeza">
         <div>
-          <div className="sim-fecha" aria-live="off">{actual ? actual.fecha : FECHA_SISMO}{actual && <span className="sec" style={{ fontSize: 14 }}> · día {dia} de la emergencia</span>}</div>
+          <h1 className="sim-fecha" aria-live="off">{actual ? actual.fecha : FECHA_SISMO}{actual && <span className="sec" style={{ fontSize: 14 }}> · día {dia} de la emergencia</span>}</h1>
           <div className="sec cabeza-sub">Once semanas del fondo en veinte segundos. Cada resultado es el que dio el motor de reglas al llegar el dato.</div>
         </div>
         <div className="cabeza-acciones">
@@ -108,5 +104,6 @@ export default function Simulacion() {
       {libro}
       {!fin && roles}
     </main>
+    </Armazon>
   );
 }

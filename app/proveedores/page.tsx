@@ -1,35 +1,28 @@
 "use client";
 import Link from "next/link";
 import { Cop, Pagina, Sem } from "@/components/ui";
+import { TablaDatos, type Columna } from "@/components/tabla";
 import { useDemo } from "@/lib/demo/estado";
 import { semilla } from "@/lib/demo/datos";
 import { NOMBRES_ALERTA_PROVEEDOR } from "@/lib/reglas";
 
 export default function Proveedores() {
   const { datos } = useDemo();
+  type Fila = (typeof datos.proveedores)[number];
+  const base = (p: Fila) => semilla.proveedores.find((x) => x.id === p.id)!;
+  const alertas = (p: Fila) => (Object.keys(p.alertas) as (keyof typeof p.alertas)[]).filter((k) => p.alertas[k]).map((k) => NOMBRES_ALERTA_PROVEEDOR[k]);
+  const columnas: Columna<Fila>[] = [
+    { id: "id", titulo: "Código", ancho: 90, orden: (p) => p.id, celda: (p) => <Link href={`/proveedores/${p.id}`} className="ficha">{p.id}</Link> },
+    { id: "nombre", titulo: "Proveedor", orden: (p) => base(p).nombre ?? "", celda: (p) => <><strong>{base(p).nombre}</strong><div className="sec celda-sub mono">NIT {base(p).nit}</div></> },
+    { id: "limite", titulo: "Límite", num: true, ancho: 150, orden: (p) => p.limite, celda: (p) => <Cop v={p.limite} /> },
+    { id: "comprometido", titulo: "Comprometido", num: true, ancho: 150, orden: (p) => p.comprometido, celda: (p) => <Cop v={p.comprometido} /> },
+    { id: "alertas", titulo: "Alertas", orden: (p) => alertas(p).length, celda: (p) => (alertas(p).length ? alertas(p).join(", ") : <span className="sec">Ninguna</span>) },
+    { id: "semaforo", titulo: "Semáforo", ancho: 120, orden: (p) => p.semaforo, celda: (p) => <Sem palabra={p.semaforo} /> },
+  ];
   return (
     <Pagina titulo="Proveedores" sub="Validados contra RUES, SECOP, Procuraduría y SIGEP. En la demo los proveedores y sus NIT son ficticios."
       roles={["coordinadora", "control_interno"]}>
-      <table className="tabla">
-        <thead><tr><th>ID</th><th>Proveedor</th><th>NIT</th><th className="num">Límite</th><th className="num">Comprometido</th><th>Alertas</th><th>Semáforo</th></tr></thead>
-        <tbody>
-          {datos.proveedores.map((p) => {
-            const base = semilla.proveedores.find((x) => x.id === p.id)!;
-            const al = (Object.keys(p.alertas) as (keyof typeof p.alertas)[]).filter((k) => p.alertas[k]).map((k) => NOMBRES_ALERTA_PROVEEDOR[k]);
-            return (
-              <tr key={p.id}>
-                <td className="mono">{p.id}</td>
-                <td><Link href={`/proveedores/${p.id}`}>{base.nombre}</Link></td>
-                <td className="mono">{base.nit}</td>
-                <td className="num"><Cop v={p.limite} /></td>
-                <td className="num"><Cop v={p.comprometido} /></td>
-                <td>{al.length ? al.join(", ") : <span className="sec">Ninguna</span>}</td>
-                <td><Sem palabra={p.semaforo} /></td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      <TablaDatos filas={datos.proveedores} columnas={columnas} clave={(p) => p.id} porPagina={0} rotulo="Proveedores" />
       <p className="sec" style={{ fontSize: 12 }}>Rojo: sancionado, conflicto de interés o dos alertas o más. Amarillo: una alerta. Las facturas de un proveedor en rojo suman 50 puntos.</p>
     </Pagina>
   );

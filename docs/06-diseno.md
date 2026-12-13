@@ -1,33 +1,35 @@
 # 06 · Diseño
 
-Centinela controla dinero público, y su estética sale del libro contable, el documento oficial y el periodismo de datos: papel, tinta, tablas densas y cifras alineadas. El color se reserva para lo que significa algo: el semáforo y las acciones.
+Centinela controla dinero público y se ve como una plataforma institucional: encabezado fijo, menú lateral y tarjetas blancas sobre fondo gris claro, con los colores de la bandera como señales. Conserva del libro contable las cifras alineadas, la cifra protagonista y la cuenta del fondo. El color se reserva para lo que significa algo: el semáforo y las acciones.
 
 ## Por qué importa
 
 Una interfaz se ve «hecha con IA» cuando todo queda con los valores por defecto. El jurado verá 9 equipos con la misma idea, así que verse distinto y serio suma en Ejecución. Las señales que hay que evitar:
 
-- degradados morados o azul eléctrico, y fondos con brillos;
+- tonos morados, degradados y fondos con brillos;
 - la fuente Inter en todo;
-- tarjetas muy redondeadas con sombra suave y efecto de vidrio;
-- íconos genéricos, emojis en los títulos y textos como «¡Bienvenido! 🚀»;
+- tarjetas muy redondeadas con sombras grandes y efecto de vidrio;
+- íconos de adorno que no nombran nada, emojis en los títulos y textos como «¡Bienvenido! 🚀»;
 - animaciones de aparición en cada elemento;
-- tablas convertidas en tarjetas, y mucho espacio vacío.
+- tablas que parecen pegadas de una hoja de cálculo, o partidas en mosaicos de tarjetas, y mucho espacio vacío.
 
 ## Valores
 
 | Decisión | Valor |
 |---|---|
-| Fondo | Blanco `#FFFFFF`. Bandas de tinta para la barra superior y el titular; banda gris `#F1F3F6` en los encabezados de tabla |
+| Fondo | Gris claro `#F3F5F8`; el contenido va en tarjetas blancas `#FFFFFF`. Encabezado y titular en banda marino `#0A2240`; banda gris `#F7F8FA` en los encabezados de tabla |
 | Texto | Tinta `#0B0D10`. Secundario `#4A5261` |
-| Líneas | `#D3D8E0`, de 1 px. Bordes en vez de sombras |
-| Acento | Cobalto `#1D3FE0` (`#142CA8` al pasar el cursor), solo para acciones y enlaces |
-| Señal | Amarillo `#FFD400`, solo sobre tinta: la sección activa del menú y la frase del titular. No es un estado |
+| Líneas | `#DDE2EA`, de 1 px, y `#E9ECF1` entre filas |
+| Acento | Azul institucional `#0B55B8` (`#083C82` al pasar el cursor y en texto sobre el tinte `#E8F1FC`), solo para acciones, enlaces y la sección activa del menú. Sin tonos morados |
+| Señal | Amarillo `#FFD100`, solo sobre marino: la frase del titular. No es un estado. Bajo el encabezado va un filo tricolor (amarillo, azul `#003893` y rojo `#CE1126`, en proporción 2:1:1) |
 | Rojo | Texto `#C8102E` sobre `#FFE1E4` |
 | Ámbar | Texto `#8A5000` sobre `#FFE7A3` |
 | Verde | Texto `#086B35` sobre `#D5F2DF` |
 | Tipografía | Archivo para todo el texto: condensada y pesada en titulares y en la cifra protagonista, de ancho normal en el cuerpo. Spline Sans Mono para cifras, NIT, CUFE y códigos, con números tabulares y cero sin barra |
-| Formas | Esquinas de 2 px. Sin degradados, sin vidrio, sin sombras salvo en los diálogos |
-| Espaciado | Múltiplos de 4 px. La pantalla puede ser densa, como una hoja de trabajo |
+| Formas | Esquinas de 8 px en tarjetas y tablas, 6 px en controles; píldoras redondas para estados y conteos. Una sombra leve (`0 1px 2px`) en tarjetas y tablas. Sin degradados ni vidrio |
+| Íconos | De línea, dibujados en el proyecto, solo donde nombran algo: el menú, el buscador, el orden de una columna y la flecha de una acción. Sin emojis |
+| Marca | Escudo amarillo con una «C» marino que hace de ojo vigía y un punto rojo, más la palabra CENTINELA en Archivo ancha. Es original: no copia el escudo nacional ni el de ninguna entidad. El mismo escudo es el favicon |
+| Espaciado | Múltiplos de 4 px. Filas de tabla de unos 46 px: holgadas, sin desperdiciar pantalla |
 | Cifras | Pesos con punto de miles (COP 1.250.000), alineadas a la derecha |
 | Movimiento | Solo para cambios de estado, en 150 ms o menos. Se respeta el movimiento reducido |
 | Textos | En español, con datos reales de la demo y verbos claros: «Asignar», «Retener factura», «Liberar con justificación». Nada de relleno |
@@ -72,11 +74,19 @@ Una bandeja vacía dice «Nada pendiente» y muestra lo último que se resolvió
 
 ### Control del gasto
 
-Tablero interno para coordinadora, control interno y pagos, con la estructura del lienzo de wireframes del equipo. Arriba, una sola cifra protagonista con su frase («COP 350,75 M retenidos antes de pagarse») y, debajo, una línea contable: disponible − comprometido = saldo por asignar, y al margen lo entregado con constancia y lo girado. Luego, una barra por rubro, todas en la misma escala (comprometido en tinta, girado en acento, entregado como línea fina y una marca vertical en el tope), con el estado del rubro en palabra, las alertas abiertas y la tabla de trazabilidad de cada gasto con sus soportes (asignación, entrega, DIAN), con filtros y búsqueda por NIT, factura o CUFE.
+Tablero interno para coordinadora, control interno y pagos, con la estructura del lienzo de wireframes del equipo. Arriba, una sola cifra protagonista con su frase («COP 350,75 M retenidos antes de pagarse») y, debajo, una línea contable: disponible − comprometido = saldo por asignar, y al margen lo entregado con constancia y lo girado. Luego, una barra por rubro, todas en la misma escala (comprometido en marino, girado en acento, entregado como línea fina y una marca vertical en el tope), con el estado del rubro en palabra, las alertas abiertas y la tabla de trazabilidad de cada gasto con sus soportes (asignación, entrega, DIAN), con filtros y búsqueda por NIT, factura o CUFE.
 
-### Aspecto de libro contable
+### Armazón de plataforma
 
-Las secciones no van en cajas: las abre una regla de tinta y un título en versalitas. Las tablas solo llevan reglas horizontales, con los renglones numerados. El semáforo es una pestaña con regla de color a la izquierda y su palabra, y la fila en ámbar o en rojo lleva esa regla en el margen. El expediente muestra el estado como un sello. Cada página abre con su folio (sección, fecha de corte y corrida) y los cuadros citan su fuente al pie.
+Todas las pantallas comparten el mismo armazón. El encabezado, en marino, lleva la marca, el caso, la fecha de corte, la corrida, dónde se guardan las decisiones y la persona con su rol. El menú lateral es del rol: «Pendientes» va primero, con su conteo; abajo quedan el tablero público, la simulación y «Cambiar de rol». Se puede plegar a solo íconos, y en pantallas angostas pasa a una franja horizontal. Cada página abre con su título, una línea de contexto y las acciones a la derecha.
+
+Las secciones van en tarjetas blancas con título. La cifra protagonista va en una banda marino de altura moderada: importa, pero no domina la pantalla. La cuenta del fondo (disponible − comprometido = saldo) es una tarjeta de celdas. Los cuadros citan su fuente al pie.
+
+### Tablas
+
+Van dentro de una tarjeta, con encabezado en banda gris y solo reglas horizontales entre filas, sin renglones numerados. Los códigos (factura, proveedor, asignación) son fichas en mono; el semáforo es una píldora con punto y su palabra, y la fila en ámbar o en rojo lleva un filo de ese color a la izquierda. El expediente muestra el estado como un sello. Encima van el buscador y los filtros como pestañas con su conteo.
+
+Las listas largas (facturas, proveedores, pendientes, trazabilidad y contratos del tablero público) se ordenan al pulsar el encabezado de la columna y se paginan; usan TanStack Table. Llegan en su orden por defecto (por riesgo en las bandejas) hasta que alguien pulsa un encabezado.
 
 ### Detalle de una alerta
 
@@ -90,7 +100,7 @@ Las secciones no van en cajas: las abre una regla de tinta y un título en versa
 
 ### Rubros
 
-Es una tabla, no tarjetas. Columnas: tope, comprometido, saldo, facturado, para pago, en revisión o retenido, uso del tope y estado. La barra de uso cambia a rojo al llegar al tope.
+Es una tabla, no un mosaico de tarjetas. Columnas: tope, comprometido, saldo, facturado, para pago, en revisión o retenido, uso del tope y estado. La barra de uso cambia a rojo al llegar al tope.
 
 ### Presupuesto y fuentes
 

@@ -94,7 +94,7 @@ export default function Detalle() {
             <div><dt>Firmas para liberar</dt><dd>{firmasQueFaltan} · no quien cargó</dd></div>
           </dl>
           {motivos.length > 0 && (
-            <table className="tabla" style={{ border: 0, marginTop: 10 }}>
+            <div className="tabla-caja"><div className="tabla-desliza"><table className="tabla" style={{ border: 0, marginTop: 10 }}>
               <thead><tr><th>Regla</th><th>Dato</th><th>Fuente</th><th className="num">Puntos</th></tr></thead>
               <tbody>
                 {motivos.map((m) => (
@@ -102,7 +102,7 @@ export default function Detalle() {
                 ))}
               </tbody>
               <tfoot><tr><td colSpan={3}>Puntaje (máximo 100). Verde con 0, ámbar de 1 a {parametros.puntaje_rojo - 1}, rojo desde {parametros.puntaje_rojo}.</td><td className="num mono">{ev.puntaje}</td></tr></tfoot>
-            </table>
+            </table></div></div>
           )}
         </Panel>
 
@@ -157,14 +157,14 @@ export default function Detalle() {
       <section className="panel">
         <h2>Historial</h2>
         {historial.length === 0 ? <p className="sec" style={{ margin: 0 }}>Cargada por {nombreUsuario(f.flujo.cargadaPor)}. Sin decisiones todavía.</p> : (
-          <table className="tabla" style={{ border: 0 }}>
+          <div className="tabla-caja"><div className="tabla-desliza"><table className="tabla" style={{ border: 0 }}>
             <thead><tr><th>Cuándo</th><th>Quién</th><th>Acción</th><th>Nota</th></tr></thead>
             <tbody>
               {historial.map((d, i) => (
                 <tr key={i}><td className="mono">{d.cuando.slice(0, 19).replace("T", " ")}</td><td>{nombreUsuario(d.quien)}</td><td>{d.accion}</td><td>{d.nota}</td></tr>
               ))}
             </tbody>
-          </table>
+          </table></div></div>
         )}
         <p className="sec" style={{ fontSize: 12, marginBottom: 0 }}>El historial no se puede editar.</p>
       </section>

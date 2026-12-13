@@ -50,7 +50,7 @@ function NuevaAsignacion() {
           </select>
         </label>
       </div>
-      <table className="tabla">
+      <div className="tabla-caja"><div className="tabla-desliza"><table className="tabla">
         <thead><tr><th style={{ width: 170 }}>Revisión</th><th style={{ width: 90 }}>Resultado</th><th>Dato</th></tr></thead>
         <tbody>
           {checks.map(([n, ok, d]) => (
@@ -58,7 +58,7 @@ function NuevaAsignacion() {
           ))}
           <tr><td>Semáforo del proveedor</td><td><Sem palabra={semaforo} /></td><td>{semaforo === "Rojo" ? "Si pasa lo demás, queda En revisión y la decide control interno" : semaforo === "Amarillo" ? "Se muestra como aviso" : "Sin alertas"}</td></tr>
         </tbody>
-      </table>
+      </table></div></div>
       <div className="fila" style={{ alignItems: "center" }}>
         <Sem palabra={decision} />
         <span>{revision.porQue}</span>
@@ -84,12 +84,12 @@ export default function Asignaciones() {
     <Pagina titulo="Asignaciones" sub="Cada compromiso con un proveedor pasa por cuatro revisiones y el semáforo del proveedor. «Asignación» es lo que el lienzo llama orden de compra."
       roles={["coordinadora", "control_interno"]}>
       <NuevaAsignacion />
-      <table className="tabla">
+      <div className="tabla-caja"><div className="tabla-desliza"><table className="tabla">
         <thead><tr><th>ID</th><th>Fecha</th><th>Rubro</th><th>Proveedor</th><th>Municipio</th><th className="num">Monto</th><th>Fuente</th><th>Por qué</th><th>Decisión</th></tr></thead>
         <tbody>
           {[...datos.asignaciones].reverse().map((a) => (
             <tr key={a.id} id={a.id}>
-              <td className="mono">{a.id}</td><td className="mono">{a.fecha}</td><td>{a.rubro}</td>
+              <td><span className="ficha">{a.id}</span></td><td className="mono">{a.fecha}</td><td>{a.rubro}</td>
               <td>{nombreProveedor(a.proveedor)} <Sem palabra={a.semaforoProveedor} /></td><td>{a.municipio}</td>
               <td className="num"><Cop v={a.monto} /></td><td className="mono">{a.fuente}</td><td>{a.revision.porQue}</td>
               <td style={{ minWidth: 150 }}>
@@ -109,7 +109,7 @@ export default function Asignaciones() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div></div>
     </Pagina>
   );
 }

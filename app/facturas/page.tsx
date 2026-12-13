@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { Cop, Filtros, Pagina, Sem } from "@/components/ui";
+import { Cop, Filtros, Pagina, Sem, useBusqueda } from "@/components/ui";
+import { TablaDatos, type Columna } from "@/components/tabla";
 import { useDemo } from "@/lib/demo/estado";
 import { item, nombreProveedor } from "@/lib/demo/datos";
 
@@ -10,35 +11,27 @@ const FILTROS = ["Todas", "Retenida", "En revisión", "Para pago", "Pagada", "Re
 export default function Facturas() {
   const { datos } = useDemo();
   const [filtro, setFiltro] = useState<(typeof FILTROS)[number]>("Todas");
+  const { coincide, campo } = useBusqueda();
+  type Fila = (typeof datos.facturas)[number];
   const cuenta = (e: string) => datos.facturas.filter((f) => f.flujo.estado === e).length;
-  const lista = datos.facturas.filter((f) => filtro === "Todas" || f.flujo.estado === filtro);
+  const lista = datos.facturas
+    .filter((f) => filtro === "Todas" || f.flujo.estado === filtro)
+    .filter((f) => coincide(f.id, f.numero, f.nit, f.cufe, nombreProveedor(f.proveedor), f.rubro, item(f.item)?.item));
+  const columnas: Columna<Fila>[] = [
+    { id: "id", titulo: "Factura", ancho: 96, orden: (f) => f.id, celda: (f) => <Link href={`/facturas/${f.id}`} className="ficha">{f.id}</Link> },
+    { id: "fecha", titulo: "Fecha", ancho: 112, orden: (f) => f.fecha, celda: (f) => <span className="mono">{f.fecha}</span> },
+    { id: "proveedor", titulo: "Proveedor", orden: (f) => nombreProveedor(f.proveedor), celda: (f) => <><strong>{nombreProveedor(f.proveedor)}</strong><div className="sec celda-sub">{item(f.item)?.item} · {f.rubro}</div></> },
+    { id: "valor", titulo: "Valor", num: true, ancho: 130, orden: (f) => f.evaluacion.valor, celda: (f) => <Cop v={f.evaluacion.valor} /> },
+    { id: "puntaje", titulo: "Puntaje", num: true, ancho: 96, orden: (f) => f.evaluacion.puntaje, celda: (f) => <span className="mono">{f.evaluacion.puntaje}</span> },
+    { id: "estado", titulo: "Estado", ancho: 170, orden: (f) => f.flujo.estado, celda: (f) => <><Sem palabra={f.flujo.estado} />{f.flujo.viaUrgente && <> <span className="marca-urgente">Vía urgente</span></>}</> },
+    { id: "porque", titulo: "Por qué", celda: (f) => <span className="sec">{f.evaluacion.explicacion}</span> },
+  ];
   return (
-    <Pagina titulo="Trazabilidad de facturas" sub="Cada factura con su puntaje, su semáforo y el porqué" roles={["coordinadora", "control_interno", "pagos"]}>
+    <Pagina titulo="Facturas" sub={<><span className="mono">{datos.facturas.length}</span> facturas · cada una con su puntaje, su semáforo y el porqué</>} roles={["coordinadora", "control_interno", "pagos"]}>
+      {campo("Buscar por factura, número, NIT, CUFE o proveedor")}
       <Filtros valor={filtro} onCambio={setFiltro}
-        opciones={FILTROS.map((x) => ({ id: x, texto: x, n: x === "Todas" ? datos.facturas.length : cuenta(x) }))} />
-      <table className="tabla tabla-alta">
-        <thead>
-          <tr><th>ID</th><th>Fecha</th><th>Proveedor</th><th>Ítem</th><th>Rubro</th><th className="num">Valor</th><th className="num">Puntaje</th><th>Estado</th><th>Por qué</th></tr>
-        </thead>
-        <tbody>
-          {lista.map((f) => (
-            <tr key={f.id}>
-              <td><Link href={`/facturas/${f.id}`} className="mono">{f.id}</Link></td>
-              <td className="mono">{f.fecha}</td>
-              <td>{nombreProveedor(f.proveedor)}</td>
-              <td>{item(f.item)?.item}</td>
-              <td>{f.rubro}</td>
-              <td className="num"><Cop v={f.evaluacion.valor} /></td>
-              <td className="num mono">{f.evaluacion.puntaje}</td>
-              <td>
-                <Sem palabra={f.flujo.estado} />{" "}
-                {f.flujo.viaUrgente && <span className="marca-urgente">Vía urgente</span>}
-              </td>
-              <td className="sec">{f.evaluacion.explicacion}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+        opciones={FILTROS.map((x) => ({ id: x, texto: x === "Todas" ? "Todas" : x === "Retenida" ? "Retenidas" : x === "Pagada" ? "Pagadas" : x === "Rechazada" ? "Rechazadas" : x, n: x === "Todas" ? datos.facturas.length : cuenta(x) }))} />
+      <TablaDatos filas={lista} columnas={columnas} clave={(f) => f.id} rotulo="Facturas" vacio="Ninguna factura coincide con el filtro." />
     </Pagina>
   );
 }
