@@ -275,4 +275,4 @@ Ejemplo, en `/presupuesto/repartos` para la coordinadora: «En esta vista puedes
 - **Reasignar entre rubros**: la tabla muestra todos los rubros para comparar, con el que cede y el que recibe resaltados y los demás «sin cambio». La justificación es una sola por cambio.
 - **Portada**: el semáforo de las facturas ya no dice «Rojo», «Ámbar» ni «Verde»: dice «Riesgo alto», «Por revisar» y «Sin alertas», como el resto de la plataforma.
 - **Celular**: los menús del encabezado (roles, emergencias, «Demo») abren justo debajo de su fila de botones, a todo el ancho de la pantalla, sin salirse por un lado y sin tapar el botón que los abrió. Los campos usan letra de 16 px en pantallas táctiles o angostas, para que Safari no amplíe la pantalla al enfocarlos; el zoom con los dedos sigue disponible (WCAG 1.4.4).
-
+- **Celular (revisión en producción)**: el globo de ayuda del semáforo de proveedores se ancla a su fila y ya no hace que la página se desplace de lado. La caja «Firmas del acta», la firma aplicada y el recuadro para firmar tienen esquinas de caja (12 y 10 px), no de píldora.

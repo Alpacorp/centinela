@@ -304,11 +304,11 @@ button.usuario[aria-expanded="true"] > .icono { transform: rotate(180deg); }
 .cuerpo { min-width: 0; }
 .contenido, .contenedor { width: 100%; max-width: 1320px; margin: 0 auto; padding: 22px 28px 48px; }
 /* Firmas de la entrega: se dibujan con el dedo o el mouse; el nombre escrito siempre acompaña. */
-.firmas { margin: 0; padding: 10px 12px 12px; border: 1px solid var(--linea); border-radius: var(--r-control); display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; min-width: 0; }
+.firmas { margin: 0; padding: 10px 12px 12px; border: 1px solid var(--linea); border-radius: var(--r-pieza); display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; min-width: 0; }
 .firmas legend { padding: 0 6px; font-size: 13px; font-weight: 600; }
 .firmas-nota { grid-column: 1 / -1; margin: 0; font-size: 12.5px; }
 .firma-propia { grid-column: 1 / -1; }
-.firma-aplicada { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: var(--r-control); background: var(--verde-fondo); color: var(--verde); font-size: 13px; }
+.firma-aplicada { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: var(--r-campo); background: var(--verde-fondo); color: var(--verde); font-size: 13px; }
 .firma-aplicada > span { display: flex; flex-direction: column; color: var(--tinta); }
 .firma-aplicada .icono { flex: none; margin-top: 2px; }
 .firmas legend .mono { margin-left: 6px; font-weight: 500; color: var(--secundario); }
@@ -317,7 +317,7 @@ button.usuario[aria-expanded="true"] > .icono { transform: rotate(180deg); }
 .firma-nombre { font: inherit; font-size: 14px; color: var(--tinta); background: var(--superficie); border: 1px solid var(--borde-control); border-radius: var(--r-control); padding: 8px 10px; min-width: 0; }
 .firma-nombre:hover { background: #F5F9FF; }
 .firma-nombre:focus { outline: 2px solid var(--acento); outline-offset: 1px; border-color: var(--acento); }
-.firma-lienzo { display: block; width: 100%; aspect-ratio: 3 / 1; background: var(--superficie); border: 1px dashed var(--borde-control); border-radius: var(--r-control); touch-action: none; cursor: crosshair; }
+.firma-lienzo { display: block; width: 100%; aspect-ratio: 3 / 1; background: var(--superficie); border: 1px dashed var(--borde-control); border-radius: var(--r-campo); touch-action: none; cursor: crosshair; }
 .firma-vista .firma-lienzo { border-style: solid; border-color: var(--linea); cursor: default; }
 .firma-renglon { stroke: var(--linea-fuerte); stroke-width: 1; }
 .firma-trazo { fill: none; stroke: var(--marino); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -441,6 +441,8 @@ a.ficha:hover, .tabla td a.mono:hover { background: #D6E6FA; text-decoration: no
 .indicador { position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; background: var(--superficie); border-radius: 999px; box-shadow: var(--sombra); font-size: 13px; cursor: help; }
 .indicador-globo { position: absolute; top: calc(100% + 8px); left: 0; z-index: 30; width: 240px; padding: 10px 12px; background: var(--marino); color: #fff; border-radius: 12px; box-shadow: var(--sombra-alta); font-size: 12.5px; line-height: 1.45; white-space: normal; opacity: 0; visibility: hidden; transition: opacity 120ms; }
 .indicador:hover .indicador-globo, .indicador:focus .indicador-globo { opacity: 1; visibility: visible; }
+/* En el celular el globo se ancla a la fila de indicadores: a su ancho, sin salirse de la pantalla. */
+@media (max-width: 760px) { .indicadores { position: relative; } .indicador { position: static; } .indicador-globo { left: 0; right: 0; width: auto; } }
 /* Modal: una sección sobre un velo marino */
 .modal { position: fixed; inset: 0; margin: auto; height: fit-content; width: min(880px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 0; border-radius: var(--r); background: transparent; overflow: visible; }
 .modal::backdrop { background: rgba(10, 34, 64, 0.5); }
