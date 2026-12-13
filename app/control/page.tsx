@@ -9,7 +9,8 @@ import { TablaDatos } from "@/components/tabla";
 import { Icono } from "@/components/iconos";
 import { INICIO_ROL, useDemo } from "@/lib/demo/estado";
 import { nombreProveedor } from "@/lib/demo/datos";
-import { alertaPrincipal, barrasRubro, cifras, entregado } from "@/lib/demo/resumen";
+import { alertaPrincipal, barrasRubro, cifras, entregado, soportesGasto } from "@/lib/demo/resumen";
+import { MetricaSoportes } from "@/components/soportes";
 
 type Vista = "todos" | "alerta" | "girar" | "retenidas";
 
@@ -70,6 +71,7 @@ export default function Control() {
         </Panel>
       </div>
 
+      <MetricaSoportes datos={datos} />
       <Panel titulo="Trazabilidad de gastos" nota="asignación, entrega en terreno y factura de cada gasto" fuente="facturas cargadas en Centinela; la consulta a la DIAN es simulada en la demo">
         <div className="herramientas">
           <Filtros valor={vista} onCambio={setVista} opciones={[
@@ -86,9 +88,11 @@ export default function Control() {
           { id: "valor", titulo: "Valor", num: true, ancho: 140, orden: (f) => f.evaluacion.valor, celda: (f) => <Cop v={f.evaluacion.valor} /> },
           { id: "soportes", titulo: "Soportes", celda: (f) => {
             const acta = f.recibido ? Math.round((entregado(f) * 100) / (f.evaluacion.valor || 1)) : 0;
+            const s4 = soportesGasto(f, datos);
             return (
               <span className="soportes">
-                <span className={asignado(f.proveedor, f.rubro) > 0 ? "soporte" : "soporte soporte-falta"}>Asignación {asignado(f.proveedor, f.rubro) > 0 ? "sí" : "no"}</span>
+                <span className={s4.proveedor ? "soporte" : "soporte soporte-falta"}>Proveedor {s4.proveedor ? "validado" : "por validar"}</span>
+                <span className={s4.rubro ? "soporte" : "soporte soporte-falta"}>Asignación {s4.rubro ? "aprobada" : asignado(f.proveedor, f.rubro) > 0 ? "en revisión" : "no"}</span>
                 <span className={f.recibido ? "soporte" : "soporte soporte-falta"}>Entrega {f.recibido ? <span className="mono">{Math.min(acta, 100)} %</span> : "sin constancia"}</span>
                 <span className={f.evaluacion.alertas.noExisteDian ? "soporte soporte-falta" : "soporte"}>DIAN {f.evaluacion.alertas.noExisteDian ? "no existe" : "sí"}</span>
               </span>

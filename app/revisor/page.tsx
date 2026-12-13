@@ -6,6 +6,7 @@ import { Etiqueta, Pagina } from "@/components/ui";
 import { Icono } from "@/components/iconos";
 import { useDemo, type FacturaDemo, type FirmasEntrega } from "@/lib/demo/estado";
 import { item, nombreProveedor } from "@/lib/demo/datos";
+import { cantidadDeLaOrden, compararConteo } from "@/lib/demo/entregas";
 
 
 export default function Revisor() {
@@ -27,18 +28,27 @@ export default function Revisor() {
   const ir = (j: number) => setIdx((j + pendientes.length) % pendientes.length);
   const abrir = (i: number) => { setIdx(i); setConfirmada(null); modal.current?.showModal(); };
   const tarjeta = (f: FacturaDemo) => {
-            const q = cant[f.id] ?? String(f.cantidad);
-            const falta = Number(q) < f.cantidad;
+            // Conteo a ciegas: el campo empieza vacío y lo facturado no se ve hasta que el revisor escribe lo que contó.
+            const q = cant[f.id] ?? "";
+            const contado = q !== "";
+            const orden = cantidadDeLaOrden(f, datos.asignaciones);
+            const cmp = contado ? compararConteo(Number(q), f.cantidad) : null;
+            const falta = cmp?.tipo === "falta";
+            const unidad = item(f.item)?.unidad;
             return (
               <section key={f.id} className="celular-entrega pila" style={{ gap: 8 }} aria-label={`Entrega de la factura ${f.id}`}>
                 <div><strong>{item(f.item)?.item}</strong> · {f.municipio}</div>
                 <div className="sec" style={{ fontSize: 13 }}>{nombreProveedor(f.proveedor)} · factura <span className="mono">{f.id}</span></div>
-                <div className="celular-esperado"><span>Cantidad esperada</span><strong><span className="mono">{f.cantidad.toLocaleString("es-CO")}</span> {item(f.item)?.unidad}</strong></div>
-                <label className="campo">Cantidad recibida<input className="mono" inputMode="numeric" value={q} onChange={(e) => setCant({ ...cant, [f.id]: e.target.value.replace(/\D/g, "") })} style={{ fontSize: 18 }} /></label>
-                {falta && (
+                {orden
+                  ? <div className="celular-esperado"><span>Cantidad esperada · orden <span className="mono">{orden.asignacion}</span></span><strong><span className="mono">{orden.cantidad.toLocaleString("es-CO")}</span> {unidad}</strong></div>
+                  : <div className="celular-esperado"><span>Cuenta lo que llegó. Lo facturado se muestra después de tu conteo, para que sea independiente.</span></div>}
+                <label className="campo">Cantidad recibida ({unidad})<input className="mono" inputMode="numeric" value={q} placeholder="Lo que contaste" onChange={(e) => setCant({ ...cant, [f.id]: e.target.value.replace(/\D/g, "") })} style={{ fontSize: 18 }} /></label>
+                {cmp?.tipo === "completa" && <p className="sec" role="status" style={{ margin: 0, fontSize: 13 }}>Coincide con lo facturado: <span className="mono">{f.cantidad.toLocaleString("es-CO")}</span> {unidad}.</p>}
+                {cmp?.tipo === "sobra" && <p className="sec" role="status" style={{ margin: 0, fontSize: 13 }}>Contaste <span className="mono">{cmp.diferencia.toLocaleString("es-CO")}</span> más de lo facturado (<span className="mono">{f.cantidad.toLocaleString("es-CO")}</span>). Revisa el conteo: no se puede confirmar más de lo facturado.</p>}
+                {falta && cmp && (
                   <div className="celular-falta" role="status">
                     <Icono nombre="alerta" tam={18} />
-                    <span><strong>No llegó lo esperado: faltan <span className="mono">{(f.cantidad - Number(q)).toLocaleString("es-CO")}</span> {item(f.item)?.unidad}.</strong> Llegaron <span className="mono">{Number(q).toLocaleString("es-CO")}</span> de <span className="mono">{f.cantidad.toLocaleString("es-CO")}</span>. Escribe qué pasó: la factura pasa a revisión y no se paga lo que no llegó.</span>
+                    <span><strong>No llegó lo facturado: faltan <span className="mono">{cmp.diferencia.toLocaleString("es-CO")}</span> {unidad}.</strong> Llegaron <span className="mono">{Number(q).toLocaleString("es-CO")}</span> de <span className="mono">{f.cantidad.toLocaleString("es-CO")}</span>. Escribe qué pasó: la factura pasa a revisión y no se paga lo que no llegó.</span>
                   </div>
                 )}
                 {falta && <label className="campo">Observación (obligatoria si falta algo)<textarea rows={2} value={obs[f.id] ?? ""} onChange={(e) => setObs({ ...obs, [f.id]: e.target.value })} /></label>}
@@ -53,7 +63,7 @@ export default function Revisor() {
                   <FirmaPad rotulo="Comunidad · quien recibe" pista="Nombre de quien recibe" valor={firmasDe(f.id).recibe} onCambio={(v) => setFirmas({ ...firmas, [f.id]: { ...firmasDe(f.id), recibe: v } })} />
                 </fieldset>
                 <p className="sec" style={{ fontSize: 12, margin: 0 }}>La foto con hora y ubicación se toma desde el celular. En esta demo no hay cámara.</p>
-                <button className="btn" style={{ justifyContent: "center", padding: "10px" }} disabled={!firmasDe(f.id).entrega.nombre.trim() || !firmasDe(f.id).recibe.nombre.trim()} aria-describedby={`falta-firma-${f.id}`} onClick={() => confirmar(f, q)}>Firmar y generar el acta</button>
+                <button className="btn" style={{ justifyContent: "center", padding: "10px" }} disabled={!contado || cmp?.tipo === "sobra" || !firmasDe(f.id).entrega.nombre.trim() || !firmasDe(f.id).recibe.nombre.trim()} aria-describedby={`falta-firma-${f.id}`} onClick={() => confirmar(f, q)}>Firmar y generar el acta</button>
                 {(!firmasDe(f.id).entrega.nombre.trim() || !firmasDe(f.id).recibe.nombre.trim()) && <p id={`falta-firma-${f.id}`} className="sec" style={{ fontSize: 12.5, margin: 0 }}>Para generar el acta faltan firmas: la del representante del proveedor y la de quien recibe. El acta no se puede editar.</p>}
                 {msg[f.id] && <div className="error" role="alert">{msg[f.id]}</div>}
               </section>
@@ -84,14 +94,14 @@ export default function Revisor() {
         {pendientes.length === 0 && <p className="panel" style={{ margin: 0 }}>No tienes entregas por confirmar.</p>}
         {pendientes.length > 0 && (
           <div className="tabla-caja"><div className="tabla-desliza" tabIndex={0} role="group" aria-label="Tabla: se desliza con las flechas si no cabe"><table className="tabla tabla-apilable" aria-label="Entregas por confirmar">
-            <thead><tr><th>Factura</th><th>Entrega</th><th>Proveedor</th><th className="num">Esperado</th><th><span className="solo-lector">Confirmar</span></th></tr></thead>
+            <thead><tr><th>Factura</th><th>Entrega</th><th>Proveedor</th><th className="num">Según la orden</th><th><span className="solo-lector">Confirmar</span></th></tr></thead>
             <tbody>
               {pendientes.map((f, i) => (
                 <tr key={f.id} className="fila-clic" onClick={() => abrir(i)}>
                   <td className="celda-titulo"><span className="ficha">{f.id}</span></td>
                   <td data-titulo="Entrega"><strong>{item(f.item)?.item}</strong><div className="sec celda-sub">{f.municipio}</div></td>
                   <td data-titulo="Proveedor">{nombreProveedor(f.proveedor)}</td>
-                  <td className="num" data-titulo="Esperado"><span className="mono">{f.cantidad.toLocaleString("es-CO")}</span> {item(f.item)?.unidad}</td>
+                  <td className="num" data-titulo="Según la orden">{(() => { const o = cantidadDeLaOrden(f, datos.asignaciones); return o ? <><span className="mono">{o.cantidad.toLocaleString("es-CO")}</span> {item(f.item)?.unidad}</> : <span className="sec">Conteo a ciegas</span>; })()}</td>
                   <td className="celda-accion"><button type="button" className="accion" onClick={(e) => { e.stopPropagation(); abrir(i); }} aria-label={`Confirmar la entrega de ${f.id} en el celular`}>Confirmar<Icono nombre="flecha" tam={14} /></button></td>
                 </tr>
               ))}

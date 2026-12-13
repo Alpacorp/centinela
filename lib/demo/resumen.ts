@@ -3,7 +3,7 @@
 import type { Rol } from "@/lib/reglas";
 import type { Calculo, EstadoDemo, FacturaDemo } from "./eventos";
 import { nombreProveedor, parametros } from "./datos";
-import { NOMBRES_ALERTA_FACTURA, aplicarBp, presupuestoLibre, valorAGirar, venceViaUrgente, type AlertaFactura } from "@/lib/reglas";
+import { BP, NOMBRES_ALERTA_FACTURA, aplicarBp, presupuestoLibre, redondeoMitadArriba, valorAGirar, venceViaUrgente, type AlertaFactura } from "@/lib/reglas";
 
 const PAGADA = new Set(["Pagada", "Pagada con observación"]);
 export const esPagada = (f: FacturaDemo) => PAGADA.has(f.flujo.estado);
@@ -26,6 +26,34 @@ export const entregado = (f: FacturaDemo) => {
   if (f.evaluacion.alertas.repetida && SIN_DECIDIR.has(f.flujo.estado)) return 0;
   return (f.cantidadRecibida ?? f.cantidad) * f.precioUnitario;
 };
+
+/**
+ * Los cuatro soportes de un gasto, como los pide la métrica del reto (doc 00, «Métricas de éxito»):
+ * - proveedor validado: no está en rojo, o control interno ya aprobó su asignación;
+ * - rubro aprobado: el gasto cobra una asignación Aprobada del proveedor en ese rubro (la suya, si la factura la trae);
+ * - factura: existe en la DIAN;
+ * - recibido: hay constancia de entrega en terreno.
+ */
+export function soportesGasto(f: FacturaDemo, d: Pick<Calculo, "asignaciones" | "proveedores">) {
+  const aprobada = d.asignaciones.some((a) => (f.asignacion ? a.id === f.asignacion : a.proveedor === f.proveedor && a.rubro === f.rubro) && a.decisionActual === "Aprobada");
+  const semaforo = d.proveedores.find((p) => p.id === f.proveedor)?.semaforo;
+  return { proveedor: semaforo !== "Rojo" || aprobada, rubro: aprobada, factura: !f.evaluacion.alertas.noExisteDian, recibido: f.recibido };
+}
+
+/** Porcentaje del gasto (lo facturado, sin las rechazadas) que tiene sus cuatro soportes, en puntos básicos y en pesos. */
+export function gastoConSoportes(d: Pick<Calculo, "asignaciones" | "proveedores" | "facturas">) {
+  const vigentes = d.facturas.filter((f) => f.flujo.estado !== "Rechazada");
+  const total = vigentes.reduce((s, f) => s + f.evaluacion.valor, 0);
+  const completas = vigentes.filter((f) => Object.values(soportesGasto(f, d)).every(Boolean));
+  const con = completas.reduce((s, f) => s + f.evaluacion.valor, 0);
+  return { total, con, facturas: completas.length, de: vigentes.length, bp: total === 0 ? 0 : redondeoMitadArriba(con * BP, total) };
+}
+
+/** 1234 puntos básicos → «12,3 %», con la mitad hacia arriba. */
+export function porcentajeBp(bp: number): string {
+  const decimas = redondeoMitadArriba(bp, 10);
+  return `${Math.floor(decimas / 10)},${decimas % 10} %`;
+}
 
 export function cifras(d: Calculo) {
   const disponible = d.cuadre.total.tope;

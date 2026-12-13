@@ -17,6 +17,27 @@ export function estadoEntrega(f: Pick<FacturaDemo, "recibido" | "cantidad" | "ca
   return f.flujo.estado === "En revisión" || f.flujo.estado === "Retenida" ? "En seguimiento" : "Con novedad";
 }
 
+/**
+ * Lo que el revisor espera antes de contar (doc 03, §3: la asignación puede llevar ítem y cantidad, como la orden de compra).
+ * Sale de la orden, no de la factura: si viniera de la factura, el revisor solo confirmaría lo que el proveedor dijo y el
+ * conteo no sería independiente. Sin cantidad en la orden, o si el ítem no es el mismo, el conteo va a ciegas (null).
+ */
+export function cantidadDeLaOrden(
+  f: { asignacion?: string; item: string },
+  asignaciones: { id: string; item?: string; cantidad?: number }[],
+): { asignacion: string; cantidad: number } | null {
+  const a = f.asignacion ? asignaciones.find((x) => x.id === f.asignacion) : undefined;
+  if (!a || a.cantidad === undefined || a.cantidad <= 0 || a.item !== f.item) return null;
+  return { asignacion: a.id, cantidad: a.cantidad };
+}
+
+/** Compara el conteo del revisor con lo facturado, una vez que lo escribió. */
+export function compararConteo(contado: number, facturado: number): { tipo: "completa" | "falta" | "sobra"; diferencia: number } {
+  if (contado < facturado) return { tipo: "falta", diferencia: facturado - contado };
+  if (contado > facturado) return { tipo: "sobra", diferencia: contado - facturado };
+  return { tipo: "completa", diferencia: 0 };
+}
+
 export interface FotoEjemplo { src: string; alt: string; pie: string; ancho: number; alto: number }
 
 // Fotos de ejemplo, de dominio público (créditos en public/evidencias/CREDITOS.md). No son de las entregas de la demo.

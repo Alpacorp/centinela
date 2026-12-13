@@ -109,7 +109,7 @@ export const GUIAS: Record<string, Guia> = {
   },
   "/revisor": {
     ver: "las entregas que esperan tu confirmación en terreno. «Confirmar en el celular» las abre una por pantalla, como en terreno",
-    hacer: { revisor: "escribir la cantidad que llegó de verdad y firmar el acta con el representante del proveedor y quien recibe por la comunidad. Si llegó menos, deja la observación: la factura pasa a revisión." },
+    hacer: { revisor: "contar lo que llegó y escribirlo antes de ver lo facturado (conteo a ciegas), y firmar el acta con el representante del proveedor y quien recibe por la comunidad. Si llegó menos, deja la observación: la factura pasa a revisión." },
   },
   "/revisor/historial": {
     ver: "lo que ya confirmaste: cada entrega con lo esperado, lo recibido, sus firmas y sus fotos",

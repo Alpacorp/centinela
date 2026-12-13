@@ -22,10 +22,10 @@ export const GLOSARIO = {
   riesgo: "Puntos que suman las reglas que marcaron la factura. Más puntos, más motivos para revisarla antes de pagar.",
   estadoFactura: "En qué va la factura. Retenida: una regla la frenó y necesita dos firmas. En revisión: falta un dato o una entrega. Para pago: pasó todo. Pagada: ya se giró.",
   alertas: "Señales que piden revisar. Una alerta no es una acusación: dice qué mirar y con qué dato.",
-  soportes: "Lo que respalda el gasto: la factura en la DIAN, la entrega confirmada en terreno y las firmas.",
+  soportes: "Lo que respalda el gasto. Son cuatro: un proveedor validado, un rubro aprobado (una asignación aprobada), una factura que existe en la DIAN y un recibido confirmado en terreno.",
   firmas: "Quiénes deben aprobar. Lo retenido necesita dos personas distintas: control interno y pagos.",
   entrega: "Lo que el revisor en terreno confirmó que llegó. Sin entrega confirmada, la factura no pasa a pago.",
-  esperado: "La cantidad que dice la factura.",
+  esperado: "La cantidad de la orden (la asignación), si la trae. Si no, el revisor cuenta a ciegas y después su conteo se compara con lo facturado.",
   recibido: "La cantidad que el revisor contó en terreno.",
   girado: "Plata que ya salió del fondo hacia el proveedor.",
 } as const;

@@ -9,6 +9,7 @@ import { useDemo } from "@/lib/demo/estado";
 import { nombreProveedor } from "@/lib/demo/datos";
 import { barrasRubro, cifras, entregado, esPagada, giradoDe } from "@/lib/demo/resumen";
 import { GuiaVista } from "@/components/guia";
+import { MetricaSoportes } from "@/components/soportes";
 import { NOMBRE_RESERVADO, proveedoresNombrables } from "@/lib/demo/publico";
 
 interface Contrato {
@@ -115,6 +116,7 @@ export default function Publico() {
           <FondoBarra filas={barras} disponible={c.disponible} />
         </Panel>
 
+        <MetricaSoportes datos={datos} />
         <div className="columnas">
           <Panel titulo="En qué se gasta" nota="cada rubro contra su tope" fuente="asignaciones aprobadas y entregas confirmadas" style={{ flex: "2 1 560px" }}>
             <RubrosGrafico filas={barras} />

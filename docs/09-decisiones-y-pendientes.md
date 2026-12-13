@@ -6,6 +6,8 @@ Este archivo registra lo que el equipo ya decidió y por qué, para no volver a 
 
 | Fecha | Decisión | Por qué |
 |---|---|---|
+| 2026-12-13 | El revisor cuenta a ciegas: el campo empieza vacío y lo facturado se ve solo después de su conteo; antes ve la cantidad de la orden, si la asignación la trae | Veía como «esperada» la cantidad de la factura y el campo venía lleno con ella: su conteo copiaba lo que dijo el proveedor |
+| 2026-12-13 | Control del gasto y el tablero público muestran el porcentaje del gasto con sus cuatro soportes: proveedor validado, rubro aprobado, factura en la DIAN y recibido | Es la métrica de éxito del reto (meta 100 %); antes solo se veía fila por fila en «Trazabilidad» |
 | 2026-12-13 | El tablero público no nombra a un proveedor con alertas hasta que control interno revise una de sus asignaciones | Mostraba con nombre y «Riesgo alto» a tres proveedores sin revisión, en contra del doc 02 y de la Ley 1581. Los amarillos aprobados solos tampoco se nombran: su alerta nadie la ha mirado |
 | 2026-12-13 | La IA (Claude, solo en el servidor) sugiere el ítem de referencia al cargar la factura y resume el hallazgo a pedido; no ve nombres ni NIT | El reto pide IA y ningún archivo la usaba. Se construye lo que el doc 05 ya definía, sin tocar el motor de reglas |
 | 2026-12-13 | El doc 08 deja de decir que la factura se verifica en la DIAN en vivo | En la demo esa respuesta la marca quien carga la factura. Decirlo en el video sería falso |
