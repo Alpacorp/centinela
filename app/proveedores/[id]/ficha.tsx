@@ -1,5 +1,7 @@
 "use client";
+import { Copiable } from "@/components/copiar";
 import Link from "next/link";
+import { useTituloPestana } from "@/components/titulo-pestana";
 import { useParams } from "next/navigation";
 import { Cop, Pagina, Sem } from "@/components/ui";
 import { Icono } from "@/components/iconos";
@@ -12,6 +14,7 @@ export default function Ficha() {
   const { id } = useParams<{ id: string }>();
   const { datos } = useDemo();
   const p = semilla.proveedores.find((x) => x.id === id);
+  useTituloPestana(`${p?.nombre ?? `Proveedor ${id}`} · Centinela`);
   const e = datos.proveedores.find((x) => x.id === id);
   if (!p || !e) return <Pagina titulo="Proveedor no encontrado"><Link href="/proveedores">Volver</Link></Pagina>;
   const dias = diasEntre(par.fecha_emergencia, p.fechaMatricula);
@@ -27,7 +30,7 @@ export default function Ficha() {
   const asig = datos.asignaciones.filter((a) => a.proveedor === id);
   const fact = datos.facturas.filter((f) => f.proveedor === id);
   return (
-    <Pagina titulo={p.nombre ?? p.id} sub={<>NIT <span className="mono">{p.nit}</span> (ficticio) · CIIU <span className="mono">{p.ciiu}</span> · inscrito en Centinela el {p.inscripcion}{p.zonaAfectada ? " · de la zona afectada" : ""}</>}
+    <Pagina titulo={p.nombre ?? p.id} sub={<>NIT <Copiable valor={p.nit} de="NIT" /> (ficticio) · CIIU <span className="mono">{p.ciiu}</span> · inscrito en Centinela el {p.inscripcion}{p.zonaAfectada ? " · de la zona afectada" : ""}</>}
       acciones={<Link className="btn btn-sec" href="/proveedores"><Icono nombre="atras" tam={16} />Volver a proveedores</Link>}>
       <section className="panel fila" style={{ alignItems: "center", gap: 28 }}>
         <div><div className="sec" style={{ fontSize: 12 }}>Semáforo</div><Sem palabra={e.semaforo} /></div>
@@ -38,7 +41,7 @@ export default function Ficha() {
           <Link href="/proveedores#verificar-nit">Verificar un NIT real</Link> en RUES y SECOP.
         </div>
       </section>
-      <div className="tabla-caja"><div className="tabla-desliza"><table className="tabla">
+      <div className="tabla-caja"><div className="tabla-desliza" tabIndex={0} role="group" aria-label="Tabla: se desliza con las flechas si no cabe"><table className="tabla">
         <thead><tr><th>Revisión</th><th>Resultado</th><th>Dato</th><th>Fuente</th></tr></thead>
         <tbody>
           {filas.map(([k, dato, fuente]) => (
@@ -52,11 +55,11 @@ export default function Ficha() {
       <div className="fila">
         <section style={{ flex: 1 }}>
           <h2>Asignaciones</h2>
-          <div className="tabla-caja"><div className="tabla-desliza"><table className="tabla"><tbody>{asig.map((a) => <tr key={a.id}><td className="mono">{a.id}</td><td>{a.rubro}</td><td className="num"><Cop v={a.monto} /></td><td><Sem palabra={a.decisionActual} /></td></tr>)}</tbody></table></div></div>
+          <div className="tabla-caja"><div className="tabla-desliza" tabIndex={0} role="group" aria-label="Tabla: se desliza con las flechas si no cabe"><table className="tabla"><tbody>{asig.map((a) => <tr key={a.id}><td><Link className="ficha" href={`/asignaciones/${a.id}`} aria-label={`Ver detalle de la asignación ${a.id}`}>{a.id}</Link></td><td>{a.rubro}</td><td className="num"><Cop v={a.monto} /></td><td><Sem palabra={a.decisionActual} /></td></tr>)}</tbody></table></div></div>
         </section>
         <section style={{ flex: 1 }}>
           <h2>Facturas</h2>
-          <div className="tabla-caja"><div className="tabla-desliza"><table className="tabla"><tbody>{fact.map((f) => <tr key={f.id}><td><Link className="mono" href={`/facturas/${f.id}`}>{f.id}</Link></td><td>{f.rubro}</td><td className="num"><Cop v={f.evaluacion.valor} /></td><td><Sem palabra={f.flujo.estado} /></td></tr>)}</tbody></table></div></div>
+          <div className="tabla-caja"><div className="tabla-desliza" tabIndex={0} role="group" aria-label="Tabla: se desliza con las flechas si no cabe"><table className="tabla"><tbody>{fact.map((f) => <tr key={f.id}><td><Link className="ficha" href={`/facturas/${f.id}`} aria-label={`Ver detalle de la factura ${f.id}`}>{f.id}</Link></td><td>{f.rubro}</td><td className="num"><Cop v={f.evaluacion.valor} /></td><td><Sem palabra={f.flujo.estado} /></td></tr>)}</tbody></table></div></div>
         </section>
       </div>
     </Pagina>

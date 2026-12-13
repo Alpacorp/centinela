@@ -35,6 +35,9 @@ Usa estas restricciones en cada pantalla. No son sugerencias.
 - Esquinas de 8 px en tarjetas y tablas y de 6 px en controles; sombra leve solo en tarjetas y tablas. Sin degradados, sin vidrio, sin Inter, sin emojis, sin textos de relleno. Íconos de línea solo donde nombran algo (menú, buscador, orden, flecha de acción).
 - Los datos tabulares van en tablas dentro de una tarjeta, no en mosaicos de tarjetas: encabezado en banda, códigos como fichas, orden y paginación con `TablaDatos` (`components/tabla.tsx`) en las listas largas. Pesos colombianos con punto de miles, alineados a la derecha.
 - La marca es el escudo de `components/iconos.tsx` (original; no copia el escudo nacional ni el de ninguna entidad).
+- Las etiquetas que clasifican (rubro, tipo, fuente) son fichas neutras o azules, sin punto: no se confunden con el semáforo. En la gráfica por rubro, lo comprometido toma el color del estado del rubro, lo entregado con constancia va en turquesa y lo girado en azul.
+- Toda vista menos la portada lleva migas de pan (`Pagina` las pone solas). Un término que un recién llegado no conoce lleva `Ayuda` con el texto de `lib/demo/glosario.ts`. Un NIT, un CUFE o un número de factura lleva `Copiable` (`components/copiar.tsx`). Una fila con detalle es clicable entera y conserva su enlace «Ver detalle».
+- Accesibilidad WCAG 2.2 AA: bordes de control con `--borde-control`, foco visible, objetivos de 24 px o más, y nada que se entienda solo por el color.
 - Animación solo para cambios de estado, de 150 ms o menos, y respetando el movimiento reducido. Única excepción: el indicador de carga de la simulación.
 - La pantalla de inicio de cada rol es «Lo que tienes pendiente hoy», ordenada por riesgo.
 

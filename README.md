@@ -64,6 +64,8 @@ python3 -I herramientas/extraer_fixtures.py datos/centinela_datos_demo.xlsx test
 
 Los logos de `public/aliados/` (GovTech Summit, ClickHouse, Croma y Universidad del Rosario) son de sus dueños y se usan solo para señalar el evento y el reto. Las entidades del Estado que se consultan aparecen con su nombre, sin logo: no avalan esta herramienta.
 
+Las fotos de `public/evidencias/` son de dominio público o CC0, tomadas de Wikimedia Commons, y solo ilustran cómo se vería la evidencia de una entrega. Autores y enlaces en [public/evidencias/CREDITOS.md](public/evidencias/CREDITOS.md).
+
 ## Reglas del evento que condicionan el repositorio
 
 - No se puede llegar con código hecho, solo con la idea. El jurado evalúa lo construido en el evento. Antes de subir esta carpeta, confirmen con la organización que la investigación y los documentos previos están permitidos. Ver [docs/09-decisiones-y-pendientes.md](docs/09-decisiones-y-pendientes.md).

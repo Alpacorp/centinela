@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { Cop, Filtros, Pagina, Sem, TablaPendientes, useAhora } from "@/components/ui";
+import { Cop, EtqRubro, Filtros, Pagina, Sem, TablaPendientes, useAhora } from "@/components/ui";
+import { etiquetaAccion } from "@/lib/demo/etiquetas";
 import { TablaDatos } from "@/components/tabla";
 import { useDemo } from "@/lib/demo/estado";
 import { nombreProveedor } from "@/lib/demo/datos";
@@ -24,12 +25,12 @@ export default function Pendientes() {
       ]} />
       {vista === "decidir" ? (
         <TablaPendientes filas={filas}
-          vacio={ultimas.length > 0 ? <>Lo último que se resolvió: {ultimas.map((d) => `${d.id} (${d.accion})`).join(", ")}.</> : "Todo lo cargado pasó las reglas."} />
+          vacio={ultimas.length > 0 ? <>Lo último que se resolvió: {ultimas.map((d) => `${d.id} (${etiquetaAccion(d.accion).texto.toLowerCase()})`).join(", ")}.</> : "Todo lo cargado pasó las reglas."} />
       ) : (
         <TablaDatos filas={solas} clave={(f) => f.id} rotulo="Pasaron solas a pago" vacio="Ninguna factura ha pasado sola a pago." columnas={[
           { id: "id", titulo: "Factura", ancho: 96, orden: (f) => f.id, celda: (f) => <Link className="ficha" href={`/facturas/${f.id}`}>{f.id}</Link> },
           { id: "proveedor", titulo: "Proveedor", movil: "titulo", orden: (f) => nombreProveedor(f.proveedor), celda: (f) => <strong>{nombreProveedor(f.proveedor)}</strong> },
-          { id: "rubro", titulo: "Rubro", orden: (f) => f.rubro, celda: (f) => f.rubro },
+          { id: "rubro", titulo: "Rubro", orden: (f) => f.rubro, celda: (f) => <EtqRubro rubro={f.rubro} /> },
           { id: "valor", titulo: "Valor", num: true, ancho: 150, orden: (f) => f.evaluacion.valor, celda: (f) => <Cop v={f.evaluacion.valor} /> },
           { id: "estado", titulo: "Estado", ancho: 200, celda: () => <><Sem palabra="Para pago" /> <span className="sec">puntaje 0</span></> },
         ]} />

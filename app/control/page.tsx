@@ -1,8 +1,9 @@
 "use client";
 // Control del gasto (lienzo «Control»): cifras, presupuesto por rubro, alertas abiertas y trazabilidad.
+import { Copiable } from "@/components/copiar";
 import Link from "next/link";
 import { useState } from "react";
-import { BarrasRubro, Cop, Filtros, LineaContable, Pagina, Panel, Sem, Titular, pct, useBusqueda } from "@/components/ui";
+import { BarrasRubro, Cop, EtqRubro, Filtros, LineaContable, Pagina, Panel, Sem, Titular, pct, useBusqueda } from "@/components/ui";
 import { TablaDatos } from "@/components/tabla";
 import { Icono } from "@/components/iconos";
 import { INICIO_ROL, useDemo } from "@/lib/demo/estado";
@@ -82,8 +83,8 @@ export default function Control() {
           {campo("Buscar NIT, factura, CUFE o proveedor")}
         </div>
         <TablaDatos filas={filas} clave={(f) => f.id} porPagina={10} rotulo="Trazabilidad de gastos" vacio="Nada coincide con la búsqueda." columnas={[
-          { id: "gasto", titulo: "Gasto", ancho: 170, orden: (f) => f.id, celda: (f) => <><Link href={`/facturas/${f.id}`} className="ficha">{f.id}</Link> <span className="sec mono celda-sub">{f.numero}</span></> },
-          { id: "proveedor", titulo: "Proveedor", movil: "titulo", orden: (f) => nombreProveedor(f.proveedor), celda: (f) => <><strong>{nombreProveedor(f.proveedor)}</strong><div className="sec celda-sub">{f.rubro}</div></> },
+          { id: "gasto", titulo: "Gasto", ancho: 170, orden: (f) => f.id, celda: (f) => <><Link href={`/facturas/${f.id}`} className="ficha">{f.id}</Link> <span className="sec celda-sub"><Copiable valor={f.numero} de="número de factura" /></span></> },
+          { id: "proveedor", titulo: "Proveedor", movil: "titulo", orden: (f) => nombreProveedor(f.proveedor), celda: (f) => <><strong>{nombreProveedor(f.proveedor)}</strong><div className="celda-sub"><EtqRubro rubro={f.rubro} /></div></> },
           { id: "valor", titulo: "Valor", num: true, ancho: 140, orden: (f) => f.evaluacion.valor, celda: (f) => <Cop v={f.evaluacion.valor} /> },
           { id: "soportes", titulo: "Soportes", celda: (f) => {
             const acta = f.recibido ? Math.round((entregado(f) * 100) / (f.evaluacion.valor || 1)) : 0;

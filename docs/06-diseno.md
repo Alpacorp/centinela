@@ -65,6 +65,8 @@ Para que un evaluador entienda el caso antes de entrar. Repasa en unos veinte se
 
 Bajo la barra de avance va un aviso que dice qué está pasando: «Reconstruyendo el libro del fondo», con un indicador de carga, el registro que va («18 de 61») y una frase que aclara que nadie decide ahí. Debajo, los tres tipos de registro (entra la plata, se asigna a proveedores, llegan las facturas), cada uno con lo que Centinela revisa y cuántos van cargados; el que se está cargando queda resaltado. En pausa dice «En pausa» y al terminar, «Listo: el libro quedó al día». En celular el libro pasa a fichas.
 
+**Pantalla de carga completa** (13 de diciembre de 2026). Mientras se reconstruye el libro, una pantalla marino cubre todo y explica qué pasa por detrás: qué se repasa (los 61 registros, en orden de fecha, con las mismas reglas de la operación), los tres pasos con lo que Centinela comprueba en cada uno y cuántos lleva, el registro que se está revisando con su resultado, y las cifras que van (fondo, comprometido, bloqueadas, facturas, pasaron solas, en revisión y retenido). Se puede pausar, saltar al final o cerrar para ver el libro mientras carga (también con Escape); «Qué está pasando» la vuelve a abrir. Al terminar resume lo que pasó y ofrece «Ver el resultado». Es un diálogo: el foco queda dentro. Con movimiento reducido no aparece, porque la simulación salta de una vez al final. El indicador de carga es la única animación que se sale de los 150 ms.
+
 ### Inicio de cada rol: «Lo que tienes pendiente hoy»
 
 Es una lista ordenada por riesgo: primero lo rojo, luego lo ámbar. Cada fila muestra:
@@ -115,6 +117,32 @@ Es una tabla, no un mosaico de tarjetas. Columnas: tope, comprometido, saldo, fa
 - Tabla de movimientos: fecha, tipo, monto, actor, registro, respaldo verificado y destino. Un aporte sin respaldo se ve en ámbar y no suma.
 - Por cada aporte: cuánto cuenta, cuánto se ha asignado con él, su saldo y la lista de asignaciones que financió. Responde «de dónde salió la plata».
 
+### Movimientos del fondo (13 de diciembre de 2026)
+
+- Módulo aparte, `/movimientos`, en el menú de la coordinadora, control interno, pagos y el operador. Arriba, la cuenta (entró con respaldo − salió = presupuesto del fondo) y tres pasos que explican qué es un movimiento.
+- Formulario «Registrar» con dos pestañas: «Entra plata (aporte)» y «Sale plata (devolución o recorte)». Antes de confirmar muestra «Qué pasa si lo registras»: el fondo antes y después y los topes que cambian. Pide confirmación.
+- Tabla con filtros (Todos, Entradas, Salidas, Sin respaldo) y buscador. La fila lleva al detalle (`/movimientos/[id]`): los datos, la traza, la verificación del respaldo (control interno) y, en las entradas, «De dónde salió la plata»: qué asignaciones se pagaron con ese aporte.
+
+### Repartir el presupuesto entre rubros (13 de diciembre de 2026)
+
+- En «Presupuesto», la coordinadora elige el rubro que cede y el que recibe y mueve un deslizador de medio punto en medio punto. La tabla «Cómo quedan los dos rubros» se actualiza al mover. Pide justificación y confirmación.
+- Debajo, el historial de cambios con «Por revisar» o «Revisado» y quién lo revisó. Control interno marca la revisión.
+
+### Ayudas que comparten todas las pantallas (13 de diciembre de 2026)
+
+- **Etiquetas** para clasificar (rubro, tipo de movimiento, tipo de actor, fuente): fichas de tono neutro o azul, sin punto. No son estados: el semáforo sigue siendo la única píldora con punto y con rojo, ámbar o verde.
+- **Gráfica por rubro**: cada barra tiene un color con sentido y su leyenda con palabra. El gris de fondo es el tope; lo comprometido toma el color del estado del rubro (verde abierto, ámbar en alerta, rojo bloqueado o sobrecomprometido); encima van lo entregado con constancia, en turquesa, y lo girado, en azul. El detalle con las cifras abre al pasar el cursor o enfocar **la barra**, no la fila.
+- **Avisos que evitan errores**: al cargar una factura cuyo número o CUFE ya existe, el contratista ve el aviso antes de enviar; tras cargar, el formulario queda vacío para que un segundo clic no la repita.
+- **Expediente**: la etapa 3 se llama «Revisión automática» y cada etapa explica qué pasó en ella. Si la factura está retenida o en revisión, un aviso arriba dice por qué, alerta por alerta con sus puntos.
+- **Contratista**: sus facturas van en una tabla resumen (factura, ítem, valor, estado, en qué va, qué la frena) y la fila lleva al expediente con la traza.
+- **Vista ciudadana**: el tablero público tiene salida visible al inicio y a «Cambiar de rol».
+- **Accesibilidad (WCAG 2.2 AA)**: contraste de texto y de bordes de control (`--borde-control`), foco visible, objetivos de 24 px o más, rótulos en todos los campos, estados con palabra y no solo color, avisos con `role="status"` o `alert`, y sin desplazamiento horizontal a 375 px. Revisado con axe en veinte rutas a 1440 px y en las dieciséis principales a 375 px, sin infracciones. Queda por probar con un lector de pantalla real y con zoom del 200 %.
+- **Migas de pan** sobre el título en todas las vistas menos la portada: «Inicio › Facturas › Expediente F08». Salen de la ruta y del menú del rol. El último tramo no es enlace y lleva `aria-current="page"`.
+- **Ayuda de término**: un signo de pregunta junto a las palabras que un recién llegado no conoce (tope, fuente, puntaje, respaldo). Abre con el cursor, el foco o un toque, y cierra con Escape. El texto sale de un glosario único (`lib/demo/glosario.ts`).
+- **Copiar**: un botón con el ícono de copiar junto a los NIT, los CUFE y los números de factura. Al pulsarlo cambia a un visto por dos segundos y avisa «Copiado» al lector de pantalla.
+- **Fila entera clicable**: en las tablas con detalle, pulsar cualquier parte de la fila abre el mismo enlace que «Ver detalle». El enlace sigue ahí para el teclado.
+- **Confirmación** antes de toda acción que no se puede deshacer: dice qué va a quedar registrado y a nombre de quién.
+
 ### Asignación
 
 - Formulario corto: rubro, proveedor, monto, municipio y fuente. La fuente viene propuesta por orden de llegada y se puede cambiar.
@@ -137,6 +165,10 @@ Es una tabla, no un mosaico de tarjetas. Columnas: tope, comprometido, saldo, fa
 ### Entrega en terreno (revisor)
 
 - Pantalla para celular: cantidad recibida (ya viene la esperada), estado, foto y confirmar. Si falta algo, pide observación y foto. Sin modo sin conexión en el MVP.
+- **Acta con tres firmas** (13 de diciembre de 2026, como en el lienzo de Jean Pierre). La del revisor es su firma guardada y se aplica al confirmar. La del representante del proveedor en el sitio y la de quien recibe por la comunidad se ponen en pantalla: el nombre es obligatorio y el trazo se dibuja con el dedo o el mouse. Si la persona no puede dibujar, el nombre escrito vale como firma (así se puede firmar con teclado o lector de pantalla). El recuadro dice cuántas van («2 de 3») y el botón «Firmar y generar el acta» no se activa hasta tenerlas. El acta no se edita.
+- Debajo, el historial de revisiones del revisor: una tabla de solo consulta con buscador, filtros por estado (Completa, En seguimiento, Con novedad) y la columna «Firmas · 3 de 3». La fila entera lleva a la página de la entrega (`/revisor/[id]`): lo que confirmó, las tres firmas, las fotos y qué pasó después con la factura. Las entregas que trae la hoja muestran firmas y fotos de ejemplo, y lo dicen.
+- «Traer 3 entregas de ejemplo» es solo de la demo: simula que el contratista cargó tres facturas, para que haya entregas por confirmar. Lo dice al lado del botón.
+- Un panel explica el reporte por WhatsApp para cuando no hay señal, marcado «En la hoja de ruta · aún no conectado».
 
 ### Tablero público
 

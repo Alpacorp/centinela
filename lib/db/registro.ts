@@ -5,7 +5,7 @@ import { aplicarEvento, esquemaEvento, reconstruir, type Evento } from "@/lib/de
 export interface FilaDecision {
   corrida: string;
   posicion: number;
-  objeto: "factura" | "asignacion";
+  objeto: "factura" | "asignacion" | "movimiento" | "reparto";
   objeto_id: string;
   accion: string;
   nota: string;

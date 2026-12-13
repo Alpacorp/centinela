@@ -1,7 +1,8 @@
 "use client";
 // Tablero ciudadano (lienzo «Público»): sin registro, sin datos personales, las mismas cifras del gobierno.
+import { Copiable } from "@/components/copiar";
 import { useState } from "react";
-import { Armazon, BarrasRubro, Cop, Filtros, LineaContable, Panel, Sem, Titular, pct, useBusqueda } from "@/components/ui";
+import { Armazon, BarrasRubro, Cop, EtqRubro, Filtros, LineaContable, Migas, Panel, Sem, Titular, pct, useBusqueda } from "@/components/ui";
 import { TablaDatos } from "@/components/tabla";
 import { useDemo } from "@/lib/demo/estado";
 import { nombreProveedor, semilla } from "@/lib/demo/datos";
@@ -67,6 +68,7 @@ export default function Publico() {
   return (
     <Armazon>
       <main className="contenido pila" id="contenido">
+        <Migas />
         <div className="cabeza">
           <div>
             <h1>¿En qué va la plata del sismo?</h1>
@@ -116,8 +118,8 @@ export default function Publico() {
             {campo("Buscar proveedor, NIT o rubro")}
           </div>
           <TablaDatos filas={visibles} clave={(x) => x.clave} porPagina={10} rotulo="Contratos" vacio="Nada coincide con la búsqueda." columnas={[
-            { id: "proveedor", titulo: "Proveedor", movil: "titulo", orden: (x) => x.proveedor, celda: (x) => <><strong>{x.proveedor}</strong><div className="sec mono celda-sub">NIT {x.nit}</div></> },
-            { id: "rubro", titulo: "Rubro", orden: (x) => x.rubro, celda: (x) => x.rubro },
+            { id: "proveedor", titulo: "Proveedor", movil: "titulo", orden: (x) => x.proveedor, celda: (x) => <><strong>{x.proveedor}</strong><div className="sec celda-sub">NIT <Copiable valor={x.nit} de="NIT" /></div></> },
+            { id: "rubro", titulo: "Rubro", orden: (x) => x.rubro, celda: (x) => <EtqRubro rubro={x.rubro} /> },
             { id: "asignado", titulo: "Asignado", num: true, orden: (x) => x.asignado, celda: (x) => <Cop v={x.asignado} /> },
             { id: "facturado", titulo: "Facturado", num: true, orden: (x) => x.facturado, celda: (x) => <Cop v={x.facturado} /> },
             { id: "entregado", titulo: "Entregado", num: true, orden: (x) => (x.facturado ? x.entregado / x.facturado : -1), celda: (x) => <span className="mono">{x.facturado ? `${Math.round((x.entregado * 100) / x.facturado)} %` : "—"}</span> },

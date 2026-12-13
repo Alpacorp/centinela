@@ -5,12 +5,17 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { FacturaEntrada, SolicitudAsignacion } from "@/lib/reglas";
 import {
-  aplicarEvento, calcular, reconstruir, type AccionFactura, type Calculo, type EstadoDemo, type Evento, type EventoSinFirma,
+  aplicarEvento, calcular, reconstruir, type AccionFactura, type Calculo, type EstadoDemo, type Evento, type EventoSinFirma, type FirmasEntrega,
 } from "./eventos";
-import { usuarioPorId, type UsuarioDemo } from "./usuarios";
+import { HOY_DEMO, semilla } from "./datos";
+import { cargadaPor, usuarioPorId, type UsuarioDemo } from "./usuarios";
+
+/** El único contratista con usuario en la demo: a su nombre se cargan las entregas de ejemplo. */
+const PROVEEDOR_DEMO = "P06";
 
 export { INICIO_ROL, NOMBRE_ROL, USUARIOS, cargadaPor, type UsuarioDemo } from "./usuarios";
-export type { AccionFactura, AsignacionDemo, Calculo, FacturaDemo } from "./eventos";
+export type { AccionFactura, AsignacionDemo, Calculo, CambioDemo, FacturaDemo, Firma, FirmasEntrega, MovimientoDemo } from "./eventos";
+export type MovimientoNuevo = Extract<EventoSinFirma, { tipo: "registrar_movimiento" }>["movimiento"];
 
 interface Local {
   version: 2;
@@ -45,10 +50,16 @@ interface Contexto {
   /** Devuelve el error de la regla, o null si se aplicó. */
   facturaAccion: (id: string, accion: AccionFactura) => string | null;
   decidirAsignacion: (id: string, accion: "aprobar" | "rechazar", nota: string) => string | null;
+  registrarMovimiento: (m: MovimientoNuevo) => { id: string } | { error: string };
+  verificarRespaldo: (id: string, soporte: string) => string | null;
+  repartir: (cede: string, recibe: string, puntosBp: number, justificacion: string) => { id: string } | { error: string };
+  revisarReparto: (id: string, nota: string) => string | null;
   /** Devuelve el id nuevo, o el error de la regla. */
   asignar: (s: Omit<SolicitudAsignacion, "id">) => { id: string } | { error: string };
   cargarFactura: (f: Omit<FacturaEntrada, "id" | "recibido" | "cantidadRecibida">, existeEnDian: boolean) => { id: string } | { error: string };
-  confirmarEntrega: (id: string, cantidad: number, observacion: string) => string | null;
+  confirmarEntrega: (id: string, cantidad: number, observacion: string, firmas: FirmasEntrega) => string | null;
+  /** Solo para la demo: deja tres entregas por confirmar, como si el contratista hubiera cargado tres facturas. */
+  entregasDeEjemplo: () => string | null;
 }
 
 const Ctx = createContext<Contexto | null>(null);
@@ -139,7 +150,10 @@ export function ProveedorDemo({ children }: { children: ReactNode }) {
       /* estado dañado: se empieza de cero */
     }
     const c = local?.corrida && /^[0-9a-f-]{36}$/i.test(local.corrida) ? local.corrida : nuevaCorrida();
-    const propios = Array.isArray(local?.eventos) ? local.eventos : [];
+    // Las entregas confirmadas antes de que se pidieran firmas se conservan, marcadas como «sin firma registrada».
+    const sinFirma = { nombre: "Sin firma registrada", trazo: "" };
+    const propios = (Array.isArray(local?.eventos) ? local.eventos : []).map((e) =>
+      e.tipo === "confirmar_entrega" && !e.firmas ? { ...e, firmas: { entrega: sinFirma, recibe: sinFirma } } : e);
     /* eslint-disable react-hooks/set-state-in-effect -- se lee una sola vez al montar */
     setUsuarioId(local?.usuario ?? null);
     setCorrida(c);
@@ -185,9 +199,9 @@ export function ProveedorDemo({ children }: { children: ReactNode }) {
 
   /** Aplica un evento con las reglas; si pasa, lo agrega y lo manda al servidor. */
   const ejecutar = useCallback(
-    (parcial: EventoSinFirma): { ok: true; id: string } | { ok: false; error: string } => {
+    (parcial: EventoSinFirma, quien?: string): { ok: true; id: string } | { ok: false; error: string } => {
       if (!usuario) return { ok: false, error: "Entra con un rol." };
-      const evento = { ...parcial, quien: usuario.id, cuando: ahora() } as Evento;
+      const evento = { ...parcial, quien: quien ?? usuario.id, cuando: ahora() } as Evento;
       const actuales = eventosRef.current;
       const base = actuales === eventos ? guardado : reconstruir(actuales).estado;
       const r = aplicarEvento(base, evento, actuales === eventos ? datos : undefined);
@@ -227,7 +241,33 @@ export function ProveedorDemo({ children }: { children: ReactNode }) {
       const r = ejecutar({ tipo: "cargar_factura", factura, existeEnDian });
       return r.ok ? { id: r.id } : { error: r.error };
     },
-    confirmarEntrega: (id, cantidad, observacion) => err(ejecutar({ tipo: "confirmar_entrega", id, cantidad, observacion })),
+    entregasDeEjemplo: () => {
+      // Solo para la demo: simula que el contratista de la demo cargó tres facturas, para que el revisor tenga qué confirmar.
+      const prov = semilla.proveedores.find((p) => p.id === PROVEEDOR_DEMO);
+      const asignacion = datos.asignaciones.find((a) => a.proveedor === PROVEEDOR_DEMO && a.revision.reservaCupo && a.decisionActual !== "Rechazada");
+      if (!prov || !asignacion) return "No hay una asignación aprobada para las entregas de ejemplo.";
+      const serie = guardado.facturasNuevas.length;
+      for (const [k, [item, cantidad]] of ([["R09", 60], ["R09", 40], ["R10", 1]] as const).entries()) {
+        const precio = semilla.precios.find((p) => p.codigo === item)!.precio;
+        const r = ejecutar({ tipo: "cargar_factura", existeEnDian: true, factura: {
+          fecha: HOY_DEMO, proveedor: prov.id, nit: prov.nit, numero: `EJ-${serie + k + 1}`, rubro: asignacion.rubro, item, cantidad, precioUnitario: precio,
+          municipio: asignacion.municipio, entidad: "UNGRD (coordinador)", cufe: `cufe-ej-${corrida.slice(0, 4)}-${serie + k + 1}`,
+        } }, cargadaPor(prov.id));
+        if (!r.ok) return r.error;
+      }
+      return null;
+    },
+    confirmarEntrega: (id, cantidad, observacion, firmas) => err(ejecutar({ tipo: "confirmar_entrega", id, cantidad, observacion, firmas })),
+    registrarMovimiento: (movimiento) => {
+      const r = ejecutar({ tipo: "registrar_movimiento", movimiento });
+      return r.ok ? { id: r.id } : { error: r.error };
+    },
+    verificarRespaldo: (id, soporte) => err(ejecutar({ tipo: "verificar_respaldo", id, soporte })),
+    repartir: (cede, recibe, puntosBp, justificacion) => {
+      const r = ejecutar({ tipo: "repartir", cede, recibe, puntosBp, justificacion });
+      return r.ok ? { id: r.id } : { error: r.error };
+    },
+    revisarReparto: (id, nota) => err(ejecutar({ tipo: "revisar_reparto", id, nota })),
   };
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;
 }

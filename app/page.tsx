@@ -142,6 +142,7 @@ export default function Portada() {
                         : <span className="aliado-nombre">{e.nombre}</span>}
                     </span>
                     <span className="aliado-papel">{e.papel}</span>
+                    <span className="solo-lector"> (abre en otra pestaña)</span>
                   </a>
                 </li>
               ))}
@@ -160,6 +161,7 @@ export default function Portada() {
                     <span className="aliado-nombre">{f.sigla}</span>
                     <span className="aliado-que">{f.que}</span>
                     <span className="aliado-papel">{f.quien}</span>
+                    <span className="solo-lector"> (abre en otra pestaña)</span>
                   </a>
                 </li>
               ))}

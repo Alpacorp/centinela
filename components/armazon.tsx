@@ -15,6 +15,7 @@ const GOBIERNO = (pendientes: string): Enlace[] => [
   { href: pendientes, texto: "Pendientes", icono: "bandeja" },
   { href: "/control", texto: "Control del gasto", icono: "control" },
   { href: "/presupuesto", texto: "Presupuesto", icono: "presupuesto" },
+  { href: "/movimientos", texto: "Movimientos", icono: "movimientos" },
   { href: "/asignaciones", texto: "Asignaciones", icono: "asignaciones" },
   { href: "/facturas", texto: "Facturas", icono: "facturas" },
   { href: "/proveedores", texto: "Proveedores", icono: "proveedores" },
@@ -27,9 +28,10 @@ const NAV: Record<Rol, Enlace[]> = {
     { href: "/pagos", texto: "Pendientes", icono: "bandeja" },
     { href: "/control", texto: "Control del gasto", icono: "control" },
     { href: "/presupuesto", texto: "Presupuesto", icono: "presupuesto" },
+    { href: "/movimientos", texto: "Movimientos", icono: "movimientos" },
     { href: "/facturas", texto: "Facturas", icono: "facturas" },
   ],
-  operador: [{ href: "/presupuesto", texto: "Presupuesto", icono: "presupuesto" }],
+  operador: [{ href: "/presupuesto", texto: "Presupuesto", icono: "presupuesto" }, { href: "/movimientos", texto: "Movimientos", icono: "movimientos" }],
   contratista: [{ href: "/contratista", texto: "Mis facturas", icono: "facturas" }],
   revisor: [{ href: "/revisor", texto: "Mis entregas", icono: "entregas" }],
   publico: [],
@@ -70,7 +72,7 @@ export function Armazon({ children, sinMenu }: { children: ReactNode; sinMenu?: 
     <div className="app" data-plegado={plegado ? "" : undefined} data-sin-menu={conMenu ? undefined : ""}>
       <a className="saltar" href="#contenido">Saltar al contenido</a>
       <header className="tope">
-        <Link href="/" className="tope-marca" aria-label="Centinela, inicio">
+        <Link href="/" className="tope-marca" title="Ir al inicio">
           <Logo tam={30} />
           <span><span className="marca">CENTINELA</span><span className="tope-lema">Control del gasto de emergencia</span></span>
         </Link>
@@ -94,6 +96,12 @@ export function Armazon({ children, sinMenu }: { children: ReactNode; sinMenu?: 
             </div>
           ) : (
             <span className="usuario-rol">{ruta === "/publico" ? "Portal ciudadano · sin registro" : "Demostración · datos ficticios"}</span>
+          )}
+          {!conMenu && ruta !== "/" && (
+            <nav className="tope-salida" aria-label="Salida">
+              <Link href="/">Inicio</Link>
+              <button type="button" aria-label="Cambiar de rol" title="Cambiar de rol" onClick={() => { entrarComo(null); router.push("/#roles"); }}><Icono nombre="salir" tam={16} /><span className="tope-salida-texto">Cambiar de rol</span></button>
+            </nav>
           )}
         </div>
       </header>
@@ -185,15 +193,61 @@ function Recorrido({ rol }: { rol: Rol }) {
   );
 }
 
-export function Pagina({ titulo, sub, roles, acciones, children }: {
-  titulo: ReactNode; sub?: ReactNode; roles?: Rol[]; acciones?: ReactNode; folio?: string; children: ReactNode;
+/**
+ * Toda la fila abre su detalle: un clic en cualquier parte del renglón equivale a pulsar su enlace de detalle.
+ * El enlace sigue ahí para el teclado y el lector de pantalla; esto solo agranda el blanco para el cursor y el dedo.
+ * No actúa si se pulsó un control, si se está seleccionando texto o si se quiere abrir en otra pestaña.
+ */
+function abrirFila(e: React.MouseEvent<HTMLElement>) {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const t = e.target as HTMLElement;
+  if (t.closest("a, button, input, select, textarea, label, summary")) return;
+  const fila = t.closest("tbody tr");
+  if (!fila || window.getSelection()?.toString()) return;
+  fila.querySelector<HTMLElement>("a.accion, button.accion, a.ficha")?.click();
+}
+
+const OTRAS: Enlace[] = [
+  { href: "/publico", texto: "Tablero público", icono: "publico" },
+  { href: "/simulacion", texto: "Simulación", icono: "simulacion" },
+];
+
+/** Migas de pan: Inicio del rol › módulo › página. Salen solas de la ruta y del menú del rol (WCAG 2.4.8). */
+export function Migas({ actual }: { actual?: string }) {
+  const { usuario } = useDemo();
+  const ruta = usePathname();
+  const nav = usuario ? NAV[usuario.rol] : [];
+  const inicio = usuario && usuario.rol !== "publico" ? INICIO_ROL[usuario.rol] : "/";
+  const enInicio = nav.find((e) => e.href === inicio);
+  // Cuando el inicio del rol es un módulo con nombre propio («Mis entregas»), la miga lleva ese nombre.
+  const migas = [{ href: inicio, texto: !enInicio || enInicio.texto === "Pendientes" ? "Inicio" : enInicio.texto }];
+  const base = `/${ruta.split("/")[1] ?? ""}`;
+  const seccion = [...nav, ...OTRAS].find((e) => e.href === base);
+  if (seccion && seccion.href !== inicio) migas.push({ href: seccion.href, texto: seccion.texto });
+  if (ruta !== migas[migas.length - 1].href) migas.push({ href: ruta, texto: actual ?? decodeURIComponent(ruta.split("/").pop() ?? "") });
+  return (
+    <nav className="migas" aria-label="Ruta de navegación">
+      <ol>
+        {migas.map((m, i) => (
+          <li key={m.href}>
+            {i === migas.length - 1 ? <span aria-current="page">{m.texto}</span> : <Link href={m.href}>{m.texto}</Link>}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+export function Pagina({ titulo, sub, roles, acciones, miga, children }: {
+  titulo: ReactNode; sub?: ReactNode; roles?: Rol[]; acciones?: ReactNode; folio?: string; miga?: string; children: ReactNode;
 }) {
   const { usuario, listo } = useDemo();
   const ruta = usePathname();
   const permitido = !roles || (usuario && roles.includes(usuario.rol));
   return (
     <Armazon>
-      <main className="contenido pila" id="contenido">
+      <main className="contenido pila" id="contenido" onClick={abrirFila}>
+        <Migas actual={miga ?? (typeof titulo === "string" ? titulo : undefined)} />
         <div className="cabeza">
           <div>
             <h1>{titulo}</h1>

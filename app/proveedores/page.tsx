@@ -1,6 +1,7 @@
 "use client";
+import { Copiable } from "@/components/copiar";
 import Link from "next/link";
-import { Cop, Pagina, Sem } from "@/components/ui";
+import { Cop, EtqAlertas, Pagina, Sem } from "@/components/ui";
 import { TablaDatos, type Columna } from "@/components/tabla";
 import { VerificarNit } from "@/components/verificar-nit";
 import { useDemo } from "@/lib/demo/estado";
@@ -14,10 +15,10 @@ export default function Proveedores() {
   const alertas = (p: Fila) => (Object.keys(p.alertas) as (keyof typeof p.alertas)[]).filter((k) => p.alertas[k]).map((k) => NOMBRES_ALERTA_PROVEEDOR[k]);
   const columnas: Columna<Fila>[] = [
     { id: "id", titulo: "Código", ancho: 90, orden: (p) => p.id, celda: (p) => <Link href={`/proveedores/${p.id}`} className="ficha">{p.id}</Link> },
-    { id: "nombre", titulo: "Proveedor", movil: "titulo", orden: (p) => base(p).nombre ?? "", celda: (p) => <><strong>{base(p).nombre}</strong><div className="sec celda-sub mono">NIT {base(p).nit}</div></> },
+    { id: "nombre", titulo: "Proveedor", movil: "titulo", orden: (p) => base(p).nombre ?? "", celda: (p) => <><strong>{base(p).nombre}</strong><div className="sec celda-sub">NIT <Copiable valor={base(p).nit} de="NIT" /></div></> },
     { id: "limite", titulo: "Límite", num: true, ancho: 150, orden: (p) => p.limite, celda: (p) => <Cop v={p.limite} /> },
     { id: "comprometido", titulo: "Comprometido", num: true, ancho: 150, orden: (p) => p.comprometido, celda: (p) => <Cop v={p.comprometido} /> },
-    { id: "alertas", titulo: "Alertas", orden: (p) => alertas(p).length, celda: (p) => (alertas(p).length ? alertas(p).join(", ") : <span className="sec">Ninguna</span>) },
+    { id: "alertas", titulo: "Alertas", orden: (p) => alertas(p).length, celda: (p) => <EtqAlertas alertas={alertas(p).map((nombre) => ({ nombre }))} /> },
     { id: "semaforo", titulo: "Semáforo", ancho: 120, orden: (p) => p.semaforo, celda: (p) => <Sem palabra={p.semaforo} /> },
   ];
   return (

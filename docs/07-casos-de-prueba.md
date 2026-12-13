@@ -326,3 +326,17 @@ En albergue se facturaron COP 301,8 millones contra un tope de 275, pero solo CO
 | U6 | Quien activó la vía urgente intenta revisarla | Se rechaza por separación de funciones |
 | U7 | Control interno aprueba A06 (En revisión) | Queda Aprobada; el cupo ya estaba reservado |
 | U8 | La coordinadora que asignó intenta decidir A06 | Se rechaza por separación de funciones |
+
+Pruebas del 13 de diciembre de 2026, también aparte de la hoja (`tests/presupuesto.test.ts` y `tests/eventos.test.ts`):
+
+| Prueba | Qué se prueba | Resultado esperado |
+|---|---|---|
+| P1 | La coordinadora registra una entrada sin respaldo | Queda «Sin respaldo» y el fondo no cambia |
+| P2 | Control interno verifica ese respaldo con su soporte | Suma al fondo desde la fecha de la verificación; quien lo registró no puede verificarlo |
+| P3 | Una salida mayor que lo que su aporte cuenta en el fondo | Se rechaza. Sin aporte de origen, también |
+| P4 | Un cambio de porcentaje que deja en negativo al rubro que cede, o entre el mismo rubro | Se rechaza |
+| P5 | Un cambio válido con justificación, y su revisión posterior | Aplica al instante; lo revisa otra persona, nunca quien lo aplicó |
+| P6 | Una asignación financiada con un aporte creado en la demo | Usa su saldo y aparece en «De dónde salió la plata» |
+| E1 | Confirmar una entrega sin el nombre de quien entrega o de quien recibe | Se rechaza: el acta necesita las tres firmas |
+| E2 | Confirmar con las firmas | Guarda nombres y trazos, y la traza nombra a quienes firmaron. No se puede confirmar dos veces |
+| E3 | Un trazo que no es un camino de puntos, o de más de 4.000 caracteres | El esquema lo rechaza |

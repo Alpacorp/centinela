@@ -32,7 +32,8 @@ export interface FacturaFlujo {
 }
 
 export interface Decision {
-  objeto: "factura" | "asignacion";
+  /** "movimiento": entrada o salida del fondo. "reparto": cambio de porcentaje entre rubros. */
+  objeto: "factura" | "asignacion" | "movimiento" | "reparto";
   id: string;
   accion: string;
   nota: string;
