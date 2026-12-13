@@ -1,0 +1,36 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "vitest",
+  "vitest": {
+    "configFile": "vitest.config.mts"
+  },
+  "mutate": [
+    "lib/reglas/**/*.ts",
+    "lib/croma/cliente.ts",
+    "lib/croma/proveedor.ts",
+    "!lib/reglas/tipos.ts",
+    "!lib/reglas/index.ts"
+  ],
+  "reporters": [
+    "clear-text",
+    "json",
+    "html"
+  ],
+  "jsonReporter": {
+    "fileName": "reports/mutation/mutation.json"
+  },
+  "htmlReporter": {
+    "fileName": "reports/mutation/mutation.html"
+  },
+  "clearTextReporter": {
+    "logTests": false,
+    "reportTests": false
+  },
+  "coverageAnalysis": "perTest",
+  "tempDirName": ".stryker-tmp",
+  "thresholds": {
+    "high": 95,
+    "low": 90,
+    "break": 85
+  }
+}

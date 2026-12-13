@@ -110,7 +110,8 @@ describe("facturas", () => {
 describe("rubros y cuadre", () => {
   it.each(casos.rubros)("$nombre: $esperado.estado", (rb) => {
     const fila = r.cuadre.filas.find((f) => f.nombre === rb.nombre)!;
-    expect({ ...fila, nombre: undefined }).toEqual({ ...rb.esperado, nombre: undefined });
+    // Con los estados iniciales nada está pagado ni rechazado: el cuadre es el de la hoja.
+    expect(fila).toMatchObject({ ...rb.esperado, pagado: 0, rechazado: 0 });
   });
   it("el cuadre total da 1.140 / 900 / 240 / 792,31 / 399 / 393,31 millones", () => {
     const t = r.cuadre.total;

@@ -1,5 +1,5 @@
 // Validación de la factura (doc 03, sección 4) y su puntaje (sección 5).
-import { BP, diasEntre } from "./numeros";
+import { BP, diasEntre, esEnteroPositivo } from "./numeros";
 import {
   ALERTAS_FACTURA, estadoInicial, porcentajeSobreReferencia, puntosFijos, puntosSobreprecio, semaforoFactura,
   type AlertaFactura,
@@ -35,11 +35,17 @@ export interface EvaluacionFactura {
   explicacion: string;
 }
 
+/** Estados en los que una factura ya gastó cupo del proveedor: aprobada para pago o pagada. */
+const GASTA_CUPO: ReadonlySet<string> = new Set(["Para pago", "Pagada", "Pagada con observación"]);
+
 export function valorFactura(f: Pick<FacturaEntrada, "cantidad" | "precioUnitario">): number {
   return f.cantidad * f.precioUnitario;
 }
 
 export function evaluarFactura(f: FacturaEntrada, ctx: ContextoFactura, par: Parametros): EvaluacionFactura {
+  if (!esEnteroPositivo(f.cantidad) || !esEnteroPositivo(f.precioUnitario)) {
+    throw new Error(`Factura ${f.numero}: la cantidad y el precio unitario deben ser enteros mayores que cero`);
+  }
   const valor = valorFactura(f);
   const ref = ctx.precios.find((p) => p.codigo === f.item);
   if (!ref) throw new Error(`Ítem sin precio de referencia: ${f.item}`);
@@ -51,20 +57,22 @@ export function evaluarFactura(f: FacturaEntrada, ctx: ContextoFactura, par: Par
   const sobreprecio = f.precioUnitario * BP > ref.precio * (BP + par.umbral_sobreprecio_bp);
 
   const paraPagoPrevio = previas
-    .filter((p) => p.proveedor === f.proveedor && p.rubro === f.rubro && p.estado === "Para pago")
+    .filter((p) => p.proveedor === f.proveedor && p.rubro === f.rubro && GASTA_CUPO.has(p.estado))
     .reduce((s, p) => s + p.valor, 0);
   const comprometido = ctx.reservas
     .filter((r) => r.proveedor === f.proveedor && r.rubro === f.rubro)
     .reduce((s, r) => s + r.monto, 0);
   const superaAsignado = paraPagoPrevio + valor > comprometido;
 
+  // Las ventanas miran hacia atrás: desde N días antes de esta factura hasta su fecha.
+  const dentro = (fecha: string, dias: number) => { const d = diasEntre(f.fecha, fecha); return d >= 0 && d <= dias; };
   const justoDebajo = (v: number) => v * BP >= par.monto_aprobacion * par.partida_justo_bp && v < par.monto_aprobacion;
   const enVentana = [...previas, { ...f, valor }].filter((p) =>
-    p.proveedor === f.proveedor && p.rubro === f.rubro && diasEntre(f.fecha, p.fecha) <= par.partida_ventana_dias && justoDebajo(p.valor));
+    p.proveedor === f.proveedor && p.rubro === f.rubro && dentro(p.fecha, par.partida_ventana_dias) && justoDebajo(p.valor));
   const compraPartida = justoDebajo(valor) && enVentana.length >= 2 && enVentana.reduce((s, p) => s + p.valor, 0) > par.monto_aprobacion;
 
   const duplicadaEntreActores = previas.some((p) =>
-    p.item === f.item && p.municipio === f.municipio && p.entidad !== f.entidad && diasEntre(f.fecha, p.fecha) <= par.duplicada_ventana_dias);
+    p.item === f.item && p.municipio === f.municipio && p.entidad !== f.entidad && dentro(p.fecha, par.duplicada_ventana_dias));
 
   const alertas: Record<AlertaFactura, boolean> = {
     repetida,
@@ -96,7 +104,7 @@ export function evaluarFactura(f: FacturaEntrada, ctx: ContextoFactura, par: Par
   const puntaje = Math.min(par.puntaje_maximo, suma);
   const semaforo = semaforoFactura(puntaje, par);
   const explicacion = puntaje === 0 ? "Sin alertas"
-    : partes.join(", ") + (puntaje === par.puntaje_maximo && suma >= par.puntaje_maximo ? ` (tope de ${par.puntaje_maximo})` : "");
+    : partes.join(", ") + (suma > par.puntaje_maximo ? ` (tope de ${par.puntaje_maximo})` : "");
   return { valor, alertas, puntos, puntaje, semaforo, estado: estadoInicial(semaforo), explicacion };
 }
 

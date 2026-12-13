@@ -1,3 +1,4 @@
+import { esFechaIso } from "./numeros";
 import type { Parametros } from "./tipos";
 
 const CLAVES: (keyof Parametros)[] = [
@@ -8,9 +9,19 @@ const CLAVES: (keyof Parametros)[] = [
   "duplicada_ventana_dias", "w_actividad", "w_parcial", "w_duplicada", "w_no_existe_dian", "puntaje_maximo",
 ];
 
-/** Valida que estén todos los parámetros. Los valores vienen de la tabla `parametros`, nunca del código. */
+/**
+ * Valida la tabla `parametros`: están todos, la fecha es AAAA-MM-DD y el resto son enteros exactos no negativos.
+ * Un número escrito como texto ("20") se rechaza: sumado a otro, se pegaría en vez de sumarse.
+ */
 export function validarParametros(p: Record<string, unknown>): Parametros {
   const faltan = CLAVES.filter((k) => p[k] === undefined || p[k] === null);
   if (faltan.length) throw new Error(`Faltan parámetros: ${faltan.join(", ")}`);
+  const malos = CLAVES.filter((k) => {
+    const v = p[k];
+    if (k === "fecha_emergencia") return !esFechaIso(v);
+    return typeof v !== "number" || !Number.isSafeInteger(v) || v < 0;
+  });
+  if (malos.length) throw new Error(`Parámetros inválidos (se esperan enteros no negativos y fecha AAAA-MM-DD): ${malos.join(", ")}`);
+  if ((p.puntaje_rojo as number) > (p.puntaje_maximo as number)) throw new Error("Parámetros inválidos: puntaje_rojo no puede pasar de puntaje_maximo");
   return p as unknown as Parametros;
 }

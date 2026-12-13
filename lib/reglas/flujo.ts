@@ -103,7 +103,7 @@ export function decidirFacturaEnRevision(f: FacturaFlujo, u: Usuario, accion: "a
   if (u.rol !== "control_interno") return falla("Solo control interno revisa alertas.");
   if (u.id === f.cargadaPor) return falla("Separación de funciones: quien cargó la factura no la revisa.");
   if (f.estado !== "En revisión") return falla("La factura no está En revisión.");
-  if (accion === "aprobar" && !nota.trim()) return falla("Aprobar una factura con alertas pide una nota.");
+  if (!nota.trim()) return falla(accion === "aprobar" ? "Aprobar una factura con alertas pide una nota." : "El rechazo pide una nota.");
   return {
     ok: true, valor: { ...f, estado: accion === "aprobar" ? "Para pago" : "Rechazada" },
     decision: { objeto: "factura", id: f.id, accion, nota, quien: u.id, cuando: ahora },
@@ -134,7 +134,10 @@ export function pedirSoporte(f: FacturaFlujo, u: Usuario, nota: string, ahora: s
   };
 }
 
-/** Liberar una factura Retenida pide dos firmas: quien revisa (control interno) y quien aprueba pagos. */
+/**
+ * Liberar una factura Retenida pide dos firmas: quien revisa (control interno) y quien aprueba pagos.
+ * La decisión queda a nombre de quien pone la segunda firma, que es quien la ejecuta; la nota guarda las dos.
+ */
 export function liberarRetenida(f: FacturaFlujo, revisa: Usuario, paga: Usuario, justificacion: string, ahora: string): Resultado<FacturaFlujo> {
   if (f.estado !== "Retenida") return falla("La factura no está Retenida.");
   if (revisa.rol !== "control_interno") return falla("La primera firma es de control interno.");
@@ -144,7 +147,7 @@ export function liberarRetenida(f: FacturaFlujo, revisa: Usuario, paga: Usuario,
   if (!justificacion.trim()) return falla("Liberar una factura retenida pide justificación.");
   return {
     ok: true, valor: { ...f, estado: "Para pago" },
-    decision: { objeto: "factura", id: f.id, accion: "liberar", nota: `${justificacion} (firmas: ${revisa.id}, ${paga.id})`, quien: revisa.id, cuando: ahora },
+    decision: { objeto: "factura", id: f.id, accion: "liberar", nota: `${justificacion} (firmas: ${revisa.id}, ${paga.id})`, quien: paga.id, cuando: ahora },
   };
 }
 

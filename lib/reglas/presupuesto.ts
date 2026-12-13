@@ -120,11 +120,16 @@ export interface FilaRubro {
   tope: number;
   comprometido: number;
   saldo: number;
+  /** Facturas que siguen vivas: todas menos las rechazadas, que no consumen cupo. */
   facturado: number;
   paraPago: number;
+  pagado: number;
   revisionORetenido: number;
+  rechazado: number;
   estado: EstadoRubro;
 }
+
+const ESTADOS_PAGADA: ReadonlySet<string> = new Set(["Pagada", "Pagada con observación"]);
 
 /** El cuadre de la hoja Rubros: saldos calculados, nunca guardados. */
 export function cuadreRubros(
@@ -134,19 +139,23 @@ export function cuadreRubros(
   const filas = rubros.map((r): FilaRubro => {
     const t = topeRubro(r.nombre, movs, rubros, cambios, fecha);
     const comprometido = reservas.filter((a) => a.rubro === r.nombre).reduce((s, a) => s + a.monto, 0);
-    const fr = facturas.filter((f) => f.rubro === r.nombre);
-    const facturado = fr.reduce((s, f) => s + f.valor, 0);
-    const paraPago = fr.filter((f) => f.estado === "Para pago").reduce((s, f) => s + f.valor, 0);
+    const delRubro = facturas.filter((f) => f.rubro === r.nombre);
+    const sumar = (lista: FacturaParaCuadre[]) => lista.reduce((s, f) => s + f.valor, 0);
+    const rechazado = sumar(delRubro.filter((f) => f.estado === "Rechazada"));
+    const facturado = sumar(delRubro) - rechazado;
+    const paraPago = sumar(delRubro.filter((f) => f.estado === "Para pago"));
+    const pagado = sumar(delRubro.filter((f) => ESTADOS_PAGADA.has(f.estado)));
     return {
       nombre: r.nombre, porcentajeVigenteBp: t.porcentajeBp, destino: t.destino, tope: t.tope, comprometido,
-      saldo: t.tope - comprometido, facturado, paraPago, revisionORetenido: facturado - paraPago,
+      saldo: t.tope - comprometido, facturado, paraPago, pagado, revisionORetenido: facturado - paraPago - pagado, rechazado,
       estado: estadoRubro(comprometido, t.tope, par),
     };
   });
   const suma = (k: keyof Omit<FilaRubro, "nombre" | "estado">) => filas.reduce((s, f) => s + f[k], 0);
   const total = {
     porcentajeVigenteBp: suma("porcentajeVigenteBp"), destino: suma("destino"), tope: suma("tope"), comprometido: suma("comprometido"),
-    saldo: suma("saldo"), facturado: suma("facturado"), paraPago: suma("paraPago"), revisionORetenido: suma("revisionORetenido"),
+    saldo: suma("saldo"), facturado: suma("facturado"), paraPago: suma("paraPago"), pagado: suma("pagado"),
+    revisionORetenido: suma("revisionORetenido"), rechazado: suma("rechazado"),
   };
   return { filas, total };
 }

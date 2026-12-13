@@ -1,5 +1,5 @@
 // Asignación: compromiso con un proveedor (doc 03, sección 3).
-import { pesos } from "./numeros";
+import { esEnteroPositivo, pesos } from "./numeros";
 import { revisarFuente, topeRubro, type MotivoFuente, type Reserva } from "./presupuesto";
 import type { CambioPorcentaje, DecisionAsignacion, Movimiento, Municipio, Rubro, Semaforo, SolicitudAsignacion } from "./tipos";
 
@@ -24,6 +24,8 @@ export interface RevisionAsignacion {
   limite: number;
   comprometidoProveedor: number;
   cabeLimite: boolean;
+  /** El monto es un entero mayor que cero. Si no, nada más se evalúa a favor. */
+  montoValido: boolean;
   saldoFuente: number;
   fuenteSirve: boolean;
   motivoFuente: MotivoFuente | null;
@@ -42,8 +44,10 @@ export function revisarAsignacion(s: SolicitudAsignacion, ctx: ContextoAsignacio
   const cabeLimite = comprometidoProveedor + s.monto <= ctx.limiteProveedor;
   const f = revisarFuente(s.fuente, s.rubro, s.monto, s.fecha, ctx.movimientos, ctx.reservas);
 
+  const montoValido = esEnteroPositivo(s.monto);
   let porQue: string;
-  if (!cabeTope) porQue = `No cabe: el rubro ya tenía COP ${pesos(comprometidoRubro)} de un tope de COP ${pesos(t.tope)}`;
+  if (!montoValido) porQue = "Monto inválido: debe ser un número entero de pesos mayor que cero";
+  else if (!cabeTope) porQue = `No cabe: el rubro ya tenía COP ${pesos(comprometidoRubro)} de un tope de COP ${pesos(t.tope)}`;
   else if (!en054) porQue = `Fuera del Reporte 054: ${s.municipio} no tiene afectación reportada`;
   else if (!cabeLimite) porQue = `Supera el límite del proveedor: ya tenía COP ${pesos(comprometidoProveedor)} de un límite de COP ${pesos(ctx.limiteProveedor)}`;
   else if (!f.sirve) {
@@ -55,9 +59,9 @@ export function revisarAsignacion(s: SolicitudAsignacion, ctx: ContextoAsignacio
 
   return {
     presupuestoLibre: t.presupuestoLibre, porcentajeBp: t.porcentajeBp, destino: t.destino, tope: t.tope,
-    comprometidoRubro, cabeTope, en054, limite: ctx.limiteProveedor, comprometidoProveedor, cabeLimite,
+    comprometidoRubro, cabeTope, en054, limite: ctx.limiteProveedor, comprometidoProveedor, cabeLimite, montoValido,
     saldoFuente: f.saldo, fuenteSirve: f.sirve, motivoFuente: f.motivo,
-    reservaCupo: cabeTope && en054 && cabeLimite && f.sirve, porQue,
+    reservaCupo: montoValido && cabeTope && en054 && cabeLimite && f.sirve, porQue,
   };
 }
 

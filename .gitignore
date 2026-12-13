@@ -57,3 +57,7 @@ nits*.json
 
 # configuración local del editor
 /.claude/
+
+# pruebas de mutación
+/.stryker-tmp
+/reports

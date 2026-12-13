@@ -8,8 +8,17 @@ import { NOMBRES_ALERTA_FACTURA, venceViaUrgente, type AlertaFactura } from "@/l
 const PAGADA = new Set(["Pagada", "Pagada con observación"]);
 export const esPagada = (f: FacturaDemo) => PAGADA.has(f.flujo.estado);
 
-/** Valor de lo recibido en terreno (cantidad recibida × precio unitario). */
-export const entregado = (f: FacturaDemo) => (f.recibido ? (f.cantidadRecibida ?? f.cantidad) * f.precioUnitario : 0);
+const SIN_DECIDIR = new Set(["En revisión", "Retenida"]);
+
+/**
+ * Valor de lo recibido en terreno (cantidad recibida × precio unitario).
+ * No cuenta una factura rechazada ni una repetida que nadie ha liberado: esa entrega ya está en la factura original.
+ */
+export const entregado = (f: FacturaDemo) => {
+  if (!f.recibido || f.flujo.estado === "Rechazada") return 0;
+  if (f.evaluacion.alertas.repetida && SIN_DECIDIR.has(f.flujo.estado)) return 0;
+  return (f.cantidadRecibida ?? f.cantidad) * f.precioUnitario;
+};
 
 export function cifras(d: Calculo) {
   const disponible = d.cuadre.total.tope;
