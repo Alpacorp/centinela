@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { lineaDeTiempo, FECHA_SISMO } from "@/lib/demo/simulacion";
 import { calcular, ESTADO_INICIAL } from "@/lib/demo/eventos";
-import { semilla } from "@/lib/demo/datos";
+import { CORTE_DEMO, HOY_DEMO, semilla } from "@/lib/demo/datos";
 
 describe("simulación de la emergencia", () => {
   const linea = lineaDeTiempo();
@@ -36,5 +36,12 @@ describe("simulación de la emergencia", () => {
     const antes = linea[linea.indexOf(m04) - 1].acumulado.vigente;
     expect(m04.resultado).toBe("Sin respaldo");
     expect(m04.acumulado.vigente).toBe(antes);
+  });
+
+  it("el hoy de la demo va después de todo dato de la semilla (F35 es del día de corte)", () => {
+    const f35 = semilla.facturas.find((f) => f.id === "F35")!;
+    expect(CORTE_DEMO).toBe(f35.fecha);
+    expect(HOY_DEMO).toBe("2026-10-29");
+    for (const x of [...semilla.movimientos, ...semilla.asignaciones, ...semilla.facturas]) expect(x.fecha < HOY_DEMO).toBe(true);
   });
 });

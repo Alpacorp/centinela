@@ -2,6 +2,7 @@
 import parametrosJson from "@/tests/fixtures/parametros.json";
 import semillaJson from "@/tests/fixtures/semilla.json";
 import { validarParametros } from "@/lib/reglas/parametros";
+import { sumarDias } from "@/lib/reglas/numeros";
 import type { Semilla } from "@/lib/reglas/motor";
 
 export const parametros = validarParametros(parametrosJson.valores);
@@ -17,8 +18,8 @@ export function item(codigo: string) {
   return semilla.precios.find((p) => p.codigo === codigo);
 }
 
-/** Fecha «de hoy» en la demo: el día siguiente al último dato de la semilla. */
-export const HOY_DEMO = "2026-10-27";
-
-/** Fecha de corte que muestran los folios: la del último dato de la semilla. */
+/** Fecha de corte que muestra el encabezado: la del último dato de la semilla. */
 export const CORTE_DEMO = [...semilla.movimientos, ...semilla.asignaciones, ...semilla.facturas].reduce((m, x) => (x.fecha > m ? x.fecha : m), "");
+
+/** Fecha «de hoy» en la demo: el día siguiente al corte. Se calcula, para que nunca quede antes de un dato de la semilla. */
+export const HOY_DEMO = sumarDias(CORTE_DEMO, 1);
