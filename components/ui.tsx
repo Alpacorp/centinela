@@ -64,10 +64,13 @@ export function Sello({ palabra }: { palabra: string }) {
   return <span className={`sello sello-${tonoDe(palabra)}`}>{palabra}</span>;
 }
 
+/** El nivel «Amarillo» del proveedor (docs/03) se muestra como «Ámbar», la misma palabra del semáforo de las facturas. */
+export const palabraVisible = (palabra: string) => (palabra === "Amarillo" ? "Ámbar" : palabra);
+
 export function Sem({ palabra, puntaje }: { palabra: string; puntaje?: number }) {
   return (
     <span className={`sem sem-${TONO[palabra] ?? "neutro"}`} title={puntaje !== undefined ? `Puntaje de riesgo: ${puntaje} de 100` : undefined}>
-      {palabra}{puntaje !== undefined && <span className="mono"> · {puntaje}</span>}
+      {palabraVisible(palabra)}{puntaje !== undefined && <span className="mono"> · {puntaje}</span>}
     </span>
   );
 }

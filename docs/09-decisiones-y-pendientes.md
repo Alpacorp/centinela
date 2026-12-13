@@ -60,7 +60,8 @@ Este archivo registra lo que el equipo ya decidió y por qué, para no volver a 
 | 2026-12-12 | Montserrat reemplaza a Archivo para el texto; Spline Sans Mono sigue para cifras y códigos | Se probó en todas las vistas: se ve más amable y se lee bien en tablas. Los titulares bajaron de tamaño porque es más ancha |
 | 2026-12-12 | Letra más liviana: titulares en 650 y negrita del cuerpo en 600 | La letra negra y muy condensada se veía pesada en pantallas de trabajo |
 | 2026-12-13 | La simulación es una sola vista: indicadores y el gráfico de presupuesto, asignado y facturado; sale la pantalla de carga marino | Lo pidió Alejandro tras revisar el rediseño: menos texto y más gráficos fáciles de explicar |
-| 2026-12-13 | Las tarjetas con título llevan la cabecera en una banda gris separada del contenido; en la portada, la factura va a la izquierda del recorrido y el titular del caso dice «Control eficiente sobre los recursos» | Lo pidió Alejandro |
+| 2026-12-13 | Ajustes de la revisión del equipo: el fondo de «Datos de la demo» sale de los movimientos (COP 1.140 M), el paso 6 de la portada muestra lo listo para pago y lo pagado, y el nivel «Amarillo» del proveedor se muestra como «Ámbar». La portada usa la foto del paisaje del Eje Cafetero | Lo pidió Alejandro, con la revisión del equipo |
+| 2026-12-13 | Las tarjetas con título llevan la cabecera en una banda gris separada del contenido; en la portada, la factura va a la izquierda del recorrido y el titular del caso dice «Control eficiente sobre los recursos»; el titular principal pasa a «Cada peso tiene un propósito» | Lo pidió Alejandro |
 | 2026-12-13 | Reasignar entre rubros y el historial de repartos van en su propia página, como subsección de «Presupuesto» en el menú | Lo pidió Alejandro |
 | 2026-12-13 | La coordinadora y control interno también registran proveedores desde el NIT, en la vista de inscripciones; pagos y el operador no | Lo pidió Alejandro: ahí se validan y se registran. Quien paga no da de alta al proveedor. Cambia docs/03 §7 |
 | 2026-12-13 | La asignación dice con un enlace dónde comprobar lo que la bloqueó (presupuesto, mapa del Reporte 054, ficha del proveedor o aporte); el sello de estado va sin punto; la inscripción, con menos texto | Lo pidió Alejandro |
@@ -221,6 +222,7 @@ Lo que hay que cambiar en el lienzo para que cuadre con estos documentos. Revisa
 - [ ] **¿Basta el perfil de proveedor en el SECOP?** Hoy el requisito se cumple si el NIT tiene perfil en el SECOP. Confirmar con el equipo si además debe tener contratos o estar en SECOP II.
 - [ ] **Mapa: epicentro y coordenadas.** El epicentro es ilustrativo y la muestra del Reporte 054 es simulada. Si se consigue el reporte real, reemplazar `lib/demo/geo.ts` y la pestaña de municipios.
 - [ ] **Stryker** no se volvió a correr tras la tanda del 13 (el motor solo cambió en un tipo).
+- [ ] **Factura repetida con dos firmas.** La F06 tiene el mismo número que la F05 y hoy, como cualquier roja, se libera con dos firmas: se podría pagar dos veces. Propuesta de la revisión del equipo: si coincide el número (o el CUFE), solo se puede rechazar. Es un cambio de regla en `docs/03` (§ decisiones sobre facturas rojas) con su prueba; no se hace sin acuerdo.
 - [ ] **Quién revisa los cambios de porcentaje.** El doc 03 dice el operador; en la demo lo hace control interno porque no hay usuario del operador.
 
 ### Antes del pitch

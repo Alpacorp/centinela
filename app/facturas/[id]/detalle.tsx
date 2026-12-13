@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { useTituloPestana } from "@/components/titulo-pestana";
-import { Cop, Etiqueta, Pagina, Panel, Sello, Sem } from "@/components/ui";
+import { Cop, Etiqueta, Pagina, Panel, Sello, Sem, palabraVisible } from "@/components/ui";
 import { etiquetaAccion } from "@/lib/demo/etiquetas";
 import { useDemo, type AccionFactura } from "@/lib/demo/estado";
 import { cargadaPor, nombreDeUsuario } from "@/lib/demo/usuarios";
@@ -81,7 +81,7 @@ export default function Detalle() {
     { texto: <>Factura cargada por {nombreUsuario(f.flujo.cargadaPor)}</>, resultado: "Hecho" },
     { texto: <>CUFE en la DIAN <span className="sec">(simulado)</span></>, resultado: ev.alertas.noExisteDian ? "No existe" : "Existe", tono: ev.alertas.noExisteDian ? "rojo" : undefined },
     { texto: <>Emisor <Copiable valor={f.nit} de="NIT" /> = proveedor asignado</>, resultado: "Coincide" },
-    { texto: "Proveedor en RUES, SECOP, Procuraduría y SIGEP", resultado: prov?.semaforo ?? "—", tono: prov?.semaforo === "Rojo" ? "rojo" : prov?.semaforo === "Amarillo" ? "ambar" : undefined },
+    { texto: "Proveedor en RUES, SECOP, Procuraduría y SIGEP", resultado: prov ? palabraVisible(prov.semaforo) : "—", tono: prov?.semaforo === "Rojo" ? "rojo" : prov?.semaforo === "Amarillo" ? "ambar" : undefined },
     { texto: <>Precio frente a la referencia</>, resultado: ev.alertas.sobreprecio ? "Por encima" : "Dentro", tono: ev.alertas.sobreprecio ? "ambar" : undefined },
     { texto: "Cuadre: facturado ≤ asignado ≤ tope", resultado: ev.alertas.superaAsignado ? "Supera" : "Cuadra", tono: ev.alertas.superaAsignado ? "rojo" : undefined },
     { texto: "Entrega confirmada en terreno", resultado: !f.recibido ? "Sin constancia" : ev.alertas.entregaParcial ? "Parcial" : "Completa", tono: !f.recibido ? "ambar" : ev.alertas.entregaParcial ? "ambar" : undefined },

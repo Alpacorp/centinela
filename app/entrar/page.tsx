@@ -3,6 +3,7 @@
 import { Armazon, Cop } from "@/components/ui";
 import { EntradasPorRol } from "@/components/entradas";
 import { useDemo } from "@/lib/demo/estado";
+import { presupuestoVigente } from "@/lib/reglas";
 import { GuiaVista } from "@/components/guia";
 
 export default function Entrar() {
@@ -21,7 +22,7 @@ export default function Entrar() {
         <section className="panel pila" style={{ gap: 10 }}>
           <div className="panel-cabeza">
             <h2 style={{ margin: 0 }}>Datos de la demo</h2>
-            <p className="sec" style={{ margin: 0 }}>Proveedores, NIT, facturas y cifras son ficticios: un fondo de <Cop v={1_000_000_000} /> y <span className="mono">{datos.facturas.length}</span> facturas. Tus decisiones se guardan en una corrida propia.</p>
+            <p className="sec" style={{ margin: 0 }}>Proveedores, NIT, facturas y cifras son ficticios: un fondo de <Cop v={presupuestoVigente(datos.movimientos)} /> y <span className="mono">{datos.facturas.length}</span> facturas. Tus decisiones se guardan en una corrida propia.</p>
           </div>
           <div><button className="btn btn-sec" onClick={() => reiniciar()}>Reiniciar la demo</button></div>
         </section>

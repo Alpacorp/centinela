@@ -40,7 +40,7 @@ Una interfaz se ve «hecha con IA» cuando todo queda con los valores por defect
 
 | Objeto | Rojo | Ámbar | Verde |
 |---|---|---|---|
-| Proveedor | Rojo · revisar antes de comprometer | Amarillo · aviso | Verde |
+| Proveedor | Rojo · revisar antes de comprometer | Ámbar · aviso (en `docs/03` el nivel se llama «Amarillo»; en pantalla dice «Ámbar», como en las facturas) | Verde |
 | Asignación | Bloqueada | En revisión | Aprobada |
 | Factura | Retenida | En revisión | Para pago |
 | Rubro | Bloqueado o Sobrecomprometido | En alerta | Abierto |
@@ -53,7 +53,7 @@ Los roles y el flujo de las pantallas siguen el lienzo de Jean Pierre, [«Centin
 
 Es una landing editorial, sin el menú lateral. Decidido el 13 de diciembre de 2026.
 
-- Arriba, a sangre y de alto casi completo, una foto real de Bogotá con los cerros orientales y Monserrate (`public/portada/bogota-monserrate.jpg`, aportada por el equipo), bajo un velo marino plano al 42 % para que el texto blanco se lea. Encima, una reja de líneas finas con cruces en las esquinas; en sus celdas, rótulos cortos en mayúsculas (el fondo y el caso, qué se revisa, el año) y una frase de qué hace. El titular «Cada peso, revisado antes de pagarse» va grande, en mayúsculas y en blanco. Abajo van los botones «Ver la emergencia en 20 segundos» y «Entrar con un rol», y arriba la marca con los enlaces a la simulación, al tablero público y a la página de entrada por rol.
+- Arriba, a sangre y de alto casi completo, una foto real del paisaje del Eje Cafetero, con montañas verdes y neblina en el valle (`public/portada/paisaje-cafetero.webp`, aportada por el equipo, 13 de diciembre de 2026), bajo un velo marino plano al 55 % para que el texto blanco se lea. Encima, una reja de líneas finas con cruces en las esquinas; en sus celdas, rótulos cortos en mayúsculas (el fondo y el caso, qué se revisa, el año) y una frase de qué hace. El titular «Cada peso tiene un propósito» (13 de diciembre de 2026; antes «Cada peso, revisado antes de pagarse») va grande, en mayúsculas y en blanco. Los titulares grandes de la portada llevan el interletrado casi normal y algo de aire entre líneas, para que se lean bien. Abajo van los botones «Ver la emergencia en 20 segundos» y «Entrar con un rol», y arriba la marca con los enlaces a la simulación, al tablero público y a la página de entrada por rol.
 - Debajo, secciones editoriales en dos columnas: el rótulo o un titular grande a la izquierda y el contenido a la derecha. La primera, «Archivo del fondo», tiene la frase de qué hace Centinela y tres cifras vivas (fondo disponible, retenido antes de pagarse y facturas revisadas). La segunda lleva un titular sobre lo que hace la plataforma, «Control eficiente sobre los recursos» (13 de diciembre de 2026), y a la derecha el caso del día: la factura repetida que el motor retuvo («COP 34.000.000 que no se pagaron dos veces»), con los dos renglones del libro y un enlace que abre su expediente como control interno. Si ya no hay una repetida retenida, se muestra el total retenido.
 - Botón «Simular la emergencia»: abre la simulación (ver abajo), que termina en la elección de rol.
 - «El recorrido de un peso», en **bento** (13 de diciembre de 2026): los seis controles en orden (proveedor, asignación, factura, entrega, decisión, pago y tablero), en piezas de tamaño distinto sobre una reja de seis columnas. La factura va a la izquierda, a todo lo alto y en tinte amarillo, porque es donde más se retiene: lleva cuántas facturas pasaron solas, fueron a revisión o quedaron retenidas, y el total en grande. A la derecha, en dos filas, proveedor y asignación, luego entrega y decisión, y a lo ancho el pago con el enlace al tablero público. El orden del código sigue del paso 1 al 6, para el lector de pantalla. Cada pieza dice «Paso N de 6», con su ícono, una frase, las fuentes que usa y una cifra viva de la demo. En pantallas medianas pasa a dos columnas y en el celular a una. Es la parte didáctica: quien nunca vio la plataforma entiende qué revisa y con qué.
@@ -199,7 +199,7 @@ Tres vistas del mismo cuadre, como en el lienzo, con fichas en píldora arriba:
 - Ficha con el semáforo, cada alerta y el dato que la explica.
 - Fuente y fecha de cada dato («RUES, consultado el 12 dic 2026»).
 - Botón «Refrescar», con su costo en créditos.
-- En la lista de proveedores, arriba a la derecha, el semáforo en tres indicadores (Rojo, Amarillo, Verde) con cuántos proveedores hay en cada uno; al pasar el cursor o enfocarlos, un globo explica qué pone a un proveedor en ese color.
+- En la lista de proveedores, arriba a la derecha, el semáforo en tres indicadores (Rojo, Ámbar, Verde) con cuántos proveedores hay en cada uno; al pasar el cursor o enfocarlos, un globo explica qué pone a un proveedor en ese color.
 - Junto a ellos, el botón «Verificar un NIT real», que abre en un modal «Verificar un NIT real en fuentes oficiales»: consulta RUES y SECOP por medio de Croma y muestra, regla por regla, el dato, la fuente y si hay que revisar. Lo que una fuente no respondió sale como «Sin dato», nunca en verde. Los NIT de la demo (999…) no se consultan.
 
 ### Contratista

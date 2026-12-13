@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Pagina } from "@/components/armazon";
 import { Copiable } from "@/components/copiar";
 import { Icono } from "@/components/iconos";
-import { Cop, Sem } from "@/components/ui";
+import { Cop, Sem, palabraVisible } from "@/components/ui";
 import { parametros } from "@/lib/demo/datos";
 import { useDemo } from "@/lib/demo/estado";
 import { EJEMPLOS_INSCRIPCION, consultaDesdeFuentes, estadoInscripcion, evaluarInscripcion, type ConsultaNit } from "@/lib/demo/inscripcion";
@@ -186,7 +186,7 @@ export default function Inscripcion() {
                 </div>
               ) : (
                 <div className="confirmar" role="alertdialog" aria-label="Confirmar la inscripción">
-                  <p><strong>¿Inscribir a {consulta.nombre}?</strong> Queda con semáforo {ev.semaforo.toLowerCase()} y un límite de <Cop v={ev.limite} />, a nombre de {usuario ? nombreDeUsuario(usuario.id, nombreProveedor) : ""}. La inscripción no se borra.</p>
+                  <p><strong>¿Inscribir a {consulta.nombre}?</strong> Queda con semáforo {palabraVisible(ev.semaforo).toLowerCase()} y un límite de <Cop v={ev.limite} />, a nombre de {usuario ? nombreDeUsuario(usuario.id, nombreProveedor) : ""}. La inscripción no se borra.</p>
                   <div className="fila"><button className="btn" autoFocus onClick={inscribir}>Sí, inscribir</button><button className="btn btn-sec" onClick={() => setConfirmando(false)}>Volver</button></div>
                 </div>
               )}

@@ -54,7 +54,7 @@ export default function Portada() {
     { icono: "firma", titulo: "Decisión", que: "Lo verde pasa solo. Lo ámbar lo revisa control interno. Lo rojo se retiene hasta tener dos firmas distintas.", fuentes: ["Control interno", "Pagos"],
       cifra: String(retenidas.length + enRevision), detalle: "esperan una decisión" },
     { icono: "publico", titulo: "Pago y tablero", que: "Solo se paga lo que pasó. Cada decisión cambia el tablero que ve la ciudadanía.", fuentes: ["Tablero público"],
-      cifra: String(datos.facturas.filter(esPagada).length), detalle: "pagadas hasta hoy" },
+      cifra: String(datos.facturas.filter((f) => f.flujo.estado === "Para pago" && !esPagada(f)).length), detalle: `listas para pago · ${datos.facturas.filter(esPagada).length} pagadas` },
   ];
   const niveles: { tono: "verde" | "ambar" | "rojo"; palabra: string; rango: string; pasa: string; n: number }[] = [
     { tono: "verde", palabra: "Verde", rango: "puntaje 0", pasa: "Ninguna regla se disparó. Pasa sola a pago.", n: cuenta("Verde") },
@@ -68,7 +68,7 @@ export default function Portada() {
     <div className="landing">
       <a className="saltar" href="#contenido">Saltar al contenido</a>
       <header className="heroe">
-        <Image className="heroe-foto" src="/portada/bogota-monserrate.jpg" alt="" fill priority sizes="100vw" />
+        <Image className="heroe-foto" src="/portada/paisaje-cafetero.webp" alt="" fill priority sizes="100vw" />
         <span className="heroe-velo" aria-hidden="true" />
         <div className="heroe-reja" aria-hidden="true">
           <span className="reja-v reja-v1" /><span className="reja-v reja-v2" /><span className="reja-h" />
@@ -87,7 +87,7 @@ export default function Portada() {
         <p className="heroe-dato heroe-dato-2">Proveedor, tope y factura<br />revisados antes del pago</p>
         <span className="heroe-anio mono">2026</span>
         <p className="heroe-bajada">Cada factura se contrasta con la DIAN, el RUES y SECOP. Lo que no cuadra se retiene hasta que dos personas lo firmen.</p>
-        <h1 className="heroe-titulo">Cada peso,<br />revisado antes<br />de pagarse</h1>
+        <h1 className="heroe-titulo">Cada peso<br />tiene un<br />propósito</h1>
         <div className="heroe-acciones">
           <Link className="btn btn-grande heroe-btn" href="/simulacion"><Icono nombre="simulacion" />Ver la emergencia en 20 segundos</Link>
           <Link className="btn btn-grande heroe-btn-sec" href="/entrar">Entrar con un rol</Link>

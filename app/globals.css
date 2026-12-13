@@ -706,9 +706,9 @@ button.arbol-boton:hover { background: var(--banda); color: var(--tinta); }
 /* ---- Landing de la portada: foto a sangre, reja fina y titular grande; debajo, secciones editoriales ---- */
 .landing { background: var(--superficie); min-height: 100vh; }
 .heroe { position: relative; min-height: min(100vh, 860px); overflow: hidden; color: #fff; background: #0E3463; isolation: isolate; }
-/* Foto de fondo (Bogotá con Monserrate) y un velo marino plano para que el texto blanco se lea */
+/* Foto de fondo (paisaje del Eje Cafetero, aportada por el equipo) y un velo marino plano para que el texto blanco se lea sobre la neblina */
 .heroe-foto { z-index: -2; object-fit: cover; object-position: center 40%; }
-.heroe-velo { position: absolute; inset: 0; z-index: -1; background: rgba(10, 34, 64, 0.42); }
+.heroe-velo { position: absolute; inset: 0; z-index: -1; background: rgba(10, 34, 64, 0.55); }
 .heroe :focus-visible { outline-color: var(--senal); }
 .heroe-reja { position: absolute; inset: 0; pointer-events: none; }
 .reja-v { position: absolute; top: 0; height: 58%; width: 1px; background: rgba(255, 255, 255, 0.22); }
@@ -733,7 +733,7 @@ button.arbol-boton:hover { background: var(--banda); color: var(--tinta); }
 .heroe-dato-2 { left: calc(46% + 24px); top: 13%; color: #fff; }
 .heroe-anio { position: absolute; left: calc(22% - 64px); top: calc(26% - 30px); font-size: 13px; color: rgba(255, 255, 255, 0.82); }
 .heroe-bajada { position: absolute; left: 4vw; top: calc(26% + 56px); max-width: 15em; margin: 0; font-size: 13.5px; line-height: 1.45; color: rgba(255, 255, 255, 0.86); }
-.heroe-titulo { position: absolute; right: 4vw; top: 33%; margin: 0; max-width: 9.5em; font-size: clamp(44px, 6.2vw, 100px); font-weight: 650; letter-spacing: -0.035em; line-height: 0.95; text-transform: uppercase; color: #fff; }
+.heroe-titulo { position: absolute; right: 4vw; top: 33%; margin: 0; max-width: 9.5em; font-size: clamp(44px, 6.2vw, 100px); font-weight: 650; letter-spacing: -0.015em; line-height: 1.02; text-transform: uppercase; color: #fff; }
 .heroe-acciones { position: absolute; left: 4vw; bottom: 6%; display: flex; flex-wrap: wrap; gap: 10px; }
 .heroe-btn { background: #fff; color: var(--marino); }
 .heroe-btn:hover { background: var(--senal); color: var(--marino); }
@@ -747,7 +747,7 @@ button.arbol-boton:hover { background: var(--banda); color: var(--tinta); }
 .editorial-cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin: 0; padding-top: 18px; border-top: 1px solid var(--linea); }
 .editorial-cifras dt { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--tenue); }
 .editorial-cifras dd { margin: 4px 0 0; font-size: 26px; font-weight: 500; white-space: nowrap; }
-.editorial-titulo { margin: 0; font-size: clamp(36px, 4.6vw, 64px); font-weight: 650; letter-spacing: -0.03em; line-height: 0.98; text-transform: uppercase; }
+.editorial-titulo { margin: 0; font-size: clamp(36px, 4.6vw, 64px); font-weight: 650; letter-spacing: 0; line-height: 1.08; text-transform: uppercase; }
 
 /* Portada: arriba el mensaje y un caso; abajo cómo funciona, el semáforo y los roles */
 .portada { width: 100%; max-width: 1320px; margin: 0 auto; padding: 72px 4vw 64px; display: flex; flex-direction: column; gap: 72px; }
