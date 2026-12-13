@@ -48,9 +48,14 @@ Los roles y el flujo de las pantallas siguen el lienzo de Jean Pierre, [«Centin
 
 - Una línea sobre qué es Centinela.
 - El caso del día como titular: la factura repetida que el motor retuvo («COP 34.000.000 que no se pagaron dos veces»), con los dos renglones del libro y un enlace que abre su expediente como control interno. Si ya no hay una repetida retenida, el titular es el total retenido.
+- Botón «Simular la emergencia»: abre la simulación (ver abajo), que termina en la elección de rol.
 - Entradas por rol, como índice numerado: «Entrar como coordinadora», «como contratista», «como revisor», «como control interno», «como pagos» y «Ver tablero público». Un clic y el jurado está adentro, sin contraseña.
 - «Cómo probarlo en dos minutos», en 4 pasos.
 - «Reiniciar la demo».
+
+### Simulación de la emergencia
+
+Para que un evaluador entienda el caso antes de entrar. Repasa en unos veinte segundos los datos de la hoja en orden de fecha, desde el sismo: la plata que entra y sale del fondo, cada asignación y cada factura, con el resultado que dio el motor (Para pago, En revisión, Retenida, Aprobada, Bloqueada). Arriba suben la cifra retenida y la línea contable. Se puede pausar, saltar al final y repetir; con movimiento reducido muestra de una vez el final. Al terminar ofrece la entrada por rol, con lo que cada rol tiene pendiente hoy. No guarda ni decide nada.
 
 ### Inicio de cada rol: «Lo que tienes pendiente hoy»
 
@@ -119,7 +124,7 @@ Ver [02-producto.md](02-producto.md). Barras por rubro, semáforo general, conce
 
 ## Recorrido guiado
 
-La primera vez que entra cada rol, 3 o 4 pasos señalan la zona real de la pantalla. Se puede saltar y volver a abrir.
+La primera vez que entra cada rol, 3 o 4 pasos señalan la zona real de la pantalla. Se puede saltar y volver a abrir. En la demo son tres pasos numerados sobre la pantalla de inicio del rol; todavía no señalan cada zona.
 
 Ejemplo, para control interno:
 

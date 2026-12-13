@@ -219,3 +219,18 @@ h2 { font-size: 12px; font-weight: 600; margin: 0 0 8px; text-transform: upperca
   /* Dentro de la tabla desplazable, las celdas no se parten en renglones altos */
   .tabla th, .tabla td { white-space: nowrap; }
 }
+
+/* Recorrido guiado: tres pasos numerados sobre la bandeja */
+.recorrido { border-top: 2px solid var(--acento); border-bottom: 1px solid var(--linea); padding: 8px 0 10px; }
+.recorrido h2 { color: var(--acento); }
+.recorrido ol { list-style: none; counter-reset: paso; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 28px; }
+.recorrido li { counter-increment: paso; display: grid; grid-template-columns: 22px 1fr; }
+.recorrido li::before { content: counter(paso); font-family: var(--font-plex-mono), monospace; font-weight: 600; color: var(--acento); }
+
+/* Simulación de la emergencia */
+.sim-fecha { font-family: var(--font-plex-mono), monospace; font-variant-numeric: tabular-nums; font-size: 26px; font-weight: 500; }
+.sim-avance { height: 3px; background: var(--linea); }
+.sim-avance span { display: block; height: 100%; background: var(--tinta); transition: width 150ms linear; }
+.sim-libro { min-height: 372px; }
+.sim-libro td { height: 44px; vertical-align: middle; }
+.sim-libro tbody tr:first-child { background: rgba(28, 27, 25, 0.05); }

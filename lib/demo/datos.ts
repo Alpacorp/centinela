@@ -19,3 +19,6 @@ export function item(codigo: string) {
 
 /** Fecha «de hoy» en la demo: el día siguiente al último dato de la semilla. */
 export const HOY_DEMO = "2026-10-27";
+
+/** Fecha de corte que muestran los folios: la del último dato de la semilla. */
+export const CORTE_DEMO = [...semilla.movimientos, ...semilla.asignaciones, ...semilla.facturas].reduce((m, x) => (x.fecha > m ? x.fecha : m), "");

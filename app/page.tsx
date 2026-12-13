@@ -1,25 +1,13 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { INICIO_ROL, USUARIOS, useDemo } from "@/lib/demo/estado";
+import { useDemo } from "@/lib/demo/estado";
+import { EntradasPorRol, useEntrar } from "@/components/entradas";
 import { Cop, Millones, Sem } from "@/components/ui";
-import { HOY_DEMO, nombreProveedor } from "@/lib/demo/datos";
-
-const ENTRADAS: { id: string; texto: string; que: string }[] = [
-  { id: "coord-1", texto: "Entrar como coordinadora", que: "Topes por rubro, fuentes y asignaciones" },
-  { id: "contratista-P06", texto: "Entrar como contratista", que: "Cargar factura y ver en qué va" },
-  { id: "revisor-1", texto: "Entrar como revisor", que: "Confirmar la entrega en terreno" },
-  { id: "ci-1", texto: "Entrar como control interno", que: "Bandeja de alertas y vía urgente" },
-  { id: "pagos-1", texto: "Entrar como pagos", que: "Pagar lo que pasó y segunda firma" },
-];
+import { CORTE_DEMO, nombreProveedor } from "@/lib/demo/datos";
 
 export default function Portada() {
-  const { entrarComo, reiniciar, datos } = useDemo();
-  const router = useRouter();
-  const entrar = (id: string, destino?: string) => {
-    entrarComo(id);
-    router.push(destino ?? INICIO_ROL[USUARIOS.find((u) => u.id === id)!.rol]);
-  };
+  const { reiniciar, datos } = useDemo();
+  const entrar = useEntrar();
   const retenidas = datos.facturas.filter((f) => f.flujo.estado === "Retenida");
   const retenido = retenidas.reduce((s, f) => s + f.evaluacion.valor, 0);
 
@@ -33,12 +21,16 @@ export default function Portada() {
     <main className="contenedor pila" style={{ maxWidth: 1080, paddingTop: 28 }}>
       <header className="cabezote">
         <span className="marca" style={{ fontSize: 20 }}>CENTINELA</span>
-        <span className="folio" style={{ margin: 0 }}>Libro de control del fondo · sismo del Eje Cafetero · corte {HOY_DEMO}</span>
+        <span className="folio" style={{ margin: 0 }}>Libro de control del fondo · sismo del Eje Cafetero · corte {CORTE_DEMO}</span>
       </header>
       <p style={{ margin: 0, fontSize: 16, maxWidth: 760 }}>
         Revisa cada peso del fondo de una emergencia antes de que se pague: valida al proveedor, controla el tope de cada rubro
         y contrasta cada factura con la DIAN, el RUES y SECOP.
       </p>
+      <div className="fila" style={{ alignItems: "center", gap: "8px 16px", flexWrap: "wrap" }}>
+        <Link className="btn" href="/simulacion" style={{ fontSize: 16, padding: "10px 20px" }}>Simular la emergencia ›</Link>
+        <span className="sec">Mira once semanas del fondo en veinte segundos y luego entra con un rol. O entra directo, más abajo.</span>
+      </div>
 
       {caso && original ? (
         <section>
@@ -79,22 +71,7 @@ export default function Portada() {
       <div className="columnas">
         <section className="panel" style={{ flex: "3 1 440px" }}>
           <h2>Entra con un rol</h2>
-          <div>
-            {ENTRADAS.map((e, i) => (
-              <button key={e.id} className="entrada" onClick={() => entrar(e.id)}>
-                <span className="mono sec">{String(i + 1).padStart(2, "0")}</span>
-                <strong>{e.texto}</strong>
-                <span className="sec">{e.que}</span>
-                <span aria-hidden="true">›</span>
-              </button>
-            ))}
-            <button className="entrada" onClick={() => entrar("publico")}>
-              <span className="mono sec">{String(ENTRADAS.length + 1).padStart(2, "0")}</span>
-              <strong>Ver tablero público</strong>
-              <span className="sec">Las mismas cifras, sin datos personales y sin entrar</span>
-              <span aria-hidden="true">›</span>
-            </button>
-          </div>
+          <EntradasPorRol />
           <p className="fuente">Sin contraseña: son usuarios de demostración. Un clic y estás adentro.</p>
         </section>
 

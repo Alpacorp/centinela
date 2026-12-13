@@ -6,7 +6,7 @@ import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { pesos } from "@/lib/reglas/numeros";
 import type { Rol } from "@/lib/reglas";
 import { INICIO_ROL, NOMBRE_ROL, USUARIOS, useDemo } from "@/lib/demo/estado";
-import { HOY_DEMO } from "@/lib/demo/datos";
+import { CORTE_DEMO } from "@/lib/demo/datos";
 import { cuantosPendientes, type BarraRubro, type FilaPendiente } from "@/lib/demo/resumen";
 
 export function Cop({ v }: { v: number }) {
@@ -27,7 +27,7 @@ type Tono = "rojo" | "ambar" | "verde" | "neutro";
 const TONO: Record<string, Tono> = {
   // Factura
   "Para pago": "verde", "En revisión": "ambar", Retenida: "rojo", Pagada: "neutro", "Pagada con observación": "rojo", Rechazada: "neutro", Cargada: "neutro",
-  "Vía urgente": "rojo",
+  "Vía urgente": "rojo", "Sin respaldo": "ambar",
   // Asignación
   Aprobada: "verde", Bloqueada: "rojo",
   // Proveedor y factura
@@ -130,11 +130,61 @@ export function Barra() {
 }
 
 /** Página con barra. Si el rol no corresponde, lo dice en vez de esconder la pantalla. */
+/** Recorrido guiado de la primera entrada de cada rol (docs/06-diseno.md). */
+const RECORRIDOS: Partial<Record<Rol, string[]>> = {
+  control_interno: [
+    "Esta es tu bandeja. Lo rojo va primero.",
+    "Abre una alerta para ver por qué salió.",
+    "Decide: aprobar con nota, pedir soporte o rechazar. Todo queda registrado.",
+  ],
+  coordinadora: [
+    "Aquí salen primero los rubros en alerta o bloqueados.",
+    "Crea una asignación: Centinela revisa el tope, el proveedor y la fuente antes de comprometer.",
+    "Las asignaciones a un proveedor en rojo las decide control interno, no tú.",
+  ],
+  pagos: [
+    "Primero, las liberaciones que esperan tu segunda firma.",
+    "Después, lo que pasó las reglas y está para pago.",
+    "Registra el pago: queda en el historial y cambia el tablero público.",
+  ],
+  contratista: [
+    "Carga tu factura con su CUFE.",
+    "Mira en qué va cada una y por qué.",
+    "Si queda retenida, aquí ves qué soporte falta.",
+  ],
+  revisor: [
+    "Estas son las entregas que esperan tu confirmación.",
+    "Escribe la cantidad que llegó de verdad.",
+    "Si llegó menos, deja la observación: la factura pasa a revisión.",
+  ],
+};
+
+function Recorrido({ rol }: { rol: Rol }) {
+  const pasos = RECORRIDOS[rol];
+  const clave = `centinela-recorrido-${rol}`;
+  const [abierto, setAbierto] = useState<boolean | null>(null);
+  useEffect(() => {
+    const t = setTimeout(() => setAbierto(localStorage.getItem(clave) !== "visto"), 0);
+    return () => clearTimeout(t);
+  }, [clave]);
+  if (!pasos || abierto === null) return null;
+  if (!abierto) return <p style={{ margin: 0, fontSize: 12 }}><button className="enlace" onClick={() => setAbierto(true)}>Ver el recorrido de este rol</button></p>;
+  return (
+    <aside className="recorrido" aria-label="Recorrido guiado">
+      <div className="panel-cabeza">
+        <h2>Recorrido · {NOMBRE_ROL[rol]}</h2>
+        <button className="enlace" onClick={() => { localStorage.setItem(clave, "visto"); setAbierto(false); }}>Entendido, cerrar</button>
+      </div>
+      <ol>{pasos.map((p) => <li key={p}>{p}</li>)}</ol>
+    </aside>
+  );
+}
+
 export function Folio({ seccion }: { seccion?: string }) {
   const { corrida, listo } = useDemo();
   return (
     <div className="folio">
-      Libro de control{seccion ? ` · ${seccion}` : ""} · corte {HOY_DEMO}{listo && corrida ? ` · corrida ${corrida.slice(0, 8)}` : ""}
+      Libro de control{seccion ? ` · ${seccion}` : ""} · corte {CORTE_DEMO}{listo && corrida ? ` · corrida ${corrida.slice(0, 8)}` : ""}
     </div>
   );
 }
@@ -143,6 +193,7 @@ export function Pagina({ titulo, sub, roles, acciones, folio, children }: {
   titulo: ReactNode; sub?: ReactNode; roles?: Rol[]; acciones?: ReactNode; folio?: string; children: ReactNode;
 }) {
   const { usuario, listo } = useDemo();
+  const ruta = usePathname();
   const permitido = !roles || (usuario && roles.includes(usuario.rol));
   return (
     <>
@@ -160,6 +211,7 @@ export function Pagina({ titulo, sub, roles, acciones, folio, children }: {
           <p className="sec">Cargando…</p>
         ) : permitido ? (
           <>
+            {usuario && ruta === INICIO_ROL[usuario.rol] && <Recorrido key={usuario.rol} rol={usuario.rol} />}
             {children}
             <p className="sec" style={{ fontSize: 12, margin: 0 }}>Cifras en pesos colombianos (COP). Datos de demostración, ficticios.</p>
           </>
@@ -201,7 +253,7 @@ export function Titular({ valor, frase, nota }: { valor: number; frase: string; 
   );
 }
 
-export interface Termino { rotulo: string; valor: number; nota?: ReactNode; op?: "−" | "="; aparte?: boolean }
+export interface Termino { rotulo: string; valor: number; nota?: ReactNode; op?: "−" | "="; aparte?: boolean; /** Si es un conteo y no pesos. */ conteo?: boolean }
 
 /** Línea contable: los términos se leen como una cuenta (disponible − comprometido = saldo). */
 export function LineaContable({ terminos }: { terminos: Termino[] }) {
@@ -212,7 +264,7 @@ export function LineaContable({ terminos }: { terminos: Termino[] }) {
           {t.op && <span className="op" aria-hidden="true">{t.op}</span>}
           <div className={`termino ${t.aparte ? "aparte" : ""}`}>
             <dt>{t.rotulo}</dt>
-            <dd><Millones v={t.valor} /></dd>
+            <dd>{t.conteo ? t.valor.toLocaleString("es-CO") : <Millones v={t.valor} />}</dd>
             {t.nota && <div className="nota">{t.nota}</div>}
           </div>
         </Fragment>
