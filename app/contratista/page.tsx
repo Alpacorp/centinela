@@ -18,11 +18,19 @@ export default function Contratista() {
   const { vinculo } = useVinculo();
   const mias = datos.facturas.filter((f) => f.proveedor === PROVEEDOR).reverse();
   const asignaciones = datos.asignaciones.filter((a) => a.proveedor === PROVEEDOR && a.revision.reservaCupo && a.decisionActual !== "Rechazada");
-  const items = semilla.precios.filter((p) => asignaciones.some((a) => a.rubro === p.rubro));
   const [asig, setAsig] = useState(asignaciones[0]?.id ?? "");
+  // Solo los ítems del rubro de la asignación que se cobra (doc 03, §4).
+  const itemsDe = (id: string) => semilla.precios.filter((p) => p.rubro === asignaciones.find((x) => x.id === id)?.rubro);
+  const items = itemsDe(asig);
   const [codigo, setCodigo] = useState(items[0]?.codigo ?? "");
   const [cantidad, setCantidad] = useState("100");
   const [precio, setPrecio] = useState(String(items[0]?.precio ?? 0));
+  const elegirAsignacion = (id: string) => {
+    setAsig(id);
+    const primero = itemsDe(id)[0];
+    setCodigo(primero?.codigo ?? "");
+    setPrecio(String(primero?.precio ?? 0));
+  };
   const [numero, setNumero] = useState("SM-1001");
   const [cufe, setCufe] = useState("cufe-a7b1");
   const [existe, setExiste] = useState(true);
@@ -45,7 +53,7 @@ export default function Contratista() {
     if (!a || falta) return;
     const r = cargarFactura({
       fecha: HOY_DEMO, proveedor: PROVEEDOR, nit, numero: numeroLimpio, rubro: a.rubro, item: codigo, cantidad: Number(cantidad) || 0,
-      precioUnitario: Number(precio) || 0, municipio: a.municipio, entidad: "UNGRD (coordinador)", cufe: cufeLimpio,
+      precioUnitario: Number(precio) || 0, municipio: a.municipio, entidad: "UNGRD (coordinador)", cufe: cufeLimpio, asignacion: a.id,
     }, existe);
     setCreada("id" in r ? `${r.id} (${numeroLimpio})` : null);
     // Deja el formulario listo para otra factura: sin número ni CUFE no se puede cargar la misma por un segundo clic.
@@ -70,12 +78,13 @@ export default function Contratista() {
           <p className="sec" style={{ margin: 0, fontSize: 13 }}>En la aplicación se sube el XML o se escribe el CUFE y Centinela llena el resto desde la DIAN. En esta demo se escriben los datos.</p>
         </div>
         <div className="fila" style={{ flexWrap: "wrap", gap: 12 }}>
-          <label className="campo">Asignación<select value={asig} onChange={(e) => setAsig(e.target.value)}>{asignaciones.map((x) => <option key={x.id} value={x.id}>{x.id} · {x.rubro} · {x.municipio}</option>)}</select></label>
+          <label className="campo">Asignación<select value={asig} onChange={(e) => elegirAsignacion(e.target.value)}>{asignaciones.map((x) => <option key={x.id} value={x.id}>{x.id} · {x.rubro} · {x.municipio}{x.decisionActual === "En revisión" ? " · en revisión" : ""}</option>)}</select></label>
           <label className="campo">Ítem<select value={codigo} onChange={(e) => { setCodigo(e.target.value); setPrecio(String(item(e.target.value)?.precio ?? 0)); }}>{items.map((p) => <option key={p.codigo} value={p.codigo}>{p.codigo} · {p.item}</option>)}</select></label>
           <label className="campo">Cantidad<input className="mono" value={cantidad} onChange={(e) => setCantidad(e.target.value.replace(/\D/g, ""))} style={{ width: 90, textAlign: "right" }} /></label>
           <label className="campo">Precio unitario (COP)<input className="mono" value={precio} onChange={(e) => setPrecio(e.target.value.replace(/\D/g, ""))} style={{ width: 120, textAlign: "right" }} /></label>
           <label className="campo">Número<input className="mono" value={numero} onChange={(e) => { setNumero(e.target.value); setCreada(null); }} style={{ width: 110 }} required aria-describedby={yaCargada ? "aviso-repetida" : undefined} /></label>
           <label className="campo">CUFE<input className="mono" value={cufe} onChange={(e) => { setCufe(e.target.value); setCreada(null); }} style={{ width: 130 }} required aria-describedby={yaCargada ? "aviso-repetida" : undefined} /></label>
+          {a?.decisionActual === "En revisión" && <p className="aviso" style={{ flexBasis: "100%", margin: 0 }}>La asignación {a.id} está en revisión porque tu empresa tiene alertas: puedes facturarla, pero no se paga hasta que control interno la apruebe.</p>}
           <label className="campo" style={{ justifyContent: "flex-end" }}><span><input type="checkbox" checked={existe} onChange={(e) => setExiste(e.target.checked)} /> Respuesta de la DIAN (demo): el CUFE existe</span></label>
         </div>
         <div className="fila" style={{ alignItems: "center" }}>

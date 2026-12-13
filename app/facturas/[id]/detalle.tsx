@@ -39,6 +39,9 @@ export default function Detalle() {
   // Con una entrega parcial se gira solo lo recibido; la diferencia queda como nota crédito pendiente.
   const giro = porGirar(f);
   const girado = f.flujo.girado;
+  // La asignación que cobra: mientras no esté Aprobada, la factura no se paga (doc 03, §4).
+  const asignacion = f.asignacion ? datos.asignaciones.find((x) => x.id === f.asignacion) : undefined;
+  const esperaAsignacion = asignacion && asignacion.decisionActual !== "Aprobada" ? asignacion : undefined;
   const ref = item(f.item);
   const motivos = motivosFactura(f, datos);
   const v = f.flujo.viaUrgente;
@@ -75,7 +78,7 @@ export default function Detalle() {
   if (rol === "pagos" && firma1 && f.flujo.estado === "Retenida") {
     acciones.push({ texto: "Liberar (firma 2 de 2)", accion: { tipo: "firmar_liberacion", justificacion: nota }, ok: "Liberada con dos firmas: pasa a Para pago.", efecto: `Es la segunda firma, con tu propia nota: la factura sale de Retenida y pasa a Para pago${giro.notaCredito > 0 ? `. Se girarán COP ${cop(giro.girar)}, solo lo recibido` : ""}.`, primaria: true });
   }
-  if (rol === "pagos" && f.flujo.estado === "Para pago") {
+  if (rol === "pagos" && f.flujo.estado === "Para pago" && !esperaAsignacion) {
     acciones.push({
       texto: "Registrar pago", accion: { tipo: "pagar" },
       ok: `Pago registrado: ${cop(giro.girar)} pesos girados a ${nombreProveedor(f.proveedor)}${giro.notaCredito > 0 ? `; queda pendiente una nota crédito por ${cop(giro.notaCredito)} pesos` : ""}. La factura quedó Pagada y el tablero público ya lo muestra.`,
@@ -163,6 +166,7 @@ export default function Detalle() {
           <p style={{ margin: "0 0 8px", fontSize: 18, fontWeight: 600 }}>{principal ? principal.dato : "Sin alertas: pasó sola a pago."}</p>
           <dl className="pares">
             <div><dt>Proveedor</dt><dd><Link href={`/proveedores/${f.proveedor}`}>{nombreProveedor(f.proveedor)}</Link> <Sem palabra={prov?.semaforo ?? "—"} /></dd></div>
+            {asignacion && <div><dt>Asignación que cobra</dt><dd><Link className="ficha" href={`/asignaciones/${asignacion.id}`}>{asignacion.id}</Link> <Cop v={asignacion.monto} /> · <Sem palabra={asignacion.decisionActual} /></dd></div>}
             <div><dt>Asignado al proveedor en {f.rubro}</dt><dd><Cop v={asignado} /></dd></div>
             <div><dt>Facturado</dt><dd><span className="mono">{f.cantidad.toLocaleString("es-CO")}</span> × <Cop v={f.precioUnitario} /> = <Cop v={ev.valor} /></dd></div>
             <div><dt>Referencia ({ref?.item})</dt><dd><Cop v={ref?.precio ?? 0} /> por {ref?.unidad}</dd></div>
@@ -214,6 +218,9 @@ export default function Detalle() {
         <div className="panel-cabeza">
           <h2 style={{ margin: 0 }}>Decisión</h2>
         </div>
+        {esperaAsignacion && (f.flujo.estado === "Para pago" || f.flujo.estado === "Retenida" || f.flujo.estado === "En revisión") && (
+          <div className="aviso">La asignación {esperaAsignacion.id} está {esperaAsignacion.decisionActual}: esta factura no se paga hasta que control interno la apruebe.</div>
+        )}
         {firma1 && <div className="aviso">Firma 1 de 2 de {nombreUsuario(firma1.revisa)}: «{firma1.justificacion}». Falta la firma de pagos.</div>}
         {acciones.length === 0 ? (
           <p className="sec" style={{ margin: 0 }}>

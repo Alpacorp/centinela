@@ -126,6 +126,8 @@ export interface FacturaEntrada {
   recibido: boolean;
   cantidadRecibida: number | null;
   cufe: string;
+  /** La asignación (orden de compra) que cobra. Las facturas de la hoja no la traen; las que se cargan en la aplicación, siempre. */
+  asignacion?: string;
 }
 
 export type Semaforo = "Verde" | "Amarillo" | "Rojo";

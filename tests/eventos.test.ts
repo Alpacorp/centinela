@@ -87,7 +87,7 @@ describe("eventos de la demo", () => {
   it("cada contratista carga solo sus facturas y con su NIT", () => {
     const factura = {
       fecha: "2026-10-27", proveedor: "P06", nit: "999100006", numero: "SM-1001", rubro: "Salud", item: "R09", cantidad: 10,
-      precioUnitario: 120_000, municipio: "Cali", entidad: "UNGRD (coordinador)", cufe: "cufe-prueba",
+      precioUnitario: 120_000, municipio: "Cali", entidad: "UNGRD (coordinador)", cufe: "cufe-prueba", asignacion: "A06",
     };
     expect(aplicarEvento(ESTADO_INICIAL, ev({ tipo: "cargar_factura", quien: "contratista-P06", existeEnDian: true, factura: { ...factura, proveedor: "P01" } })).ok).toBe(false);
     expect(aplicarEvento(ESTADO_INICIAL, ev({ tipo: "cargar_factura", quien: "contratista-P06", existeEnDian: true, factura: { ...factura, nit: "999100001" } })).ok).toBe(false);
@@ -96,6 +96,49 @@ describe("eventos de la demo", () => {
     const f = calcular((r as { estado: typeof ESTADO_INICIAL }).estado).facturas.find((x) => x.id === "F36")!;
     expect(f.evaluacion.alertas.noExisteDian).toBe(true);
     expect(f.flujo.estado).toBe("Retenida");
+  });
+
+  it("la factura cobra una asignación del proveedor que comprometió plata; rubro y municipio salen de ella", () => {
+    const factura = {
+      fecha: "2026-10-27", proveedor: "P06", nit: "999100006", numero: "SM-2001", rubro: "Alimentación", item: "R09", cantidad: 10,
+      precioUnitario: 120_000, municipio: "Leticia", entidad: "UNGRD (coordinador)", cufe: "cufe-a",
+    };
+    const cargar = (f: Record<string, unknown>) => aplicarEvento(ESTADO_INICIAL, ev({ tipo: "cargar_factura", quien: "contratista-P06", existeEnDian: true, factura: { ...factura, ...f } as typeof factura }));
+    expect(cargar({})).toEqual({ ok: false, error: "Elige la asignación que cobra esta factura." });
+    expect(cargar({ asignacion: "A99" })).toEqual({ ok: false, error: "Elige la asignación que cobra esta factura." });
+    expect(cargar({ asignacion: "A01" })).toEqual({ ok: false, error: "La asignación es de otro proveedor." });
+    expect(cargar({ asignacion: "A11" })).toEqual({ ok: false, error: "La asignación A11 no comprometió plata (Bloqueada): no se puede facturar contra ella." });
+    expect(cargar({ asignacion: "A06", item: "R01" })).toMatchObject({ ok: false });
+    const r = cargar({ asignacion: "A06" });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.estado.facturasNuevas[0]).toMatchObject({ asignacion: "A06", rubro: "Salud", municipio: "Cali" });
+    // Rechazada la asignación, ya no se factura contra ella.
+    const rech = aplicarEvento(ESTADO_INICIAL, ev({ tipo: "decidir_asignacion", id: "A06", quien: "ci-1", accion: "rechazar", nota: "Sancionado" }));
+    if (!rech.ok) throw new Error(rech.error);
+    expect(aplicarEvento(rech.estado, ev({ tipo: "cargar_factura", quien: "contratista-P06", existeEnDian: true, factura: { ...factura, asignacion: "A06" } }))).toEqual({
+      ok: false, error: "La asignación A06 no comprometió plata (Rechazada): no se puede facturar contra ella.",
+    });
+  });
+
+  it("no se paga una factura cuya asignación sigue En revisión; aprobada, sí", () => {
+    const carga = ev({ tipo: "cargar_factura", quien: "contratista-P06", existeEnDian: true, factura: {
+      fecha: "2026-10-27", proveedor: "P06", nit: "999100006", numero: "SM-3001", rubro: "Salud", item: "R09", cantidad: 10,
+      precioUnitario: 120_000, municipio: "Cali", entidad: "UNGRD (coordinador)", cufe: "cufe-b", asignacion: "A06",
+    } });
+    // P06 está en rojo: la factura queda Retenida; se libera con dos firmas y llega a Para pago.
+    const pasos = [
+      carga,
+      ev({ tipo: "factura", id: "F36", quien: "ci-1", accion: { tipo: "firmar_liberacion", justificacion: "Soporte revisado" } }),
+      ev({ tipo: "factura", id: "F36", quien: "pagos-1", accion: { tipo: "firmar_liberacion", justificacion: "Cuenta verificada" } }),
+    ];
+    const pago = ev({ tipo: "factura", id: "F36", quien: "pagos-1", accion: { tipo: "pagar" } });
+    const { estado, error } = reconstruir(pasos);
+    expect(error).toBeNull();
+    expect(aplicarEvento(estado, pago)).toEqual({ ok: false, error: "La asignación A06 está En revisión: control interno debe aprobarla antes de pagar esta factura." });
+    const aprobada = reconstruir([...pasos, ev({ tipo: "decidir_asignacion", id: "A06", quien: "ci-1", accion: "aprobar", nota: "Sanción aclarada" }), pago]);
+    expect(aprobada.error).toBeNull();
+    expect(calcular(aprobada.estado).facturas.find((f) => f.id === "F36")!.flujo.estado).toBe("Pagada");
   });
 
   it("la entrega se confirma una vez, con las firmas del acta, y no pasa de lo facturado", () => {

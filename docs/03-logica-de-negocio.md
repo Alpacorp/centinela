@@ -136,6 +136,12 @@ Semáforo del proveedor:
 
 El tamaño atípico depende de lo comprometido, que crece con cada asignación: la aplicación lo recalcula en cada asignación. La hoja lo calcula con lo comprometido al final, y en los casos de prueba da lo mismo.
 
+Cómo se recalcula (13 de diciembre de 2026, `semaforoAlAsignar`):
+
+- **En cada asignación**, el semáforo usa lo que el proveedor ya tenía comprometido más esta asignación, si reserva cupo. Si esa asignación lo pone en rojo, ella queda En revisión. Las asignaciones anteriores conservan su decisión: el semáforo no cambia hacia atrás.
+- **En cada factura**, el semáforo usa lo comprometido con el proveedor hasta la fecha de la factura. Una asignación posterior no vuelve «proveedor en rojo» a una factura anterior.
+- La ficha del proveedor muestra el semáforo de hoy, con todo lo comprometido.
+
 ### Límite del proveedor
 
 Cada proveedor tiene un monto máximo que se le puede comprometer en toda la emergencia:
@@ -177,7 +183,11 @@ El mensaje siempre dice el porqué, en este orden: «No cabe: el rubro ya tenía
 
 Cada factura entra con: fecha, proveedor (NIT), número, rubro, ítem, cantidad, precio unitario, municipio de entrega, entidad que compra, CUFE, confirmación de recibido y cantidad recibida.
 
-- El contratista elige la asignación que cobra, como en el lienzo. El rubro y el municipio salen de ella.
+- El contratista elige la asignación que cobra, como en el lienzo. El rubro y el municipio salen de ella (13 de diciembre de 2026: lo que se mande en esos campos se ignora).
+  - La asignación debe ser del mismo proveedor y haber comprometido plata: Aprobada o En revisión. Contra una Bloqueada o Rechazada no se factura.
+  - El ítem debe ser del rubro de la asignación.
+  - **Contra una asignación En revisión se puede facturar, pero no se paga** hasta que control interno la apruebe. Así el proveedor en rojo puede entregar y cobrar sin que salga un peso antes de la decisión.
+  - Las facturas de la hoja no traen asignación: para ellas rige solo «supera lo asignado».
 - En el MVP, cada factura lleva un solo ítem.
 - El ítem de referencia (R01, R02…) sale del código del producto en el XML. Si no lo trae, Claude sugiere uno de la lista de precios de referencia a partir de la descripción, y una persona lo confirma antes de calcular el puntaje.
 

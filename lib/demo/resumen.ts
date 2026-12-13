@@ -191,6 +191,9 @@ export function pendientesPagos(d: Calculo, g: EstadoDemo): FilaPendiente[] {
   });
   for (const f of d.facturas) {
     if (f.flujo.estado !== "Para pago") continue;
+    // Contra una asignación que aún no está Aprobada no se paga: no es pendiente de Pagos todavía.
+    const asig = f.asignacion ? d.asignaciones.find((a) => a.id === f.asignacion) : undefined;
+    if (asig && asig.decisionActual !== "Aprobada") continue;
     filas.push({
       clave: f.id, orden: f.flujo.viaUrgente ? 1 : 2, nivel: "Para pago", titulo: f.flujo.viaUrgente ? "Para pago por vía urgente" : "Lista para pagar",
       detalle: `${f.id} · ${nombreProveedor(f.proveedor)} · ${f.rubro}${porGirar(f).notaCredito > 0 ? " · entrega parcial: se gira solo lo recibido" : ""}`, valor: porGirar(f).girar, firmas: "Tu firma",

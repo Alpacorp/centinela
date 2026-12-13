@@ -65,6 +65,8 @@ export const esquemaEvento = z.discriminatedUnion("tipo", [
       fecha, proveedor: z.string().max(10), nit: z.string().max(20), numero: z.string().max(30), rubro: z.string().max(60),
       item: z.string().max(10), cantidad: entero.min(1), precioUnitario: entero.min(1), municipio: z.string().max(60),
       entidad: z.string().max(80), cufe: z.string().min(1).max(120),
+      /** La asignación que cobra: de ella salen el rubro y el municipio (doc 03, §4). */
+      asignacion: z.string().max(10).optional(),
     }),
   }),
   // El acta de entrega lleva tres firmas: la del revisor, que es quien registra el evento, la del representante
@@ -231,7 +233,14 @@ export function aplicarEvento(g: EstadoDemo, e: Evento, datos: Calculo = calcula
         case "soporte": return conFlujo(pedirSoporte(f.flujo, usuario, a.nota, t), "factura", e.id, (v) => guardar(v));
         case "via_urgente": return conFlujo(activarViaUrgente(f.flujo, usuario, a.justificacion, t), "factura", e.id, (v) => guardar(v));
         case "revisar_via_urgente": return conFlujo(revisarViaUrgente(f.flujo, usuario, a.resultado, a.nota, t), "factura", e.id, (v) => guardar(v));
-        case "pagar": return conFlujo(registrarPago(f.flujo, usuario, t, valorAGirar(f), f.evaluacion.valor), "factura", e.id, (v) => guardar(v));
+        case "pagar": {
+          // Ningún peso sale contra una orden que control interno no ha aprobado (asignación a un proveedor en rojo).
+          const asig = f.asignacion ? datos.asignaciones.find((x) => x.id === f.asignacion) : undefined;
+          if (asig && asig.decisionActual !== "Aprobada") {
+            return { ok: false, error: `La asignación ${asig.id} está ${asig.decisionActual}: control interno debe aprobarla antes de pagar esta factura.` };
+          }
+          return conFlujo(registrarPago(f.flujo, usuario, t, valorAGirar(f), f.evaluacion.valor), "factura", e.id, (v) => guardar(v));
+        }
         case "firmar_liberacion": {
           const pendiente = g.liberaciones.find((l) => l.factura === e.id);
           if (!pendiente) {
@@ -281,11 +290,18 @@ export function aplicarEvento(g: EstadoDemo, e: Evento, datos: Calculo = calcula
       if (usuario.id !== cargadaPor(f.proveedor)) return { ok: false, error: "Cada contratista carga solo sus facturas." };
       const prov = padronDe(g).find((p) => p.id === f.proveedor);
       if (!prov || prov.nit !== f.nit) return { ok: false, error: "El NIT no corresponde al proveedor." };
-      if (!semilla.precios.some((p) => p.codigo === f.item)) return { ok: false, error: "Ítem de referencia desconocido." };
+      // La factura cobra una asignación del mismo proveedor que reservó cupo; el rubro y el municipio salen de ella.
+      const asig = datos.asignaciones.find((x) => x.id === f.asignacion);
+      if (!asig) return { ok: false, error: "Elige la asignación que cobra esta factura." };
+      if (asig.proveedor !== f.proveedor) return { ok: false, error: "La asignación es de otro proveedor." };
+      if (!asig.revision.reservaCupo || !reservaCupo(asig.decisionActual)) return { ok: false, error: `La asignación ${asig.id} no comprometió plata (${asig.decisionActual}): no se puede facturar contra ella.` };
+      const ref = semilla.precios.find((p) => p.codigo === f.item);
+      if (!ref) return { ok: false, error: "Ítem de referencia desconocido." };
+      if (ref.rubro !== asig.rubro) return { ok: false, error: `El ítem ${ref.item} no es del rubro de la asignación (${asig.rubro}).` };
       const id = siguienteId("F", semilla.facturas.length, g.facturasNuevas.length);
       return listo({
         ...g,
-        facturasNuevas: [...g.facturasNuevas, { ...f, id, recibido: false, cantidadRecibida: null }],
+        facturasNuevas: [...g.facturasNuevas, { ...f, rubro: asig.rubro, municipio: asig.municipio, asignacion: asig.id, id, recibido: false, cantidadRecibida: null }],
         noExistenDian: e.existeEnDian ? g.noExistenDian : [...g.noExistenDian, f.cufe],
       }, "factura", id, { objeto: "factura", id, accion: "cargar", nota: `CUFE ${f.cufe}`, quien: usuario.id, cuando: t });
     }

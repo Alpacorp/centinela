@@ -9,7 +9,7 @@ import { useDemo, type AsignacionDemo } from "@/lib/demo/estado";
 import { GLOSARIO } from "@/lib/demo/glosario";
 import { ClaveDecisiones, TablaRevision, efectoDecision } from "./revision";
 import { HOY_DEMO, nombreProveedor, parametros, semilla } from "@/lib/demo/datos";
-import { decidirAsignacion, limiteProveedor, proponerFuente, revisarAsignacion } from "@/lib/reglas";
+import { decidirAsignacion, limiteProveedor, proponerFuente, revisarAsignacion, semaforoAlAsignar } from "@/lib/reglas";
 
 function NuevaAsignacion() {
   const { datos, asignar, usuario } = useDemo();
@@ -26,11 +26,13 @@ function NuevaAsignacion() {
   const propuesta = proponerFuente(m, fecha, datos.movimientos, datos.reservas);
   const fuente = fuenteElegida || propuesta || "M01";
   const prov = datos.padron.find((p) => p.id === proveedor)!;
-  const semaforo = datos.proveedores.find((p) => p.id === proveedor)!.semaforo;
   const revision = useMemo(() => revisarAsignacion(
     { id: "nueva", fecha, rubro, proveedor, monto: m, municipio, fuente },
     { movimientos: datos.movimientos, rubros: semilla.rubros, cambios: datos.cambios, municipios: semilla.municipios, reservas: datos.reservas, limiteProveedor: limiteProveedor(prov, parametros) },
   ), [fecha, rubro, proveedor, m, municipio, fuente, datos.reservas, datos.movimientos, datos.cambios, prov]);
+  // El semáforo del proveedor con lo que ya tiene comprometido más esta asignación: una asignación grande puede
+  // ponerlo en rojo por tamaño atípico, y entonces va a revisión (doc 03, §2).
+  const semaforo = semaforoAlAsignar(prov, revision.comprometidoProveedor, m, revision.reservaCupo, parametros);
   const decision = decidirAsignacion(revision, semaforo);
   const puede = usuario?.rol === "coordinadora";
 

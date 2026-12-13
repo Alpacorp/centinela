@@ -86,6 +86,33 @@ describe("asignaciones", () => {
   });
 });
 
+describe("semáforo del proveedor en cada asignación, sin cambiar las anteriores", () => {
+  // P01 con ingresos de 160 millones y sin contratos previos: Amarillo (sin trayectoria) con los 150 millones de A01.
+  // Una asignación nueva de 20 millones lo lleva a 170, por encima de sus ingresos: tamaño atípico y queda en rojo.
+  const p01 = { ...semilla.proveedores.find((p) => p.id === "P01")!, ingresos: 160_000_000, contratosPrevios: 0 };
+  const nueva = { id: "A20", fecha: "2026-10-27", rubro: "Transporte y logística", proveedor: "P01", monto: 20_000_000, municipio: "Pereira", fuente: "M02" };
+  const x = procesar({ ...semilla, proveedores: semilla.proveedores.map((p) => (p.id === "P01" ? p01 : p)), asignaciones: [...semilla.asignaciones, nueva] }, par);
+  const asig = (id: string) => x.asignaciones.find((a) => a.id === id)!;
+  it("la asignación que lo pone en rojo va a revisión; la anterior sigue Aprobada con el semáforo de su día", () => {
+    expect(asig("A01")).toMatchObject({ semaforoProveedor: "Amarillo", decision: "Aprobada" });
+    expect(asig("A20")).toMatchObject({ semaforoProveedor: "Rojo", decision: "En revisión" });
+    expect(x.proveedores.find((p) => p.id === "P01")).toMatchObject({ semaforo: "Rojo", comprometido: 170_000_000 });
+  });
+  it("las facturas anteriores a la asignación no se vuelven «proveedor en rojo»", () => {
+    for (const id of ["F02", "F05", "F14"]) expect(x.facturas.find((f) => f.id === id)!.evaluacion.alertas.proveedorRojo).toBe(false);
+  });
+  it("una factura del mismo día de la asignación ya la ve en rojo", () => {
+    const f = { ...semilla.facturas.find((y) => y.id === "F02")!, id: "F99", numero: "CR-9999", cufe: "cufe-99", fecha: "2026-10-27" };
+    const y = procesar({ ...semilla, proveedores: semilla.proveedores.map((p) => (p.id === "P01" ? p01 : p)), asignaciones: [...semilla.asignaciones, nueva], facturas: [...semilla.facturas, f] }, par);
+    expect(y.facturas.find((z) => z.id === "F99")!.evaluacion.alertas.proveedorRojo).toBe(true);
+  });
+  it("una asignación bloqueada no suma para el semáforo", () => {
+    const grande = { ...nueva, id: "A21", monto: 999_000_000 };
+    const z = procesar({ ...semilla, proveedores: semilla.proveedores.map((p) => (p.id === "P01" ? p01 : p)), asignaciones: [...semilla.asignaciones, grande] }, par);
+    expect(z.asignaciones.find((a) => a.id === "A21")).toMatchObject({ semaforoProveedor: "Amarillo", decision: "Bloqueada" });
+  });
+});
+
 describe("facturas", () => {
   it.each(casos.facturas)("$id: $esperado.estado ($esperado.puntaje)", (f) => {
     const x = r.facturas.find((y) => y.id === f.id)!.evaluacion;

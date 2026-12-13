@@ -59,3 +59,11 @@ export function evaluarProveedor(p: Proveedor, comprometido: number, par: Parame
     semaforo: semaforoProveedor(alertas),
   };
 }
+
+/**
+ * Semáforo del proveedor en el momento de una asignación (doc 03, §2): con lo que ya tenía comprometido más esta
+ * asignación, si reserva cupo. Así el tamaño atípico se mide en cada asignación y no cambia hacia atrás las anteriores.
+ */
+export function semaforoAlAsignar(p: Proveedor, comprometidoPrevio: number, monto: number, reservaCupo: boolean, par: Parametros): Semaforo {
+  return evaluarProveedor(p, comprometidoPrevio + (reservaCupo ? monto : 0), par).semaforo;
+}

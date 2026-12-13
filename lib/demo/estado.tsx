@@ -261,7 +261,7 @@ export function ProveedorDemo({ children }: { children: ReactNode }) {
         const precio = semilla.precios.find((p) => p.codigo === item)!.precio;
         const r = ejecutar({ tipo: "cargar_factura", existeEnDian: true, factura: {
           fecha: HOY_DEMO, proveedor: prov.id, nit: prov.nit, numero: `EJ-${serie + k + 1}`, rubro: asignacion.rubro, item, cantidad, precioUnitario: precio,
-          municipio: asignacion.municipio, entidad: "UNGRD (coordinador)", cufe: `cufe-ej-${corrida.slice(0, 4)}-${serie + k + 1}`,
+          municipio: asignacion.municipio, entidad: "UNGRD (coordinador)", cufe: `cufe-ej-${corrida.slice(0, 4)}-${serie + k + 1}`, asignacion: asignacion.id,
         } }, cargadaPor(prov.id));
         if (!r.ok) return r.error;
       }
