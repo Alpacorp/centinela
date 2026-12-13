@@ -157,34 +157,38 @@ export default function Portada() {
             <h2 id="como-funciona">El recorrido de un peso</h2>
             <p className="sec">Seis controles, en orden. Las cifras son las de esta demo y cambian con cada decisión.</p>
           </div>
-          <ol className="recorrido-peso">
-            {etapas.map((e, i) => (
-              <li key={e.titulo} className={`etapa etapa-${i + 1}`}>
-                <div className="etapa-cuerpo">
-                  <div className="etapa-cabeza">
-                    <span className="etapa-icono"><Icono nombre={e.icono} tam={20} /></span>
-                    <span className="etapa-num mono">Paso {i + 1} de {etapas.length}</span>
+          <div className="recorrido">
+            <aside className="recorrido-semaforo" aria-labelledby="recorrido-semaforo">
+              <h3 id="recorrido-semaforo">El semáforo de las facturas</h3>
+              <p>Cada factura sale con un color según las reglas que se disparan. Lo verde pasa solo, lo ámbar lo revisa control interno y lo rojo se retiene hasta tener dos firmas.</p>
+              <ul className="etapa-semaforo" aria-label="Cómo quedaron las facturas">
+                {niveles.map((n) => (
+                  <li key={n.palabra}>
+                    <span className={`sem sem-${n.tono}`}>{n.palabra}</span>
+                    <span className="etapa-semaforo-que">{n.tono === "verde" ? "pasaron solas" : n.tono === "ambar" ? "a revisión" : "retenidas"}</span>
+                    <span className="mono">{n.n}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="recorrido-total"><span className="mono">{datos.facturas.length}</span><span>facturas contrastadas · {retenidas.length} retenidas antes de pagarse</span></div>
+            </aside>
+            <ol className="recorrido-peso">
+              {etapas.map((e, i) => (
+                <li key={e.titulo} className="etapa">
+                  <div className="etapa-cuerpo">
+                    <div className="etapa-cabeza">
+                      <span className="etapa-num mono">{i + 1}</span>
+                      <h3>{e.titulo}</h3>
+                    </div>
+                    <p>{e.que}</p>
+                    <div className="etapa-fuentes">{e.fuentes.map((x) => <span key={x} className="soporte">{x}</span>)}</div>
+                    {i === etapas.length - 1 && <Link className="etapa-enlace" href="/publico">Ver el tablero público <Icono nombre="flecha" tam={14} /></Link>}
                   </div>
-                  <h3>{e.titulo}</h3>
-                  <p>{e.que}</p>
-                  <div className="etapa-fuentes">{e.fuentes.map((x) => <span key={x} className="soporte">{x}</span>)}</div>
-                  {i === 2 && (
-                    <ul className="etapa-semaforo" aria-label="Cómo quedaron las facturas">
-                      {niveles.map((n) => (
-                        <li key={n.palabra}>
-                          <span className={`sem sem-${n.tono}`}>{n.palabra}</span>
-                          <span className="etapa-semaforo-que">{n.tono === "verde" ? "pasaron solas" : n.tono === "ambar" ? "a revisión" : "retenidas"}</span>
-                          <span className="mono">{n.n}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {i === etapas.length - 1 && <Link className="etapa-enlace" href="/publico">Ver el tablero público <Icono nombre="flecha" tam={14} /></Link>}
-                </div>
-                <div className="etapa-cifra"><span className="mono">{e.cifra}</span> <span>{e.detalle}</span></div>
-              </li>
-            ))}
-          </ol>
+                  <div className="etapa-cifra"><span className="mono">{e.cifra}</span> <span>{e.detalle}</span></div>
+                </li>
+              ))}
+            </ol>
+          </div>
         </section>
 
         <section className="bloque" aria-labelledby="semaforo">

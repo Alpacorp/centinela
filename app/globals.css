@@ -268,8 +268,8 @@ button.usuario[aria-expanded="true"] > .icono { transform: rotate(180deg); }
 /* ---- Tarjetas ---- */
 .panel { background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r); box-shadow: var(--sombra); padding: 18px 20px; }
 .panel-cabeza { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 12px; margin-bottom: 12px; flex-wrap: wrap; }
-/* Cabecera de tarjeta: título y descripción en una banda propia, separada del contenido por fondo (sin línea interna). */
-.panel > .panel-cabeza { margin: -18px -20px 18px; padding: 14px 20px; background: var(--fondo); border-radius: calc(var(--r) - 1px) calc(var(--r) - 1px) 0 0; }
+/* Cabecera de tarjeta: título y descripción en una banda tenue (la de las tablas), distinta del gris de la página; se separa del contenido por fondo, sin línea interna. */
+.panel > .panel-cabeza { margin: -18px -20px 18px; padding: 14px 20px; background: var(--banda); border-radius: calc(var(--r) - 1px) calc(var(--r) - 1px) 0 0; }
 .panel.pila > .panel-cabeza, .panel.whatsapp > .panel-cabeza { margin-bottom: 4px; }
 .panel-cabeza > p { flex: 1 1 100%; margin: 0; }
 .panel-cabeza h2 { margin: 0; }
@@ -798,31 +798,26 @@ a.aliado:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; 
 /* El recorrido de un peso en bento (13 de diciembre de 2026): seis piezas de tamaño distinto en una reja de 6 columnas.
    Fila 1: proveedor y asignación, anchas. Filas 2 y 3: la factura, alta y en tinte amarillo (es donde más se retiene),
    entrega y decisión, y el pago con el tablero a lo ancho. El orden de lectura sigue el de los pasos. */
-.recorrido-peso { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+/* El recorrido de un peso: a la izquierda, el semáforo de las facturas; a la derecha, los seis pasos numerados. */
+.recorrido { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 14px; align-items: stretch; }
+.recorrido-semaforo { display: flex; flex-direction: column; gap: 14px; padding: 22px; background: var(--tinte-amarillo); border: 1px solid var(--linea); border-radius: var(--r); box-shadow: var(--sombra); }
+.recorrido-semaforo h3 { margin: 0; font-size: 20px; font-weight: 650; }
+.recorrido-semaforo > p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--tinta-2); }
+.recorrido-total { display: flex; flex-direction: column; gap: 2px; margin-top: auto; padding: 16px; border-radius: var(--r-pieza); background: var(--superficie); font-size: 12.5px; color: var(--secundario); }
+.recorrido-total .mono { font-size: 48px; font-weight: 500; line-height: 1.05; color: var(--tinta); }
+.recorrido-peso { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .etapa { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; padding: 18px; background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r); box-shadow: var(--sombra); }
-/* La factura (paso 3) va a la izquierda, a todo lo alto; los demás pasos, a la derecha. El orden del código sigue 1 a 6. */
-.etapa-3 { grid-column: 1 / span 2; grid-row: 1 / span 3; background: var(--tinte-amarillo); }
-.etapa-1 { grid-column: 3 / span 2; grid-row: 1; }
-.etapa-2 { grid-column: 5 / span 2; grid-row: 1; }
-.etapa-4 { grid-column: 3 / span 2; grid-row: 2; }
-.etapa-5 { grid-column: 5 / span 2; grid-row: 2; }
-.etapa-6 { grid-column: 3 / span 4; grid-row: 3; flex-direction: row; align-items: stretch; }
 .etapa-cuerpo { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1 1 auto; }
 .etapa-cabeza { display: flex; align-items: center; gap: 10px; }
-.etapa-icono { width: 36px; height: 36px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; background: var(--marino); color: var(--senal); }
-.etapa-num { font-size: 12px; font-weight: 600; color: var(--tenue); }
-.etapa h3 { margin: 4px 0 0; font-size: 16px; font-weight: 600; }
+.etapa-cabeza h3 { margin: 0; font-size: 16px; font-weight: 600; }
+.etapa-num { width: 32px; height: 32px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; background: var(--marino); color: var(--senal); font-size: 15px; font-weight: 600; }
 .etapa p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--secundario); }
 .etapa-fuentes { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
 .etapa-enlace { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 28px; margin-top: 4px; font-weight: 600; }
-.etapa-cifra { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 12px 14px; border-radius: var(--r-pieza); background: var(--banda); font-size: 12.5px; color: var(--secundario); }
-.etapa-6 .etapa-cifra { flex: 0 0 150px; }
-.etapa-cifra .mono { font-size: 26px; font-weight: 500; line-height: 1.1; color: var(--tinta); }
-.etapa-3 .etapa-cifra { background: var(--superficie); padding: 16px; }
-.etapa-3 .etapa-cifra .mono { font-size: 48px; }
-.etapa-3 h3 { font-size: 20px; }
-.etapa-semaforo { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
-.etapa-semaforo li { display: grid; grid-template-columns: 76px 1fr auto; align-items: center; gap: 10px; min-height: 34px; padding: 4px 12px 4px 6px; border-radius: var(--r-pieza); background: rgba(255, 255, 255, 0.7); font-size: 13px; }
+.etapa-cifra { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; padding: 10px 14px; border-radius: var(--r-pieza); background: var(--banda); font-size: 12.5px; color: var(--secundario); }
+.etapa-cifra .mono { font-size: 22px; font-weight: 500; line-height: 1.1; color: var(--tinta); }
+.etapa-semaforo { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.etapa-semaforo li { display: grid; grid-template-columns: 76px 1fr auto; align-items: center; gap: 10px; min-height: 40px; padding: 4px 12px 4px 6px; border-radius: var(--r-pieza); background: rgba(255, 255, 255, 0.7); font-size: 13px; }
 .etapa-semaforo .sem { justify-self: start; }
 .etapa-semaforo-que { color: var(--secundario); }
 .etapa-semaforo .mono { font-size: 15px; font-weight: 600; color: var(--tinta); }
@@ -1076,16 +1071,9 @@ a.aliado:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; 
 
 /* Bento del recorrido en pantallas medianas y en celular */
 @media (max-width: 980px) {
-  .recorrido-peso { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .etapa-1, .etapa-2, .etapa-4, .etapa-5 { grid-column: span 1; grid-row: auto; flex-direction: column; }
-  .etapa-3, .etapa-6 { grid-column: span 2; grid-row: auto; }
-  .etapa-3 { flex-direction: row; align-items: stretch; }
-  .etapa-3 .etapa-cifra { flex: 0 0 170px; }
-  .etapa-1 .etapa-cifra, .etapa-2 .etapa-cifra { flex: none; }
+  .recorrido { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 620px) {
   .recorrido-peso { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .etapa-1, .etapa-2, .etapa-3, .etapa-4, .etapa-5, .etapa-6 { grid-column: auto; flex-direction: column; }
-  .etapa-1 .etapa-cifra, .etapa-2 .etapa-cifra, .etapa-3 .etapa-cifra, .etapa-6 .etapa-cifra { flex: none; }
-  .etapa-3 .etapa-cifra .mono { font-size: 36px; }
+  .recorrido-total .mono { font-size: 36px; }
 }
